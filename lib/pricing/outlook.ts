@@ -91,7 +91,7 @@ export async function buildOutlook(hack: Hack): Promise<Outlook> {
         if (out.priceUsd !== null && out.priceAtHackUsd) out.changeSinceHackPct = (out.priceUsd / out.priceAtHackUsd - 1) * 100;
       } catch (e) {
         out.error = hasProKey() ? "Price at the hack unavailable from CoinGecko right now." : "Price at the hack needs CoinGecko's paid plan for dates over 365 days ago (no key configured on this server).";
-        console.error("[outlook] protocol token history", (e as Error).message);
+        console.warn("[outlook] protocol token history", (e as Error).message);
       }
       return out;
     })(),

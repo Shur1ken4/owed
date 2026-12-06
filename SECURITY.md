@@ -133,3 +133,16 @@ The treasury key co-signs a transaction that pays USDC out. An attacker wants it
 - [ ] Grep client bundle (`.next/static`) for secret env names/values: none
 - [ ] Manual attack run on the live site: tampered sell request, double-sell, replay, injection in every input
 - [ ] Mainnet RPC set by mistake → every write refuses
+
+## Day 5 (part 1) — universal registry, landing + Recovery Outlook pages
+
+| Attack / failure | Result |
+|---|---|
+| Ask for a bid / loss / passport on an incident Owed can't verify (Cetus, Sui) | 422 before any proof is consumed or data fetched — no guessed prices |
+| Wallet with >10k later transactions (old incident) | Scan reports "incomplete" in the passport warnings instead of silently claiming "no loss" |
+| Recovery-token account with >200 transactions | Oldest kept (the claim is the first event) + warning — previously the claim could be dropped |
+| Keyless server, incident older than 365 days | Prices shown as Unavailable with the reason (CoinGecko free-API limit), never estimated |
+| Recently-revised CoinGecko history (≤ 2 days old) | No longer cached forever |
+| `/hack/<unknown>` or traversal in the id | Not-found page (streamed, `noindex`); ids only come from the registry |
+| Fake numbers on the landing sample ticket | Sample is a labelled hypothetical $10,000 claim priced by the live model; "Unavailable" if data fails |
+| Dead nav links to unbuilt pages | Removed until those pages exist |
