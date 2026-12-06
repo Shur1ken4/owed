@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/* Owed design tokens (DESIGN.md section 2). Full component set comes on Day 5. */
+:root {
+  --ink: #0e0c15;
+  --surface: #181522;
+  --surface-2: #221e2f;
+  --line: #2e2940;
+  --text: #f5f3fa;
+  --text-muted: #a9a3bd;
+  --text-faint: #8a84a0;
+  --mint: #3df2a0;
+  --violet: #a78bfa;
+  --amber: #ffb547;
+  --coral: #ff6b8a;
+  --stamp: #ffe066;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-mint: var(--mint);
+  --color-violet: var(--violet);
+  --color-amber: var(--amber);
+  --color-coral: var(--coral);
+  --color-stamp: var(--stamp);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+body {
+  background: var(--ink);
+  color: var(--text);
+}
