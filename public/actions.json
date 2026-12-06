@@ -1,0 +1,6 @@
+{
+  "rules": [
+    { "pathPattern": "/claim/*", "apiPath": "/api/actions/claim/*" },
+    { "pathPattern": "/api/actions/**", "apiPath": "/api/actions/**" }
+  ]
+}

@@ -32,7 +32,7 @@ export function jsonFileStore<T>(name: string, validate: (v: unknown) => T) {
     putIfAbsent: (k: string, v: T) =>
       locked(async () => {
         const all = await readAll();
-        if (all[k]) return all[k];
+        if (all[k] !== undefined) return all[k];
         all[k] = validate(v);
         await writeAll(all);
         return all[k];
@@ -40,10 +40,17 @@ export function jsonFileStore<T>(name: string, validate: (v: unknown) => T) {
     update: (k: string, fn: (v: T) => T) =>
       locked(async () => {
         const all = await readAll();
-        if (!all[k]) throw new Error("not_found");
+        if (all[k] === undefined) throw new Error("not_found");
         all[k] = validate(fn(all[k]));
         await writeAll(all);
         return all[k];
+      }),
+    remove: (k: string) =>
+      locked(async () => {
+        const all = await readAll();
+        if (all[k] === undefined) return;
+        delete all[k];
+        await writeAll(all);
       }),
   };
 }

@@ -8,7 +8,15 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 
-export const ClaimStatus = z.enum(["open", "pending", "sold"]);
+/**
+ * open    → owner holds the NFT; can sell to Owed (instant bid) or list it
+ * pending → instant sale to Owed in progress (reserved, expires)
+ * sold    → Owed bought it (NFT with treasury)
+ * listing → owner is moving the NFT into Owed's escrow (expires if never sent)
+ * listed  → NFT in Owed's escrow; anyone can buy it at the ask (Blink / board)
+ * bought  → a buyer bought it; NFT with the buyer
+ */
+export const ClaimStatus = z.enum(["open", "pending", "sold", "listing", "listed", "bought"]);
 
 export const Claim = z.object({
   id: z.string().regex(/^OWED-\d{4,}$/),
@@ -33,6 +41,13 @@ export const Claim = z.object({
     .object({ fairRate: z.number(), bidRate: z.number(), limitedBy: z.string(), marketRate: z.number().nullable(), expectedRate: z.number(), assumptions: z.string(), at: z.string() })
     .nullable()
     .default(null),
+  /** P2P listing: ask in test-USDC base units (integer string). Amount is fixed at listing time, never taken from a buyer. */
+  listing: z
+    .object({ askUsdcBaseUnits: z.string().regex(/^\d+$/), listedAt: z.string(), escrowSignature: z.string().nullable() })
+    .nullable()
+    .default(null),
+  buyer: z.string().nullable().default(null),
+  buySignature: z.string().nullable().default(null),
 });
 export type Claim = z.infer<typeof Claim>;
 export type ClaimInput = z.input<typeof Claim>;
@@ -105,12 +120,13 @@ export function putClaim(c: ClaimInput): Promise<void> {
  * Atomic compare-and-set: open (or an expired pending) → pending until `until`.
  * Returns the claim if reserved, or a reason string if not.
  */
-export function reserveForSale(id: string, until: number, now = Date.now()): Promise<Claim | "not_found" | "sold" | "busy"> {
+export function reserveForSale(id: string, until: number, now = Date.now()): Promise<Claim | "not_found" | "sold" | "busy" | "listed"> {
   return locked(async () => {
     const all = await readAll();
     const c = all[id];
     if (!c) return "not_found";
-    if (c.status === "sold") return "sold";
+    if (c.status === "sold" || c.status === "bought") return "sold";
+    if (c.status === "listing" || c.status === "listed") return "listed"; // in escrow / being listed: not for the instant bid
     if (c.status === "pending" && (c.pendingUntil ?? 0) > now) return "busy";
     c.status = "pending";
     c.pendingUntil = until;
@@ -131,14 +147,30 @@ export function releaseReservation(id: string): Promise<void> {
   });
 }
 
+/** Instant sale to Owed only. Refuses claims that are in escrow for a P2P listing or already bought. */
 export function markSold(id: string, signature: string): Promise<void> {
   return locked(async () => {
     const all = await readAll();
     const c = all[id];
     if (!c) throw new Error("not_found");
+    if (c.status === "listing" || c.status === "listed" || c.status === "bought") throw new Error(`refusing markSold: claim is ${c.status}`);
     c.status = "sold";
     c.pendingUntil = null;
     c.saleSignature = signature;
     await writeAll(all);
+  });
+}
+
+/** Locked read-modify-write. `fn` returns the new claim, or a string reason to refuse (nothing is written). */
+export function updateClaim<R extends string>(id: string, fn: (c: Claim) => Claim | R): Promise<Claim | R | "not_found"> {
+  return locked(async () => {
+    const all = await readAll();
+    const c = all[id];
+    if (!c) return "not_found";
+    const next = fn(structuredClone(c));
+    if (typeof next === "string") return next;
+    all[id] = Claim.parse(next);
+    await writeAll(all);
+    return all[id];
   });
 }

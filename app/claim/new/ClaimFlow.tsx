@@ -8,6 +8,7 @@ import { base58 } from "@metaplex-foundation/umi/serializers";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { VersionedTransaction } from "@solana/web3.js";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AddressMono } from "@/components/AddressMono";
 import { Ticket } from "@/components/Ticket";
@@ -92,6 +93,7 @@ function CountUp({ value }: { value: number }) {
 export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[] }) {
   const { publicKey, signMessage, signTransaction } = useWallet();
   const { connection } = useConnection();
+  const router = useRouter();
   const wallet = publicKey?.toBase58() ?? null;
 
   const [step, setStep] = useState(1);
@@ -110,6 +112,18 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
   const [flowWallet, setFlowWallet] = useState(wallet);
   if (flowWallet !== wallet) {
     setFlowWallet(wallet);
+    if (step !== 4) {
+      setStep(1);
+      setLoss(null);
+      setOffer(null);
+      setClaim(null);
+      setError(null);
+    }
+  }
+  // Changing whose loss is checked (own wallet ↔ demo victim, or another victim) also starts over.
+  const [flowLoss, setFlowLoss] = useState(lossWallet);
+  if (flowLoss !== lossWallet) {
+    setFlowLoss(lossWallet);
     if (step !== 4) {
       setStep(1);
       setLoss(null);
@@ -158,20 +172,40 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
     }
   }
 
+  /** Creates (or fetches) the claim token: the server prices it and mints it; the browser sends no amounts. */
+  async function ensureClaim(): Promise<ClaimRes> {
+    if (claim) return claim;
+    setBusy("Sign in your wallet to create your claim…");
+    const p = await sign("create-claim", "new");
+    setBusy("Printing your IOU…");
+    const r = await api<{ claim: ClaimRes; passport: { pq: unknown | null } }>("/api/claims", { method: "POST", body: JSON.stringify({ hackId: hack.id, wallet, ...p, ...(demo ? { demoVictim: lossWallet } : {}) }) });
+    const c = { ...r.claim, pqSigned: Boolean(r.passport?.pq) };
+    setClaim(c);
+    return c;
+  }
+
+  /** "List it instead": mint the claim token, then set an asking price on the claim's own page. */
+  async function listInstead() {
+    if (!wallet) return setError("Connect a wallet first.");
+    setError(null);
+    try {
+      const c = await ensureClaim();
+      if (c.status !== "open") return setError(`Claim ${c.id} can't be listed (status: ${c.status}).`);
+      router.push(`/claim/${c.id}?list=1`);
+    } catch (e) {
+      const m = (e as Error).message || "Something went wrong.";
+      setError(/reject|cancel|denied/i.test(m) ? "You cancelled in your wallet. Nothing was sent." : m);
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function accept() {
     if (!wallet || !signTransaction) return setError("Connect a wallet that can sign transactions.");
     setError(null);
     try {
       // 1. claim token (server prices + mints)
-      let c = claim;
-      if (!c) {
-        setBusy("Sign in your wallet to create your claim…");
-        const p = await sign("create-claim", "new");
-        setBusy("Printing your IOU…");
-        const r = await api<{ claim: ClaimRes; passport: { pq: unknown | null } }>("/api/claims", { method: "POST", body: JSON.stringify({ hackId: hack.id, wallet, ...p, ...(demo ? { demoVictim: lossWallet } : {}) }) });
-        c = { ...r.claim, pqSigned: Boolean(r.passport?.pq) };
-        setClaim(c);
-      }
+      const c = await ensureClaim();
       if (c.status === "sold") {
         setSale(c.saleSignature ? { signature: c.saleSignature, explorer: `https://explorer.solana.com/tx/${c.saleSignature}?cluster=devnet` } : null);
         setStep(4);
@@ -361,8 +395,10 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
                   <Button onClick={accept} disabled={Boolean(busy)} className="w-full sm:w-auto">
                     Accept {usd(claim?.bidUsd ?? offer.quote.owed.bidUsd)} now
                   </Button>
+                  <Button variant="ghost" onClick={listInstead} disabled={Boolean(busy)}>List it instead</Button>
                   <Button variant="ghost" onClick={() => { setStep(2); setError(null); }}>Back</Button>
                 </div>
+                <p className="mt-2 text-xs text-text-muted">Listing: you set the price, anyone can buy it from the claims board or a shared Blink. You wait for a buyer instead of getting paid now.</p>
                 <p className="mt-2 text-xs text-text-faint">Not financial advice. Devnet demo — test USDC only. Not a legal transfer of claims. The final offer is fixed by Owed&apos;s server when your claim token is minted.</p>
               </>
             )}

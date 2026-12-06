@@ -36,7 +36,8 @@ export class ClaimError extends Error {
 /** key → claim id. Reserved BEFORE minting so two parallel requests can't mint two claims. */
 export const claimIndex = jsonFileStore<string>("claim-index", (v) => z.string().regex(/^OWED-\d{4,}$/).parse(v));
 export const claimKey = (o: { demo: boolean; hackId: string; owner: string; passportId: string }) =>
-  o.demo ? `demo:${o.hackId}:${o.owner}` : `real:${o.passportId}`;
+  // Demo: one claim per (wallet, demo victim passport) — each published victim can be tried once per wallet.
+  o.demo ? `demo:${o.owner}:${o.passportId}` : `real:${o.passportId}`;
 
 const MIN_FEE_SOL = 0.01; // the claimant pays the sale fee + USDC account rent
 const TOP_UP_SOL = 0.02;
@@ -60,7 +61,8 @@ export async function createClaim(input: { hack: Hack; owner: string; lossWallet
   const already = await claimIndex.get(key);
   if (already) {
     const c = await getClaim(already);
-    if (c) return { claim: c, passport, existing: true, heldNote: null };
+    if (c && c.passportId === passport.id) return { claim: c, passport, existing: true, heldNote: null };
+    if (c) throw new ClaimError("Claim mismatch. Please try again.", 500); // never hand back a claim for a different loss
     throw new ClaimError("Your claim is being created. Try again in a few seconds.", 409);
   }
 
@@ -85,12 +87,16 @@ export async function createClaim(input: { hack: Hack; owner: string; lossWallet
   const winner = await claimIndex.putIfAbsent(key, id);
   if (winner !== id) {
     const c = await getClaim(winner);
-    if (c) return { claim: c, passport, existing: true, heldNote: null };
+    if (c && c.passportId === passport.id) return { claim: c, passport, existing: true, heldNote: null };
+    if (c) throw new ClaimError("Claim mismatch. Please try again.", 500); // never hand back a claim for a different loss
     throw new ClaimError("Your claim is being created. Try again in a few seconds.", 409);
   }
 
   const minted = await mintClaimToken({ claimId: id, owner, hackId: hack.id, verifiedLossUsd: claimUsd, passportHash: passport.hash });
   const claim: Claim = {
+    listing: null,
+    buyer: null,
+    buySignature: null,
     id,
     hackId: hack.id,
     owner,

@@ -4,7 +4,8 @@ import { base58 } from "@metaplex-foundation/umi/serializers";
 import { z } from "zod";
 import { getClaim, markSold } from "@/lib/claims/store";
 import { isClaimSettled } from "@/lib/solana/atomicSale";
-import { explorerTx, treasuryUmi } from "@/lib/solana/config";
+import { findAssociatedTokenPda } from "@metaplex-foundation/mpl-toolbox";
+import { explorerTx, requiredPublicKey, treasuryUmi } from "@/lib/solana/config";
 import { clientIp, rateLimit } from "@/lib/http/rateLimit";
 import { BASE58, CLAIM_ID, fail, json, readJson } from "@/lib/http/respond";
 
@@ -30,14 +31,18 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
   const claim = await getClaim(id);
   if (!claim) return fail(404, "Claim not found.");
   if (claim.status === "sold") return json({ status: "sold", signature: claim.saleSignature, explorer: explorerTx(claim.saleSignature!) });
+  // Only an instant sale that was actually started can be confirmed here. A LISTED claim also sits with the
+  // treasury (escrow) — without this check, its escrow tx could be passed off as a "sale to Owed".
+  if (claim.status !== "pending" && claim.status !== "open") return fail(409, "This claim is not being sold to Owed.");
 
   try {
     const umi = treasuryUmi();
     const tx = await umi.rpc.getTransaction(base58.serialize(signature), { commitment: "confirmed" });
     if (!tx || tx.meta.err) return fail(409, "That transaction did not succeed (yet). Try again in a few seconds.");
     const keys = tx.message.accounts.map(String);
-    if (!keys.includes(claim.asset) || !keys.includes(umi.identity.publicKey.toString()) || !keys.includes(publicKey(claim.owner).toString())) {
-      return fail(400, "That transaction is not the sale of this claim.");
+    const [treasuryUsdc] = findAssociatedTokenPda(umi, { mint: requiredPublicKey("TEST_USDC_MINT"), owner: umi.identity.publicKey });
+    if (!keys.includes(claim.asset) || !keys.includes(umi.identity.publicKey.toString()) || !keys.includes(publicKey(claim.owner).toString()) || !keys.includes(treasuryUsdc.toString())) {
+      return fail(400, "That transaction is not the sale of this claim."); // a sale always moves treasury USDC
     }
     if (!(await isClaimSettled(claim))) return fail(409, "The claim token has not reached Owed yet.");
     await markSold(id, signature);

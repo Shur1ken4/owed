@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 
-// Baseline security headers for every page. (Blink/Actions routes add their own CORS
-// headers on Day 7 — only those routes, never the whole site.)
+// Baseline security headers for every page. Blink/Actions API routes add their own CORS headers in code;
+// actions.json gets them here — only those, never the whole site.
 const securityHeaders = [
   { key: "X-Frame-Options", value: "DENY" }, // no clickjacking: Owed can't be framed to trick a wallet signature
   { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
@@ -26,7 +26,17 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/actions.json",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET,OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization, Content-Encoding, Accept-Encoding" },
+        ],
+      },
+    ];
   },
 };
 

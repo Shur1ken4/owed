@@ -48,6 +48,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
   const reserved = await reserveForSale(id, Date.now() + LIMITS.pendingSaleMs);
   if (reserved === "not_found") return fail(404, "Claim not found.");
   if (reserved === "sold") return fail(409, "This claim has already been sold.");
+  if (reserved === "listed") return fail(409, "This claim is listed for sale. Take it off the board first to accept Owed's instant offer.");
   if (reserved === "busy") return fail(409, "A sale for this claim is already in progress. Try again in about a minute.");
 
   try {

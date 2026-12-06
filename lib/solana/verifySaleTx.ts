@@ -87,6 +87,7 @@ export function verifySaleMessage(msg: TransactionMessage, x: ExpectedSale): voi
       // TransferV1 accounts: asset, collection, payer, authority, newOwner, systemProgram, logWrapper
       if (acc(0) !== x.asset) fail("wrong claim asset");
       if (acc(1) !== x.collection) fail("asset must be in the Owed Claims collection");
+      if (acc(2) !== x.claimant) fail("transfer payer must be the claimant");
       if (acc(3) !== x.claimant) fail("transfer authority must be the claimant");
       if (acc(4) !== x.treasury) fail("claim must go to the treasury");
       coreTransfers++;
@@ -107,6 +108,87 @@ export function verifySaleMessage(msg: TransactionMessage, x: ExpectedSale): voi
     fail(`program ${program} is not allowed`);
   }
 
+  if (coreTransfers !== 1) fail(`expected exactly 1 claim transfer, got ${coreTransfers}`);
+  if (tokenTransfers !== 1) fail(`expected exactly 1 USDC transfer, got ${tokenTransfers}`);
+  if (ataCreates > 1) fail("at most one ATA creation");
+}
+
+/**
+ * P2P purchase of a LISTED claim (Blink / board). The claim NFT sits in Owed's escrow (the treasury).
+ * The only purchase transaction the treasury will co-sign:
+ *   [compute budget]*        (optional, paid by the buyer)
+ *   create-ATA-idempotent    payer=buyer, ata=seller's test-USDC ATA, owner=seller, mint=test USDC   (optional)
+ *   SPL Token Transfer       source=buyer USDC ATA, dest=seller USDC ATA, authority=buyer, amount=stored ask
+ *   Core TransferV1          asset=claim NFT, collection=Owed Claims, payer=buyer, authority=treasury, newOwner=buyer
+ * Fee payer = buyer. Exactly 2 signers: buyer + treasury. The treasury moves NOTHING but this one NFT.
+ */
+export interface ExpectedBuy {
+  buyer: string;
+  seller: string;
+  treasury: string;
+  asset: string;
+  collection: string;
+  usdcMint: string;
+  buyerUsdcAta: string;
+  sellerUsdcAta: string;
+  askBaseUnits: bigint;
+}
+
+export function verifyBuyMessage(msg: TransactionMessage, x: ExpectedBuy): void {
+  const fail = (r: string): never => {
+    throw new UnsafeTransactionError(r);
+  };
+  if (x.buyer === x.treasury || x.buyer === x.seller) fail("buyer must not be the treasury or the seller");
+  const keys = msg.accounts.map(String);
+  const at = (i: number) => keys[i] ?? fail(`account index ${i} out of range`);
+
+  if (msg.addressLookupTables.length > 0) fail("address lookup tables are not allowed");
+  if (at(0) !== x.buyer) fail("fee payer must be the buyer");
+  const nSigners = msg.header.numRequiredSignatures;
+  const signers = keys.slice(0, nSigners);
+  if (nSigners !== 2 || !signers.includes(x.buyer) || !signers.includes(x.treasury)) {
+    fail(`signers must be exactly buyer + treasury (got ${signers.join(",")})`);
+  }
+
+  let coreTransfers = 0;
+  let tokenTransfers = 0;
+  let ataCreates = 0;
+  for (const ix of msg.instructions) {
+    const program = at(ix.programIndex);
+    const acc = (i: number) => at(ix.accountIndexes[i] ?? fail(`missing account #${i} for ${program}`));
+    const d = ix.data;
+    if (program === PROGRAMS.computeBudget) continue;
+    if (program === PROGRAMS.ata) {
+      if (d.length !== 1 || d[0] !== DISC.ataCreateIdempotent) fail("only create-ATA-idempotent is allowed");
+      if (acc(0) !== x.buyer) fail("ATA rent payer must be the buyer");
+      if (acc(1) !== x.sellerUsdcAta) fail("ATA address must be the seller's test-USDC ATA");
+      if (acc(2) !== x.seller) fail("ATA owner must be the seller");
+      if (acc(3) !== x.usdcMint) fail("ATA mint must be test USDC");
+      ataCreates++;
+      continue;
+    }
+    if (program === PROGRAMS.core) {
+      if (d[0] !== DISC.coreTransferV1) fail("only Core TransferV1 is allowed");
+      if (acc(0) !== x.asset) fail("wrong claim asset");
+      if (acc(1) !== x.collection) fail("asset must be in the Owed Claims collection");
+      if (acc(2) !== x.buyer) fail("transfer payer must be the buyer");
+      if (acc(3) !== x.treasury) fail("escrow (treasury) must be the transfer authority");
+      if (acc(4) !== x.buyer) fail("claim must go to the buyer");
+      coreTransfers++;
+      continue;
+    }
+    if (program === PROGRAMS.token) {
+      if (d[0] !== DISC.tokenTransfer || d.length !== 9) fail("only SPL Token Transfer is allowed");
+      if (acc(0) !== x.buyerUsdcAta) fail("USDC must come from the buyer's test-USDC account");
+      if (acc(1) !== x.sellerUsdcAta) fail("USDC must go to the seller's test-USDC account");
+      if (acc(2) !== x.buyer) fail("transfer authority must be the buyer");
+      if (ix.accountIndexes.length !== 3) fail("unexpected extra accounts on token transfer");
+      if (u64le(d, 1) !== x.askBaseUnits) fail(`amount ${u64le(d, 1)} != stored ask ${x.askBaseUnits}`);
+      tokenTransfers++;
+      continue;
+    }
+    fail(`program ${program} is not allowed`);
+  }
   if (coreTransfers !== 1) fail(`expected exactly 1 claim transfer, got ${coreTransfers}`);
   if (tokenTransfers !== 1) fail(`expected exactly 1 USDC transfer, got ${tokenTransfers}`);
   if (ataCreates > 1) fail("at most one ATA creation");

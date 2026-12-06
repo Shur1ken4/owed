@@ -199,3 +199,40 @@ Residual risks:
 - `@noble/post-quantum` implements Falcon round 3, not the final FN-DSA standard; unaudited library. ML-DSA-44 is the fallback.
 - Devnet history can be pruned; a years-old anchor may not be retrievable from public devnet RPCs (mainnet would fix this).
 - A not-found passport page returns HTTP 200 with a "not found" message (Next.js streaming); the API returns 404.
+
+## Day 7 — listings, claims board, "Sell my claim" Blink
+
+Design: **escrow**. Listing moves the claim NFT into Owed's treasury (seller signs; treasury signs nothing). A buy is ONE
+transaction signed by buyer + treasury: buyer's test USDC → seller, NFT escrow → buyer. The treasury co-signs only after
+`verifyBuyMessage` (allow-list, unit-tested) and a simulation. No reservation is needed for buying: once the NFT leaves
+escrow, every other outstanding buy transaction fails on-chain, payment included.
+
+Scripted end-to-end on devnet (`scripts/http-market.ts`, fresh wallets) — all pass:
+
+| Attack / failure | Result |
+|---|---|
+| List someone else's claim / proof for another action / ask above the verified claim / ask as text / sub-cent ask | 403 / 401 / 400 / 400 / 400 |
+| Accept Owed's instant offer while the claim is listed or being listed | 409 |
+| **Pass the escrow (listing) tx off as an instant sale via `/confirm`** | 409. *Found while reviewing this day: before the fix this marked a listed claim "sold to Owed" and stranded it. `/confirm` now requires an instant sale in progress and a tx that moved treasury USDC; `markSold` refuses listed/bought claims.* |
+| Delist by a stranger / after the claim was bought | 403 / 409 |
+| Buyer pays less, pays someone else, makes the treasury pay USDC/SOL/rent/fees, takes a different NFT, sends the NFT elsewhere | Refused by `verifyBuyMessage` (unit tests) |
+| Seller buys own listing, junk account, buyer without funds | 400 with a clear message |
+| Two buyers sign at the same time | Second tx fails on-chain (atomic); seller paid once |
+| Buy after sold / instant-sell after P2P sale | 409 / 409 |
+| Fake "done" callback crediting another wallet | 409 — the chain must show the NFT with that wallet |
+| Faucet drain | 1 drip per wallet per UTC day, 10/hour per IP, 150/day global; failed drips don't burn the wallet's turn |
+| Seller sold the recovery tokens behind the claim after listing | Re-checked at buy time → 409 |
+
+Also fixed while testing: the JSON store treated a stored `0` as "missing" (crashed the faucet counter; regression test
+added); a wallet could only ever get ONE demo claim per incident, so choosing the second demo victim silently returned
+the first victim's claim (now one demo claim per wallet per victim, and the server refuses to return a claim for a
+different loss).
+
+Residual risks:
+- Listed NFTs sit in the treasury wallet: a treasury-key compromise exposes escrowed claims as well as the USDC pool.
+  Mainnet would use a program-owned escrow (PDA), not a hot wallet.
+- Blink POST is unauthenticated (spec): anyone can request a treasury-co-signed buy tx for any account; it is useless
+  without that account's signature. Rate-limited per IP and per account.
+- Rate limits and the faucet's per-IP limit are per server instance (in-memory) — Day 8 moves them to KV.
+- dial.to needs a public HTTPS URL, so the Blink is tested end-to-end locally with the same Action endpoints the site
+  uses; the dial.to test happens after deploy.

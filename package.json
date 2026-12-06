@@ -16,7 +16,9 @@
     "outlook:check": "tsx scripts/outlook-check.ts",
     "sale:devnet": "tsx scripts/devnet-sale.ts",
     "setup:pq": "tsx scripts/setup-pq.ts",
-    "passports:seal": "tsx scripts/seal-passports.ts"
+    "passports:seal": "tsx scripts/seal-passports.ts",
+    "seed:listing": "tsx scripts/demo-list.ts",
+    "test:market": "tsx scripts/http-market.ts http://localhost:3000"
   },
   "dependencies": {
     "@metaplex-foundation/mpl-core": "^1.10.0",
