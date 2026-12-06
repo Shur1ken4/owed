@@ -44,10 +44,27 @@ Status legend: **done** (built + tested) · **rule** (must be followed when that
 
 Live devnet evidence (Dec 6): sale [`3ZsjqFhb…pYvHXfFU9Ysf`](https://explorer.solana.com/tx/3ZsjqFhbQypAYXfugTFM2aRBaTh7zAFtZxYBCsHAW5dWW3yxz4XMxeqHehromHUJeC8cANu3PdY89gByXpCFrNJJ?cluster=devnet), verified independently via the public devnet RPC: success, exactly 2 signers (claimant + treasury), only ATA + Core + Token programs, claimant +250 test USDC, treasury 99,750.
 
+### Day 3 (Dec 6) — loss engine + Claim Passport, attacked
+| Attack tried | Result | Defence | Test |
+|---|---|---|---|
+| Send our own `totalUsd`/amounts with the passport request | 400 | zod `.strict()`; loss is recomputed server-side from chain + CoinGecko, request carries no numbers | curl run |
+| Attacker signs a valid proof for **their own** wallet and asks for a Drift passport | 422 "No verified, priced loss" | Loss must come from an official DFX claim tx (claim program + wallet signed + claim log + DFX delta) or a transfer to a **published** attacker address | `driftSnapshot.test.ts` (real mainnet fixture), `walletDrain.test.ts`, live curl |
+| Ask for a passport for a real victim's address without their key | 401 | Wallet proof (`create-claim`), single-use, ≤ 2 min | live curl (forged signature) |
+| **Found by the loop:** the same victim re-requests → new timestamp → new hash → unlimited passports for one loss (double-selling) | **Got through** | One passport per (incident, wallet) index, serialised `putIfAbsent`; repeat requests return the existing passport | `lib/passport/store.test.ts` (20-way race → 1 winner) |
+| Path tricks / script in `hack`, `wallet`, passport id | 400/404 | Regex allow-lists before any lookup or RPC | live curl |
+| Hammer the loss preview (each call = mainnet RPC + CoinGecko) | 429 after 6/min/IP | Rate limit + 5-min result cache (max 500) + RPC method allow-list, max 10 signature pages / 100 txs per wallet | live curl |
+| Tamper with a stored passport | Detected | Canonical JSON (sorted keys, NFC, numbers as strings) + SHA-256; one-character change → different hash | `passport.test.ts` (incl. independent node:crypto check) |
+| Guess a price when CoinGecko has none | Never | Unpriced assets are excluded from the total and listed as warnings ("not guessed") | `walletDrain.test.ts` |
+
+Real victim check: Drift victim `D81bh…X8Fx` → 14.318382 USDT × $0.999708 (CoinGecko, nearest point to Drift's 16:06 UTC oracle time) = **$14.31**, source tx `4bgR7WGp…`.
+Not yet proven end-to-end: the *successful* passport creation over HTTP needs a real victim's wallet signature (we don't hold one); the logic is unit-tested and the 422/401 paths are proven live.
+
 ### Known residual risks (accepted for the demo, fix before any mainnet)
 - `stream-json` / `uuid` advisories inside `@solana/web3.js@1` → `jayson`: not reachable (web3.js uses jayson's browser client; only `uuid.v4` is called). No upstream fix.
 - Rate limits, wallet-proof replay cache and the claim store are **in-memory/file per server instance**. On Vercel they must move to KV (atomic `SET NX` for reservations) — scheduled for Day 8 deploy.
 - Locally `x-forwarded-for` is client-controlled; on Vercel we read `x-vercel-forwarded-for` / `x-real-ip` (platform-set).
+- First passport wins: if a wallet_drain victim later finds more evidence, the passport isn't re-issued yet (manual review path later).
+- Loss reads use a public mainnet RPC (read-only, method allow-list). For the deployed demo use a keyed RPC in `SOLANA_MAINNET_RPC_URL`.
 - `/api/claims/[id]/metadata` and the claim record are public by design (claims are meant to be shown); no personal data is stored.
 
 ---
