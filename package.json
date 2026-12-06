@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "secrets:scan": "bash scripts/check-secrets.sh --all",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "probe": "tsx scripts/probe-coingecko.ts"
   },
   "dependencies": {
     "next": "16.5.0",
@@ -25,6 +26,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^3.2.7"
   }
