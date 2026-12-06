@@ -6,7 +6,7 @@
 import { create, fetchCollection } from "@metaplex-foundation/mpl-core";
 import { generateSigner, publicKey } from "@metaplex-foundation/umi";
 import { base58 } from "@metaplex-foundation/umi/serializers";
-import { requiredPublicKey, treasuryUmi } from "./config";
+import { ensureDevnetChain, requiredPublicKey, treasuryUmi } from "./config";
 import { assertDevnet } from "./devnetGuard";
 
 export interface MintClaimInput {
@@ -27,6 +27,7 @@ export async function mintClaimToken(input: MintClaimInput): Promise<{ asset: st
   if (!/^OWED-\d{4,}$/.test(input.claimId)) throw new Error("bad claim id");
   if (!(input.verifiedLossUsd >= 0 && Number.isFinite(input.verifiedLossUsd))) throw new Error("bad loss amount");
   const umi = treasuryUmi();
+  await ensureDevnetChain(umi);
   const collection = await fetchCollection(umi, requiredPublicKey("OWED_CLAIM_COLLECTION"));
   const asset = generateSigner(umi);
 

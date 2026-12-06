@@ -48,3 +48,15 @@ describe("claim store", () => {
     await expect(s.putClaim({ ...base, id: "OWED-0004", bidUsdcBaseUnits: "-5" })).rejects.toThrow();
   });
 });
+
+describe("claim ids", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    vi.spyOn(process, "cwd").mockReturnValue("/tmp/owed-ids-" + Math.random().toString(36).slice(2));
+  });
+  it("30 parallel allocations give 30 unique ids", async () => {
+    const s = await import("./store");
+    const ids = await Promise.all(Array.from({ length: 30 }, () => s.nextClaimId()));
+    expect(new Set(ids).size).toBe(30);
+  });
+});

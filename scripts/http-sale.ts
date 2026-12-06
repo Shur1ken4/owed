@@ -40,8 +40,12 @@ async function main() {
   const sig = await umi.rpc.sendTransaction(signed);
   await umi.rpc.confirmTransaction(sig, { strategy: { type: "blockhash", blockhash: sell.body.blockhash as string, lastValidBlockHeight: sell.body.lastValidBlockHeight as number } });
   const sigStr = base58.deserialize(sig)[0];
-  const conf = await post(`/api/claims/${claimId}/confirm`, { signature: sigStr });
-  console.log("D. confirm:", conf.status, conf.body.status);
+  if (process.argv.includes("--skip-confirm")) {
+    console.log("D. (browser closed before confirm — not calling /confirm)");
+  } else {
+    const conf = await post(`/api/claims/${claimId}/confirm`, { signature: sigStr });
+    console.log("D. confirm:", conf.status, conf.body.status);
+  }
   const m2 = proofMessage("sell", claimId, wallet, Date.now());
   console.log("E. sell again after sold:", (await post(`/api/claims/${claimId}/sell`, { wallet, message: m2, signature: signMsg(m2) })).status, "(expect 409)");
 }

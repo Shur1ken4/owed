@@ -14,6 +14,7 @@ import { base58 } from "@metaplex-foundation/umi/serializers";
 export type ProofAction = "sell" | "list" | "create-claim";
 const MAX_AGE_MS = 120_000;
 const MAX_SKEW_MS = 30_000;
+const MAX_TRACKED = 50_000;
 
 const eddsa = createUmi("http://127.0.0.1:8899").eddsa; // pure crypto, no network
 const used = new Map<string, number>(); // signature -> expiry
@@ -47,5 +48,6 @@ export function verifyWalletProof(
 
   for (const [k, exp] of used) if (exp <= now) used.delete(k);
   if (used.has(p.signature)) throw new ProofError("message already used");
+  if (used.size >= MAX_TRACKED) throw new ProofError("busy — try again shortly"); // fail closed, never grow unbounded
   used.set(p.signature, now + MAX_AGE_MS + MAX_SKEW_MS);
 }

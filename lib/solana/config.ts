@@ -6,7 +6,7 @@ import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { mplCore } from "@metaplex-foundation/mpl-core";
 import { mplToolbox } from "@metaplex-foundation/mpl-toolbox";
 import { keypairIdentity, publicKey, type PublicKey, type Umi } from "@metaplex-foundation/umi";
-import { assertDevnet } from "./devnetGuard";
+import { assertDevnet, assertDevnetGenesis } from "./devnetGuard";
 
 if (typeof window !== "undefined") {
   throw new Error("lib/solana/config.ts must never run in the browser (it holds the treasury key).");
@@ -59,3 +59,13 @@ export function treasuryUmi(): Umi {
 
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 export const explorerAddress = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
+
+let genesisChecked: Promise<void> | undefined;
+/** Call before any write: confirms (once per process) that the RPC really is devnet. */
+export function ensureDevnetChain(umi: Umi = treasuryUmi()): Promise<void> {
+  genesisChecked ??= umi.rpc.getGenesisHash().then((g) => assertDevnetGenesis(g, rpcUrl()));
+  return genesisChecked.catch((e) => {
+    genesisChecked = undefined;
+    throw e;
+  });
+}

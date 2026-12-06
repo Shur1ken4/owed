@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertDevnet, isDevnetRpc, NotDevnetError } from "./devnetGuard";
+import { assertDevnet, assertDevnetGenesis, DEVNET_GENESIS_HASH, isDevnetRpc, MAINNET_GENESIS_HASH, NotDevnetError } from "./devnetGuard";
 
 describe("devnet guard", () => {
   it("accepts devnet RPCs", () => {
@@ -19,5 +19,17 @@ describe("devnet guard", () => {
     expect(() => assertDevnet("https://api.devnet.solana.com", "devnet")).not.toThrow();
     expect(() => assertDevnet("https://api.devnet.solana.com", "mainnet-beta")).toThrow(NotDevnetError);
     expect(() => assertDevnet("https://api.mainnet-beta.solana.com", "devnet")).toThrow(NotDevnetError);
+  });
+});
+
+describe("genesis-hash guard (the chain can't lie about which chain it is)", () => {
+  it("accepts devnet anywhere and a local validator only on localhost", () => {
+    expect(() => assertDevnetGenesis(DEVNET_GENESIS_HASH, "https://devnet.helius-rpc.com")).not.toThrow();
+    expect(() => assertDevnetGenesis("localRandomGenesis111", "http://127.0.0.1:8899")).not.toThrow();
+  });
+  it("rejects mainnet even behind a URL that says devnet", () => {
+    expect(() => assertDevnetGenesis(MAINNET_GENESIS_HASH, "https://my-proxy.com/devnet")).toThrow(NotDevnetError);
+    expect(() => assertDevnetGenesis(MAINNET_GENESIS_HASH, "http://127.0.0.1:8899")).toThrow(NotDevnetError);
+    expect(() => assertDevnetGenesis("someOtherChain", "https://devnet.example.com")).toThrow(NotDevnetError);
   });
 });

@@ -64,9 +64,20 @@ export function listClaims(): Promise<Claim[]> {
   return locked(async () => Object.values(await readAll()));
 }
 
+const COUNTER = () => path.join(path.dirname(FILE()), "counter.json");
+
+/** Allocates a claim id atomically (persistent counter) — two parallel mints never share an id. */
 export function nextClaimId(): Promise<string> {
   return locked(async () => {
-    const n = Object.keys(await readAll()).length + 1;
+    let n = 0;
+    try {
+      n = Number(JSON.parse(await readFile(COUNTER(), "utf8")).last) || 0;
+    } catch {
+      n = Object.keys(await readAll()).length; // migrate from older stores
+    }
+    n += 1;
+    await mkdir(path.dirname(COUNTER()), { recursive: true });
+    await writeFile(COUNTER(), JSON.stringify({ last: n }));
     return `OWED-${String(n).padStart(4, "0")}`;
   });
 }

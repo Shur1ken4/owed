@@ -36,3 +36,20 @@ export function assertDevnet(
     );
   }
 }
+
+/** Devnet's genesis hash — the chain's permanent fingerprint (mainnet: 5eykt4Us…N9d). */
+export const DEVNET_GENESIS_HASH = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+export const MAINNET_GENESIS_HASH = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+
+const LOCAL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/;
+
+/**
+ * Stronger check than the URL text: ask the RPC which chain it is. A URL can say "devnet"
+ * and still point at mainnet; the genesis hash can't lie. Local validators are allowed
+ * (their genesis is random) but only on localhost.
+ */
+export function assertDevnetGenesis(genesisHash: string, rpcUrl: string): void {
+  if (genesisHash === DEVNET_GENESIS_HASH) return;
+  if (genesisHash !== MAINNET_GENESIS_HASH && LOCAL.test(rpcUrl)) return;
+  throw new NotDevnetError(`Refusing write action: RPC ${rpcUrl} is not Solana devnet (genesis ${genesisHash}).`);
+}

@@ -32,6 +32,18 @@ Status legend: **done** (built + tested) · **rule** (must be followed when that
 | HTTP: wrong wallet, extra `amount` field, path traversal id, non-JSON, 5 KB body, garbage wallet, unknown claim, fake confirm signature, 15-way race, rate-limit | 400/404/409/429, exactly one 200 | zod `.strict()`, size cap, id regex, rate limits, on-chain confirm | manual curl run (see commit message) |
 | **Found by the loop:** anyone knowing a victim's public address could call `sell` and lock the claim for 90 s, forever (griefing) | **Got through** | **Wallet proof**: single-use signed message bound to action + claim + wallet, ≤ 2 min old | `lib/solana/walletProof.test.ts` + `scripts/http-sale.ts` (forged proof 401, replay 401) |
 
+### Loop 3 (Dec 6) — full re-review, fixes proven on live devnet
+| Finding | Before | Fix | Proof |
+|---|---|---|---|
+| Devnet guard only read the RPC URL text (`https://proxy/devnet` → mainnet would pass) | Weak | Ask the chain for its **genesis hash**; must equal devnet's (local validator allowed only on localhost) | `devnetGuard.test.ts`; runs before every mint/sale |
+| Seller adds a Burn/Freeze/Transfer delegate to the claim NFT, sells, accomplice burns it after Owed pays | **Owed would have paid** | Refuse any claim NFT carrying plugins other than Owed's Attributes | `atomicSale.test.ts` + **live devnet attack** `scripts/attack-devnet.ts` → refused before signing |
+| Sale lands on-chain but browser closes before `/confirm` → record stuck "pending"/"open" | Stale record | Chain is the truth: next sell attempt detects NFT with treasury and records `sold (reconciled-from-chain)` | live devnet run (OWED-0004) |
+| Huge request body buffered before size check | Memory DoS | `content-length` check + streamed read with hard cap + strict UTF-8 | `respond.test.ts` |
+| Wallet-proof replay cache could grow without limit | Memory DoS | Capped at 50k, fails closed | — |
+| Two parallel mints could get the same claim id (orphan NFT) | Race | Persistent atomic counter | 30-way parallel test |
+
+Live devnet evidence (Dec 6): sale [`3ZsjqFhb…pYvHXfFU9Ysf`](https://explorer.solana.com/tx/3ZsjqFhbQypAYXfugTFM2aRBaTh7zAFtZxYBCsHAW5dWW3yxz4XMxeqHehromHUJeC8cANu3PdY89gByXpCFrNJJ?cluster=devnet), verified independently via the public devnet RPC: success, exactly 2 signers (claimant + treasury), only ATA + Core + Token programs, claimant +250 test USDC, treasury 99,750.
+
 ### Known residual risks (accepted for the demo, fix before any mainnet)
 - `stream-json` / `uuid` advisories inside `@solana/web3.js@1` → `jayson`: not reachable (web3.js uses jayson's browser client; only `uuid.v4` is called). No upstream fix.
 - Rate limits, wallet-proof replay cache and the claim store are **in-memory/file per server instance**. On Vercel they must move to KV (atomic `SET NX` for reservations) — scheduled for Day 8 deploy.

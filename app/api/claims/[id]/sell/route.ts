@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { releaseReservation, reserveForSale } from "@/lib/claims/store";
-import { SaleError, buildSaleTransaction } from "@/lib/solana/atomicSale";
+import { markSold, releaseReservation, reserveForSale } from "@/lib/claims/store";
+import { AlreadySettledError, SaleError, buildSaleTransaction } from "@/lib/solana/atomicSale";
 import { LIMITS } from "@/lib/solana/config";
 import { UnsafeTransactionError } from "@/lib/solana/verifySaleTx";
 import { ProofError, verifyWalletProof } from "@/lib/solana/walletProof";
@@ -52,6 +52,11 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
     const built = await buildSaleTransaction(reserved, wallet);
     return json({ claimId: id, ...built, expiresAt: reserved.pendingUntil });
   } catch (e) {
+    if (e instanceof AlreadySettledError) {
+      // The sale landed on-chain but nobody confirmed it: the chain is the truth, so record it.
+      await markSold(id, "reconciled-from-chain");
+      return fail(409, "This claim has already been sold.");
+    }
     await releaseReservation(id);
     if (e instanceof SaleError) return fail(400, e.publicMessage);
     if (e instanceof UnsafeTransactionError) {
