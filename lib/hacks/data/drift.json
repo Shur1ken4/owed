@@ -54,6 +54,15 @@
       "verified": true,
       "note": "1 DFX per 1 USDT of verified loss. Fixed supply 299,500,810.998 DFX; no mint function. Claim window closes 2028-01-01 00:00 UTC."
     },
+    "redemption_per_token": {
+      "value": 0.0104,
+      "sources": [
+        "https://www.theblock.co/news/ecosystems/2026-10-02-drift-opens-exploit-recovery-claims-initial-payouts-just-over-1-user-losses-417581",
+        "https://www.drift.trade/updates/dfx-claim-and-redemptions"
+      ],
+      "verified": true,
+      "note": "USDT per DFX redeemable at launch (Oct 1, 2026). Redeeming burns the DFX and forfeits future recoveries. Live value: dfx.drift.trade/recovery-pool."
+    },
     "mint_verified": true,
     "mint_sources": [
       "https://dfx.drift.trade/",

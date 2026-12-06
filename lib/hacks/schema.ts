@@ -45,6 +45,8 @@ export const Hack = z.object({
       network: z.string(),
       mint: z.string(),
       claim_usd_per_token: sourced(z.number().positive()), // e.g. 1 DFX = $1 of verified loss
+      /** What 1 recovery token can be redeemed for today from the protocol's recovery pool (if redeemable). */
+      redemption_per_token: sourced(z.number().nonnegative()).nullable().default(null),
       mint_verified: z.boolean(),
       mint_sources: z.array(url).min(1),
       /** Program that pays recovery tokens to victims; its claim transactions prove a wallet's verified loss. */

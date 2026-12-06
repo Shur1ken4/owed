@@ -13,6 +13,7 @@
     "prepare": "git config core.hooksPath .githooks || true",
     "probe": "tsx scripts/probe-coingecko.ts",
     "setup:devnet": "tsx scripts/setup-devnet.ts",
+    "outlook:check": "tsx scripts/outlook-check.ts",
     "sale:devnet": "tsx scripts/devnet-sale.ts"
   },
   "dependencies": {

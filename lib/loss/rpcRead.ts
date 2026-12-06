@@ -2,7 +2,7 @@
  * Minimal READ-ONLY Solana JSON-RPC client (no keys, no writes). Used to read victims' history
  * on mainnet (where the real hacks happened). Writes go through lib/solana/* on devnet only.
  */
-const METHODS = new Set(["getSignaturesForAddress", "getTransaction", "getTokenAccountsByOwner", "getGenesisHash"]);
+const METHODS = new Set(["getSignaturesForAddress", "getTransaction", "getTokenAccountsByOwner", "getGenesisHash", "getBalance"]);
 
 export function mainnetRpcUrl(): string {
   return process.env.SOLANA_MAINNET_RPC_URL || "https://api.mainnet-beta.solana.com";

@@ -59,10 +59,22 @@ Live devnet evidence (Dec 6): sale [`3ZsjqFhb…pYvHXfFU9Ysf`](https://explorer.
 Real victim check: Drift victim `D81bh…X8Fx` → 14.318382 USDT × $0.999708 (CoinGecko, nearest point to Drift's 16:06 UTC oracle time) = **$14.31**, source tx `4bgR7WGp…`.
 Not yet proven end-to-end: the *successful* passport creation over HTTP needs a real victim's wallet signature (we don't hold one); the logic is unit-tested and the 422/401 paths are proven live.
 
+### Day 4 (Dec 6) — Recovery Outlook + instant bid, attacked
+| Attack / finding | Before | Fix | Test |
+|---|---|---|---|
+| **Found on live data:** the largest DFX pool by listed liquidity (Raydium CLMM, $169k) had **0 trades in 24h** and a stale price ~3× the real market → Owed's bid would have been ~3× too high | **Wrong number** | Only *active* pools count (≥ 5 trades/24h and ≥ $1k liquidity) for price and depth; stale pools shown but ignored | `pricing.test.ts` |
+| Pump one thin pool to raise Owed's bid | Possible | Market price = **lowest** active-pool price | `pricing.test.ts` |
+| Buy the recovery token cheap on a DEX and sell the same exposure to Owed (arbitrage) | Possible (model bid ≈ 9¢/$ vs DFX 1.7¢) | Bid never above market price × (1 − 10% spread) | `pricing.test.ts` |
+| **Double-sell:** a Drift victim sells their DFX on a DEX, then sells the same loss to Owed | **Possible** | Claim Owed pays for = min(verified loss, DFX **still held** on mainnet × $1) | `pricing.test.ts` + live quote (victim D81bh → capped to $14.31) |
+| Tamper with assumptions (`riskDiscount=0`, `pFunds=5`, `usd=1e99`, negatives) | — | Strict regex + range checks; riskDiscount ≥ 0.1; custom assumptions are marked `custom`, never used for a sale | live curl (400s) |
+| Hammer the outlook/quote (each call = CoinGecko + RPC) | — | 60 s shared memo per hack + 30/min/IP | live curl (429 after 30) |
+| Attacker wallets: show a guessed value when data is missing | — | Each wallet is `all_tokens` / `native_only` / `unavailable`, never guessed; coverage shown | `outlook-check.ts` |
+
 ### Known residual risks (accepted for the demo, fix before any mainnet)
 - `stream-json` / `uuid` advisories inside `@solana/web3.js@1` → `jayson`: not reachable (web3.js uses jayson's browser client; only `uuid.v4` is called). No upstream fix.
 - Rate limits, wallet-proof replay cache and the claim store are **in-memory/file per server instance**. On Vercel they must move to KV (atomic `SET NX` for reservations) — scheduled for Day 8 deploy.
 - Locally `x-forwarded-for` is client-controlled; on Vercel we read `x-vercel-forwarded-for` / `x-real-ip` (platform-set).
+- **Rule for claim minting (Day 5):** the stored bid must come from `computeBid` with `DEFAULT_ASSUMPTIONS`, the server-computed loss, and the still-held recovery-token cap — re-checked at sale time. The DEX-exit model is a constant-product *estimate* (concentrated-liquidity pools behave differently) and is labelled so.
 - First passport wins: if a wallet_drain victim later finds more evidence, the passport isn't re-issued yet (manual review path later).
 - Loss reads use a public mainnet RPC (read-only, method allow-list). For the deployed demo use a keyed RPC in `SOLANA_MAINNET_RPC_URL`.
 - `/api/claims/[id]/metadata` and the claim record are public by design (claims are meant to be shown); no personal data is stored.
