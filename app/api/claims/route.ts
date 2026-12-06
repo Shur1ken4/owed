@@ -27,7 +27,7 @@ const Body = z
  * The request carries NO amounts. `demoVictim` must be one of the published demo wallets; the claim is labelled DEMO.
  */
 export async function POST(req: NextRequest) {
-  if (!rateLimit(`claim:ip:${clientIp(req)}`, 4, 60_000)) return fail(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`claim:ip:${clientIp(req)}`, 4, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
   let b: z.infer<typeof Body>;
   try {
     b = Body.parse(await readJson(req));
@@ -38,9 +38,9 @@ export async function POST(req: NextRequest) {
   if (!hack) return fail(404, "Unknown incident.");
   if (!claimsSupported(hack)) return fail(422, "Owed can't verify losses for this incident yet.");
   if (b.demoVictim && !isDemoVictim(hack.id, b.demoVictim)) return fail(400, "That isn't one of the published demo wallets.");
-  if (!rateLimit(`claim:wallet:${b.wallet}`, 3, 60_000)) return fail(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`claim:wallet:${b.wallet}`, 3, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
   try {
-    verifyWalletProof({ action: "create-claim", claimId: "new", wallet: b.wallet, message: b.message, signature: b.signature });
+    await verifyWalletProof({ action: "create-claim", claimId: "new", wallet: b.wallet, message: b.message, signature: b.signature });
   } catch (e) {
     if (e instanceof ProofError) return fail(401, "Please sign the request with your wallet again.");
     throw e;

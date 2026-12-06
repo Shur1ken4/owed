@@ -13,21 +13,20 @@ import { base58 } from "@metaplex-foundation/umi/serializers";
 
 import type { ProofAction } from "./proofMessage";
 export type { ProofAction } from "./proofMessage";
+import { setOnce } from "../storage/kv";
 const MAX_AGE_MS = 120_000;
 const MAX_SKEW_MS = 30_000;
-const MAX_TRACKED = 50_000;
 
 const eddsa = createUmi("http://127.0.0.1:8899").eddsa; // pure crypto, no network
-const used = new Map<string, number>(); // signature -> expiry
 
 export { proofMessage } from "./proofMessage";
 
 export class ProofError extends Error {}
 
-export function verifyWalletProof(
+export async function verifyWalletProof(
   p: { action: ProofAction; claimId: string; wallet: string; message: string; signature: string },
   now = Date.now(),
-): void {
+): Promise<void> {
   const m = /^Owed: (sell|list|delist|create-claim) (OWED-\d{4,}|new)\nWallet: ([1-9A-HJ-NP-Za-km-z]{32,44})\nTime: (\d{13})\nDevnet only\.$/.exec(p.message);
   if (!m) throw new ProofError("bad message format");
   const [, action, claimId, wallet, t] = m;
@@ -45,8 +44,12 @@ export function verifyWalletProof(
   if (sig.length !== 64) throw new ProofError("bad signature length");
   if (!eddsa.verify(new TextEncoder().encode(p.message), sig, publicKey(p.wallet))) throw new ProofError("signature does not match wallet");
 
-  for (const [k, exp] of used) if (exp <= now) used.delete(k);
-  if (used.has(p.signature)) throw new ProofError("message already used");
-  if (used.size >= MAX_TRACKED) throw new ProofError("busy — try again shortly"); // fail closed, never grow unbounded
-  used.set(p.signature, now + MAX_AGE_MS + MAX_SKEW_MS);
+  // Single use, across all server instances (Redis SET NX when hosted). Any storage error fails closed.
+  let first: boolean;
+  try {
+    first = await setOnce(`proof:${p.signature}`, MAX_AGE_MS + MAX_SKEW_MS, now);
+  } catch {
+    throw new ProofError("busy — try again shortly");
+  }
+  if (!first) throw new ProofError("message already used");
 }

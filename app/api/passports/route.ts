@@ -22,7 +22,7 @@ const Body = z
  * the request carries no amounts. Same evidence → same passport (idempotent by hash).
  */
 export async function POST(req: NextRequest) {
-  if (!rateLimit(`passport:ip:${clientIp(req)}`, 5, 60_000)) return fail(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`passport:ip:${clientIp(req)}`, 5, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
   let b: z.infer<typeof Body>;
   try {
     b = Body.parse(await readJson(req));
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
   if (!h) return fail(404, "Unknown incident.");
   if (!claimsSupported(h)) return fail(422, "Automatic loss proof isn't available for this incident yet. The Recovery Outlook still works.");
   try {
-    verifyWalletProof({ action: "create-claim", claimId: "new", wallet: b.wallet, message: b.message, signature: b.signature });
+    await verifyWalletProof({ action: "create-claim", claimId: "new", wallet: b.wallet, message: b.message, signature: b.signature });
   } catch (e) {
     if (e instanceof ProofError) return fail(401, "Please sign the request with your wallet again.");
     throw e;

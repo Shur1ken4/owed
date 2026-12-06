@@ -18,7 +18,7 @@ const KEYS = Object.keys(DEFAULT_ASSUMPTIONS) as (keyof BidAssumptions)[];
  * With `wallet`, the claim is capped by the recovery tokens that wallet still holds (double-sell guard).
  */
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/hacks/[id]/quote">) {
-  if (!rateLimit(`quote:ip:${clientIp(req)}`, 30, 60_000)) return fail(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`quote:ip:${clientIp(req)}`, 30, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
   const { id } = await ctx.params;
   const hack = /^[a-z0-9-]{1,40}$/.test(id) ? getHack(id) : undefined;
   if (!hack) return fail(404, "Unknown incident.");

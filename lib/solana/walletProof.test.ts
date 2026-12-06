@@ -13,10 +13,10 @@ describe("wallet proof", () => {
   const now = 1_800_000_000_000;
   const msg = proofMessage("sell", "OWED-0002", W, now);
 
-  it("accepts the owner's fresh signature once, then rejects the replay", () => {
+  it("accepts the owner's fresh signature once, then rejects the replay", async () => {
     const signature = sign(owner, msg);
-    expect(() => verifyWalletProof({ action: "sell", claimId: "OWED-0002", wallet: W, message: msg, signature }, now + 1000)).not.toThrow();
-    expect(() => verifyWalletProof({ action: "sell", claimId: "OWED-0002", wallet: W, message: msg, signature }, now + 2000)).toThrow(/already used/);
+    await expect(verifyWalletProof({ action: "sell", claimId: "OWED-0002", wallet: W, message: msg, signature }, now + 1000)).resolves.toBeUndefined();
+    await expect(verifyWalletProof({ action: "sell", claimId: "OWED-0002", wallet: W, message: msg, signature }, now + 2000)).rejects.toThrow(/already used/);
   });
 
   const cases: [string, () => Parameters<typeof verifyWalletProof>[0], number?][] = [
@@ -29,6 +29,6 @@ describe("wallet proof", () => {
     ["garbage signature", () => ({ action: "sell", claimId: "OWED-0002", wallet: W, message: msg, signature: "abc" })],
   ];
   for (const [name, mk, at] of cases) {
-    it(`rejects: ${name}`, () => expect(() => verifyWalletProof(mk(), at ?? now + 1000)).toThrow(ProofError));
+    it(`rejects: ${name}`, () => expect(verifyWalletProof(mk(), at ?? now + 1000)).rejects.toThrow(ProofError));
   }
 });

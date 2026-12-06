@@ -17,7 +17,7 @@ const Body = z.object({ account: z.string().min(32).max(44).regex(BASE58) }).pas
 
 /** POST /api/actions/faucet { account } — devnet only: 1,000 test USDC (+ a little devnet SOL if low) so anyone can try buying. */
 export async function POST(req: NextRequest) {
-  if (!rateLimit(`faucet:ip:${clientIp(req)}`, 10, 3_600_000)) return actionError(429, "Faucet limit reached for now. Try again in an hour.");
+  if (!(await rateLimit(`faucet:ip:${clientIp(req)}`, 10, 3_600_000))) return actionError(429, "Faucet limit reached for now. Try again in an hour.");
   let account: string;
   try {
     account = Body.parse(await readJson(req, 4096)).account;

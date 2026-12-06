@@ -13,7 +13,7 @@ const Body = z.object({ signature: z.string().min(64).max(90).regex(BASE58) }).s
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]/list/confirm">) {
   const { id } = await ctx.params;
   if (!CLAIM_ID.test(id)) return fail(404, "Claim not found.");
-  if (!rateLimit(`listconfirm:ip:${clientIp(req)}`, 20, 60_000)) return fail(429, "Too many requests.");
+  if (!(await rateLimit(`listconfirm:ip:${clientIp(req)}`, 20, 60_000))) return fail(429, "Too many requests.");
   let signature: string;
   try {
     signature = Body.parse(await readJson(req)).signature;

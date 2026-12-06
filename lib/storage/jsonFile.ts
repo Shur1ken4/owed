@@ -1,30 +1,16 @@
-/** Tiny locked JSON-file store (local dev). Hosted: same interface over Vercel KV (Day 8). */
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
+/**
+ * Small keyed store = one JSON document (a map) per store name, guarded by a lock.
+ * Local dev: .data/<name>.json. Hosted: Upstash Redis key "owed:<name>" + a cross-instance lock (lib/storage/kv.ts).
+ * Every value is re-validated on read and write.
+ */
+import { getDoc, setDoc, withLock } from "./kv";
 
 export function jsonFileStore<T>(name: string, validate: (v: unknown) => T) {
-  const file = () => path.join(process.cwd(), process.env.OWED_DATA_DIR || ".data", `${name}.json`);
-  let chain: Promise<unknown> = Promise.resolve();
-  const locked = <R>(fn: () => Promise<R>): Promise<R> => {
-    const run = chain.then(fn, fn);
-    chain = run.catch(() => undefined);
-    return run;
-  };
   async function readAll(): Promise<Record<string, T>> {
-    try {
-      const raw = JSON.parse(await readFile(file(), "utf8")) as Record<string, unknown>;
-      return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, validate(v)]));
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code === "ENOENT") return {};
-      throw e;
-    }
+    const raw = (await getDoc<Record<string, unknown>>(name)) ?? {};
+    return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, validate(v)]));
   }
-  async function writeAll(all: Record<string, T>) {
-    await mkdir(path.dirname(file()), { recursive: true });
-    const tmp = `${file()}.${process.pid}.tmp`;
-    await writeFile(tmp, JSON.stringify(all, null, 2));
-    await rename(tmp, file());
-  }
+  const locked = <R>(fn: () => Promise<R>) => withLock(name, fn);
   return {
     get: (k: string) => locked(async () => (await readAll())[k]),
     all: () => locked(async () => Object.values(await readAll())),
@@ -34,7 +20,7 @@ export function jsonFileStore<T>(name: string, validate: (v: unknown) => T) {
         const all = await readAll();
         if (all[k] !== undefined) return all[k];
         all[k] = validate(v);
-        await writeAll(all);
+        await setDoc(name, all);
         return all[k];
       }),
     update: (k: string, fn: (v: T) => T) =>
@@ -42,7 +28,7 @@ export function jsonFileStore<T>(name: string, validate: (v: unknown) => T) {
         const all = await readAll();
         if (all[k] === undefined) throw new Error("not_found");
         all[k] = validate(fn(all[k]));
-        await writeAll(all);
+        await setDoc(name, all);
         return all[k];
       }),
     remove: (k: string) =>
@@ -50,7 +36,7 @@ export function jsonFileStore<T>(name: string, validate: (v: unknown) => T) {
         const all = await readAll();
         if (all[k] === undefined) return;
         delete all[k];
-        await writeAll(all);
+        await setDoc(name, all);
       }),
   };
 }

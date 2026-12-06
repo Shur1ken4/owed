@@ -26,7 +26,7 @@ const Body = z
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]/list">) {
   const { id } = await ctx.params;
   if (!CLAIM_ID.test(id)) return fail(404, "Claim not found.");
-  if (!rateLimit(`list:ip:${clientIp(req)}`, 10, 60_000)) return fail(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`list:ip:${clientIp(req)}`, 10, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
   let b: z.infer<typeof Body>;
   try {
     b = Body.parse(await readJson(req));
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
     return fail(400, "Send { wallet, message, signature, askUsd } as JSON.");
   }
   try {
-    verifyWalletProof({ action: "list", claimId: id, wallet: b.wallet, message: b.message, signature: b.signature });
+    await verifyWalletProof({ action: "list", claimId: id, wallet: b.wallet, message: b.message, signature: b.signature });
   } catch (e) {
     if (e instanceof ProofError) return fail(401, "Please sign the request with your wallet again.");
     throw e;

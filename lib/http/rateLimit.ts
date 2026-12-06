@@ -1,20 +1,16 @@
 /**
- * Fixed-window rate limiter (in-memory, per server instance). Enough for the demo; on Vercel
- * swap the Map for KV so limits hold across instances. Fails closed on garbage keys.
+ * Fixed-window rate limiter: Redis when hosted (limits hold across serverless instances), in-memory locally.
  */
-const buckets = new Map<string, { count: number; resetAt: number }>();
-const MAX_KEYS = 10_000;
+import { hit } from "../storage/kv";
 
-export function rateLimit(key: string, limit: number, windowMs: number, now = Date.now()): boolean {
-  const b = buckets.get(key);
-  if (!b || b.resetAt <= now) {
-    if (buckets.size >= MAX_KEYS) for (const [k, v] of buckets) if (v.resetAt <= now) buckets.delete(k);
-    if (buckets.size >= MAX_KEYS) return false; // under attack: refuse rather than grow without bound
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
+/** True if allowed. Shared across instances when hosted (Redis INCR); in-process locally. Fails closed on storage errors. */
+export async function rateLimit(key: string, limit: number, windowMs: number, now = Date.now()): Promise<boolean> {
+  try {
+    return (await hit(key, windowMs, now)) <= limit;
+  } catch (e) {
+    console.warn("[rateLimit]", e instanceof Error ? e.message : e);
+    return false;
   }
-  b.count++;
-  return b.count <= limit;
 }
 
 /**

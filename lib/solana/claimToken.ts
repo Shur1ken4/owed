@@ -8,6 +8,7 @@ import { generateSigner, publicKey } from "@metaplex-foundation/umi";
 import { base58 } from "@metaplex-foundation/umi/serializers";
 import { ensureDevnetChain, requiredPublicKey, treasuryUmi } from "./config";
 import { assertDevnet } from "./devnetGuard";
+import { appUrl } from "../http/actions";
 
 export interface MintClaimInput {
   claimId: string; // OWED-0001
@@ -18,8 +19,7 @@ export interface MintClaimInput {
 }
 
 export function claimMetadataUri(claimId: string): string {
-  const base = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
-  return `${base}/api/claims/${claimId}/metadata`;
+  return `${appUrl()}/api/claims/${claimId}/metadata`;
 }
 
 export async function mintClaimToken(input: MintClaimInput): Promise<{ asset: string; signature: string }> {

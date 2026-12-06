@@ -16,9 +16,11 @@ export const actionJson = (data: unknown, status = 200) => Response.json(data, {
 export const actionError = (status: number, message: string) => actionJson({ message }, status);
 export const actionOptions = () => new Response(null, { status: 204, headers: ACTION_HEADERS });
 
+/** Public base URL: NEXT_PUBLIC_APP_URL, else Vercel's production domain, else the request's origin, else localhost. */
 export function appUrl(req?: Request): string {
   const env = process.env.NEXT_PUBLIC_APP_URL;
   if (env) return env.replace(/\/$/, "");
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
   return req ? new URL(req.url).origin : "http://localhost:3000";
 }
 

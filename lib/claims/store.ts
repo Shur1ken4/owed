@@ -1,12 +1,11 @@
 /**
- * Claim store. Local dev: a JSON file (.data/claims.json) guarded by an in-process lock.
- * (Hosted: swap for Vercel KV with the same interface — reserve() must stay an atomic compare-and-set.)
+ * Claim store. Local dev: .data/claims.json; hosted: Upstash Redis. All writes go through one lock
+ * (cross-instance when hosted), so reserve() stays an atomic compare-and-set.
  *
  * Security: amounts here are the ONLY source of truth for the sale. Requests never carry amounts.
  */
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { z } from "zod";
+import { getDoc, setDoc, withLock } from "../storage/kv";
 
 /**
  * open    → owner holds the NFT; can sell to Owed (instant bid) or list it
@@ -52,33 +51,23 @@ export const Claim = z.object({
 export type Claim = z.infer<typeof Claim>;
 export type ClaimInput = z.input<typeof Claim>;
 
-const FILE = () => path.join(process.cwd(), process.env.OWED_DATA_DIR || ".data", "claims.json");
+const DOC = "claims";
+const COUNTER_DOC = "counter";
 
-let chain: Promise<unknown> = Promise.resolve();
-/** Serialise all read-modify-write operations (no lost updates, no double reservation). */
+/** Serialise all read-modify-write operations — across server instances when hosted (lib/storage/kv.ts). */
 function locked<T>(fn: () => Promise<T>): Promise<T> {
-  const run = chain.then(fn, fn);
-  chain = run.catch(() => undefined);
-  return run;
+  return withLock(DOC, fn);
 }
 
 async function readAll(): Promise<Record<string, Claim>> {
-  try {
-    const raw = JSON.parse(await readFile(FILE(), "utf8")) as Record<string, unknown>;
-    const out: Record<string, Claim> = {};
-    for (const [k, v] of Object.entries(raw)) out[k] = Claim.parse(v);
-    return out;
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "ENOENT") return {};
-    throw e;
-  }
+  const raw = (await getDoc<Record<string, unknown>>(DOC)) ?? {};
+  const out: Record<string, Claim> = {};
+  for (const [k, v] of Object.entries(raw)) out[k] = Claim.parse(v);
+  return out;
 }
 
 async function writeAll(all: Record<string, Claim>) {
-  await mkdir(path.dirname(FILE()), { recursive: true });
-  const tmp = FILE() + "." + process.pid + ".tmp";
-  await writeFile(tmp, JSON.stringify(all, null, 2));
-  await rename(tmp, FILE()); // atomic replace
+  await setDoc(DOC, all);
 }
 
 export function getClaim(id: string): Promise<Claim | undefined> {
@@ -89,20 +78,13 @@ export function listClaims(): Promise<Claim[]> {
   return locked(async () => Object.values(await readAll()));
 }
 
-const COUNTER = () => path.join(path.dirname(FILE()), "counter.json");
-
 /** Allocates a claim id atomically (persistent counter) — two parallel mints never share an id. */
 export function nextClaimId(): Promise<string> {
   return locked(async () => {
-    let n = 0;
-    try {
-      n = Number(JSON.parse(await readFile(COUNTER(), "utf8")).last) || 0;
-    } catch {
-      n = Object.keys(await readAll()).length; // migrate from older stores
-    }
+    const stored = await getDoc<{ last: number }>(COUNTER_DOC);
+    let n = Number(stored?.last) || Object.keys(await readAll()).length; // migrate from older stores
     n += 1;
-    await mkdir(path.dirname(COUNTER()), { recursive: true });
-    await writeFile(COUNTER(), JSON.stringify({ last: n }));
+    await setDoc(COUNTER_DOC, { last: n });
     return `OWED-${String(n).padStart(4, "0")}`;
   });
 }

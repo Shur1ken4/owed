@@ -56,14 +56,14 @@ const Body = z.object({ account: z.string().min(32).max(44).regex(BASE58), type:
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/actions/claim/[id]">) {
   const { id } = await ctx.params;
   if (!CLAIM_ID.test(id)) return actionError(404, "Claim not found.");
-  if (!rateLimit(`buy:ip:${clientIp(req)}`, 10, 60_000)) return actionError(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`buy:ip:${clientIp(req)}`, 10, 60_000))) return actionError(429, "Too many requests. Try again in a minute.");
   let account: string;
   try {
     account = Body.parse(await readJson(req)).account;
   } catch {
     return actionError(400, "Send { account } as JSON.");
   }
-  if (!rateLimit(`buy:wallet:${account}`, 6, 60_000)) return actionError(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`buy:wallet:${account}`, 6, 60_000))) return actionError(429, "Too many requests. Try again in a minute.");
   const found = await getClaim(id);
   if (!found) return actionError(404, "Claim not found.");
   try {

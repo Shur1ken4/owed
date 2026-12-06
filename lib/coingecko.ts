@@ -18,7 +18,8 @@ import path from "node:path";
 const PRO_BASE = "https://pro-api.coingecko.com/api/v3";
 const PUBLIC_BASE = "https://api.coingecko.com/api/v3";
 const GT_PUBLIC_BASE = "https://api.geckoterminal.com/api/v2";
-const CACHE_DIR = path.join(process.cwd(), ".cache", "coingecko");
+// Vercel functions can only write to /tmp (per instance); locally the cache lives in the repo (git-ignored).
+const CACHE_DIR = process.env.VERCEL ? path.join("/tmp", "owed-cache", "coingecko") : path.join(process.cwd(), ".cache", "coingecko");
 
 export type Ttl = number; // milliseconds; Infinity = never expires
 export const TTL = {

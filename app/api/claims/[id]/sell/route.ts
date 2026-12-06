@@ -28,7 +28,7 @@ const Body = z
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]/sell">) {
   const { id } = await ctx.params;
   if (!CLAIM_ID.test(id)) return fail(404, "Claim not found.");
-  if (!rateLimit(`sell:ip:${clientIp(req)}`, 10, 60_000)) return fail(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`sell:ip:${clientIp(req)}`, 10, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
 
   let body: z.infer<typeof Body>;
   try {
@@ -37,9 +37,9 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
     return fail(400, "Send { wallet, message, signature } as JSON.");
   }
   const { wallet } = body;
-  if (!rateLimit(`sell:wallet:${wallet}`, 5, 60_000)) return fail(429, "Too many requests. Try again in a minute.");
+  if (!(await rateLimit(`sell:wallet:${wallet}`, 5, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
   try {
-    verifyWalletProof({ action: "sell", claimId: id, wallet, message: body.message, signature: body.signature });
+    await verifyWalletProof({ action: "sell", claimId: id, wallet, message: body.message, signature: body.signature });
   } catch (e) {
     if (e instanceof ProofError) return fail(401, "Please sign the request with your wallet again.");
     throw e;

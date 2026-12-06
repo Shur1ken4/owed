@@ -10,7 +10,7 @@ import { fail, json } from "@/lib/http/respond";
  * Public on purpose (chain data is public); anyone can look, only the owner can create a claim.
  */
 export async function GET(req: NextRequest) {
-  if (!rateLimit(`loss:ip:${clientIp(req)}`, 6, 60_000)) return fail(429, "Too many lookups. Try again in a minute.");
+  if (!(await rateLimit(`loss:ip:${clientIp(req)}`, 6, 60_000))) return fail(429, "Too many lookups. Try again in a minute.");
   const hack = req.nextUrl.searchParams.get("hack") ?? "";
   const wallet = req.nextUrl.searchParams.get("wallet") ?? "";
   const h = getHack(hack);

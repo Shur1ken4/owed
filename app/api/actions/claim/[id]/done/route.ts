@@ -19,7 +19,7 @@ const Body = z.object({ account: z.string().min(32).max(44).regex(BASE58), signa
 export async function POST(req: NextRequest, ctx: RouteContext<"/api/actions/claim/[id]/done">) {
   const { id } = await ctx.params;
   if (!CLAIM_ID.test(id)) return actionError(404, "Claim not found.");
-  if (!rateLimit(`buydone:ip:${clientIp(req)}`, 20, 60_000)) return actionError(429, "Too many requests.");
+  if (!(await rateLimit(`buydone:ip:${clientIp(req)}`, 20, 60_000))) return actionError(429, "Too many requests.");
   let b: z.infer<typeof Body>;
   try {
     b = Body.parse(await readJson(req, 4096));
