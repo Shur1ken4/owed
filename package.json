@@ -11,9 +11,15 @@
     "test:watch": "vitest",
     "secrets:scan": "bash scripts/check-secrets.sh --all",
     "prepare": "git config core.hooksPath .githooks || true",
-    "probe": "tsx scripts/probe-coingecko.ts"
+    "probe": "tsx scripts/probe-coingecko.ts",
+    "setup:devnet": "tsx scripts/setup-devnet.ts",
+    "sale:devnet": "tsx scripts/devnet-sale.ts"
   },
   "dependencies": {
+    "@metaplex-foundation/mpl-core": "^1.10.0",
+    "@metaplex-foundation/mpl-toolbox": "^0.12.0",
+    "@metaplex-foundation/umi": "^1.6.0",
+    "@metaplex-foundation/umi-bundle-defaults": "^1.6.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

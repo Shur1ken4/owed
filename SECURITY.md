@@ -22,6 +22,22 @@ Status legend: **done** (built + tested) · **rule** (must be followed when that
 | Frame Owed in another site to trick wallet clicks (clickjacking) | Allowed | `X-Frame-Options: DENY`, CSP `frame-ancestors 'none'`, HSTS, nosniff | checked with `curl -I` |
 | Known-vulnerable dependencies | 1 critical (dev only, vitest→tinypool) | Upgraded; `npm audit` = 0 | `npm audit` |
 
+### Day 2 (Dec 6) — atomic sale, attacked
+| Attack tried | Result | Defence | Test |
+|---|---|---|---|
+| Inflated amount, USDC to attacker, USDC from another account, claim NFT to attacker, fake asset, treasury moving a claim it holds, USDC without the claim, two USDC transfers, extra SOL drain, unknown program, treasury as fee payer (11 variants) | All refused before signing | `verifySaleMessage` allow-list | `lib/solana/verifySaleTx.test.ts` |
+| 20 parallel "sell" calls for one claim | Exactly 1 reservation | Serialised compare-and-set | `lib/claims/store.test.ts` |
+| Replay a signed sale on-chain | Network rejects (already processed) | Recent blockhash; NFT already moved | `scripts/devnet-sale.ts` (ran on local validator) |
+| Sell again after sold / rebuild ignoring our DB | Refused | Store says `sold`; **chain check** (claimant no longer owns NFT) | same |
+| HTTP: wrong wallet, extra `amount` field, path traversal id, non-JSON, 5 KB body, garbage wallet, unknown claim, fake confirm signature, 15-way race, rate-limit | 400/404/409/429, exactly one 200 | zod `.strict()`, size cap, id regex, rate limits, on-chain confirm | manual curl run (see commit message) |
+| **Found by the loop:** anyone knowing a victim's public address could call `sell` and lock the claim for 90 s, forever (griefing) | **Got through** | **Wallet proof**: single-use signed message bound to action + claim + wallet, ≤ 2 min old | `lib/solana/walletProof.test.ts` + `scripts/http-sale.ts` (forged proof 401, replay 401) |
+
+### Known residual risks (accepted for the demo, fix before any mainnet)
+- `stream-json` / `uuid` advisories inside `@solana/web3.js@1` → `jayson`: not reachable (web3.js uses jayson's browser client; only `uuid.v4` is called). No upstream fix.
+- Rate limits, wallet-proof replay cache and the claim store are **in-memory/file per server instance**. On Vercel they must move to KV (atomic `SET NX` for reservations) — scheduled for Day 8 deploy.
+- Locally `x-forwarded-for` is client-controlled; on Vercel we read `x-vercel-forwarded-for` / `x-real-ip` (platform-set).
+- `/api/claims/[id]/metadata` and the claim record are public by design (claims are meant to be shown); no personal data is stored.
+
 ---
 
 ## 1. Keys and secrets — **rule**
