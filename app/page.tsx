@@ -183,7 +183,7 @@ export default function Home() {
           {[
             ["Priced by CoinGecko at the moment of the hack", "Historical prices for every asset, on-chain pool data for long-tail tokens, live values for the attacker's wallets."],
             ["Settled on-chain", "Every step — your claim token, the sale, the payout — has a transaction link you can check yourself."],
-            ["Post-quantum signed Claim Passports", "Claims can take years to pay out, so each passport is signed with Falcon-512 and anchored on Solana. Coming on Day 6 of the build."],
+            ["Post-quantum signed Claim Passports", "Claims can take years to pay out, so each passport is signed with Falcon-512 and its fingerprint is recorded on Solana. Anyone can check one on the Verify page."],
           ].map(([t, d]) => (
             <Card key={t}>
               <h3 className="font-display text-lg font-bold">{t}</h3>

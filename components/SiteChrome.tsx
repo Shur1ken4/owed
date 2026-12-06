@@ -12,10 +12,11 @@ export function TicketIcon({ className = "h-5 w-5" }: { className?: string }) {
 }
 
 const nav = [
-  // Claims board (Day 7) and Verify (Day 6) are added to the nav when they exist — no dead links.
+  // Claims board (Day 7) is added when it exists — no dead links.
   { href: "/#incidents", label: "Incidents" },
   { href: "/#how", label: "How it works" },
   { href: "/#trust", label: "Why trust the numbers" },
+  { href: "/verify", label: "Verify a passport" },
 ];
 
 export function TopBar() {

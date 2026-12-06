@@ -40,7 +40,7 @@ interface QuoteRes {
     notes: string[];
   };
 }
-interface ClaimRes { id: string; demo: boolean; verifiedLossUsd: number; bidUsd: number; status: string; mintExplorer: string | null; passportId: string; saleSignature: string | null }
+interface ClaimRes { id: string; demo: boolean; verifiedLossUsd: number; bidUsd: number; status: string; mintExplorer: string | null; passportId: string; saleSignature: string | null; pqSigned?: boolean }
 
 const STEPS = ["Connect", "Your loss", "Your offer", "Paid"];
 
@@ -168,8 +168,8 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
         setBusy("Sign in your wallet to create your claim…");
         const p = await sign("create-claim", "new");
         setBusy("Printing your IOU…");
-        const r = await api<{ claim: ClaimRes }>("/api/claims", { method: "POST", body: JSON.stringify({ hackId: hack.id, wallet, ...p, ...(demo ? { demoVictim: lossWallet } : {}) }) });
-        c = r.claim;
+        const r = await api<{ claim: ClaimRes; passport: { pq: unknown | null } }>("/api/claims", { method: "POST", body: JSON.stringify({ hackId: hack.id, wallet, ...p, ...(demo ? { demoVictim: lossWallet } : {}) }) });
+        c = { ...r.claim, pqSigned: Boolean(r.passport?.pq) };
         setClaim(c);
       }
       if (c.status === "sold") {
@@ -372,14 +372,14 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
 
       {step === 4 && claim && (
         <div className="space-y-6">
-          <Ticket hackName={`${hack.name} hack`} date={hack.date} chain={hack.chain} claimId={claim.id} loss={usd(claim.verifiedLossUsd)} offer={usd(claim.bidUsd)} offerLabel="Owed paid you" caption={claim.demo ? "Demo claim" : "Your claim"} paid />
+          <Ticket hackName={`${hack.name} hack`} date={hack.date} chain={hack.chain} claimId={claim.id} loss={usd(claim.verifiedLossUsd)} offer={usd(claim.bidUsd)} offerLabel="Owed paid you" caption={claim.demo ? "Demo claim" : "Your claim"} pqSigned={claim.pqSigned} paid />
           <Card>
             <h2 className="font-display text-2xl font-bold">Paid. The waiting is our problem now.</h2>
             <p className="mt-3 font-display text-[40px] font-bold tabular-nums text-mint">+<CountUp value={claim.bidUsd} /> <span className="text-xl">test USDC</span></p>
             <ul className="mt-4 space-y-1 text-sm text-text-muted">
               {sale && <li>Sale (claim token → Owed, USDC → you, one transaction): <ExtLink href={sale.explorer}>View tx</ExtLink></li>}
               {claim.mintExplorer && <li>Claim token minted: <ExtLink href={claim.mintExplorer}>View tx</ExtLink></li>}
-              <li>Claim Passport: <span className="font-mono">{claim.passportId}</span> (post-quantum signature and /verify page arrive next)</li>
+              <li>Claim Passport <span className="font-mono">{claim.passportId}</span>{claim.pqSigned ? ", post-quantum signed and recorded on Solana" : ""}: <Link href={`/verify/${claim.passportId}`} className="text-violet hover:underline">Verify my passport</Link></li>
             </ul>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button

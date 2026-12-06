@@ -171,3 +171,31 @@ Residual risks:
 - **Devnet test wallet** keeps a throwaway key in `localStorage` (any script on the origin could read it). Labelled "devnet only — never send real funds"; Owed's CSP blocks framing; no third-party scripts are loaded.
 - `npm audit`: 2 moderate advisories in transitive deps of `@solana/web3.js` v1 (`stream-json` parser filters, `uuid` buffer bounds) — Owed doesn't use those code paths with untrusted input.
 - The preview offer can differ slightly from the locked offer (prices move between steps); the wallet shows the exact USDC amount before signing, and the server-locked bid is the one paid.
+
+## Day 6 — post-quantum signed Claim Passports + /verify
+
+Unit tests (`lib/passport/pq.test.ts`, `lib/passport/pqServer.test.ts`), on-chain checks, and the browser.
+
+| Attack / failure | Result |
+|---|---|
+| Change the passport body (e.g. loss ×10) and present it as genuine | /verify: fingerprint ✕, Falcon signature ✕, on-chain memo ✕ → "Invalid" (the "Try to tamper" button shows this live) |
+| Flip one bit of the signature / sign with another Falcon key | Rejected (unit tests) |
+| Garbage input (bad base64, short key, malformed hash) | `verifyPassportSignature` returns false, never throws |
+| Deploy with a secret key that doesn't match the published public key | Server refuses to sign (self-test on load) — no passport is ever signed with an unpublished key |
+| No key configured | Refuses to sign; passport stays usable with signature "pending" (never a fake signature) |
+| Edit `passports.json` on the server, then seal it | Seal refuses: stored hash ≠ recomputed hash |
+| Someone else posts a memo with the right hash | /verify requires the memo tx to be signed by Owed's treasury (published address) |
+| Devnet RPC busy or transaction pruned | Shown as "can't check yet" (pending), never as "Valid" and never as forged |
+| Parallel requests double-anchor a passport | One seal per passport at a time (in-process lock); only missing parts are filled |
+| Passport ids in URLs (`../../etc`, junk) | Strict `PP-` + 16 hex regex before any lookup |
+| Secret key reaching the browser | `pqServer.ts` throws if loaded in a browser; client code imports only `pq.ts` (verify-only); built bundles contain no `OWED_PQ_SECRET` / `TREASURY_SECRET` |
+
+Bug found and fixed: Metaplex `addMemo()` borsh-encodes the text, so the on-chain memo had 4 hidden length bytes in
+front ("Q\0\0\0owed:passport…"). Owed now writes the memo instruction itself (raw UTF-8); the bad anchor was replaced.
+
+Residual risks:
+- /verify trusts the public key served by Owed's own server. Cross-check the key id against the README (git history)
+  and the anchor signer against the published treasury address.
+- `@noble/post-quantum` implements Falcon round 3, not the final FN-DSA standard; unaudited library. ML-DSA-44 is the fallback.
+- Devnet history can be pruned; a years-old anchor may not be retrievable from public devnet RPCs (mainnet would fix this).
+- A not-found passport page returns HTTP 200 with a "not found" message (Next.js streaming); the API returns 404.
