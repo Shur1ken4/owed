@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { stillSellable } from "@/lib/claims/create";
 import { markSold, releaseReservation, reserveForSale } from "@/lib/claims/store";
+import { getHack } from "@/lib/hacks";
 import { AlreadySettledError, SaleError, buildSaleTransaction } from "@/lib/solana/atomicSale";
 import { LIMITS } from "@/lib/solana/config";
 import { UnsafeTransactionError } from "@/lib/solana/verifySaleTx";
@@ -49,6 +51,12 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
   if (reserved === "busy") return fail(409, "A sale for this claim is already in progress. Try again in about a minute.");
 
   try {
+    // Double-sell guard, re-checked now: the recovery tokens behind the claim must still be held.
+    const hack = getHack(reserved.hackId);
+    if (hack && reserved.owner === wallet && !(await stillSellable(reserved, hack))) {
+      await releaseReservation(id);
+      return fail(409, `The ${hack.recovery_token?.symbol ?? "recovery"} tokens behind this claim have moved since it was created, so Owed can't buy it.`);
+    }
     const built = await buildSaleTransaction(reserved, wallet);
     return json({ claimId: id, ...built, expiresAt: reserved.pendingUntil });
   } catch (e) {

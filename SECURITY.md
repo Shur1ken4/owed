@@ -146,3 +146,28 @@ The treasury key co-signs a transaction that pays USDC out. An attacker wants it
 | `/hack/<unknown>` or traversal in the id | Not-found page (streamed, `noindex`); ids only come from the registry |
 | Fake numbers on the landing sample ticket | Sample is a labelled hypothetical $10,000 claim priced by the live model; "Unavailable" if data fails |
 | Dead nav links to unbuilt pages | Removed until those pages exist |
+
+## Day 5 (part 2) — claim minting + the victim flow in the browser
+
+Scripted (`scripts/http-claim.ts`, `scripts/http-sale.ts`) from a fresh 0-SOL devnet wallet, then clicked through in the browser.
+
+| Attack / failure | Result |
+|---|---|
+| Claim a victim's loss by putting their address as `wallet` (no key) | 401 — proof must be signed by `wallet` |
+| Demo with an address that isn't a published demo victim | 400 |
+| Claim on an incident without loss proof (Cetus) | 422 before the proof is consumed |
+| Smuggle `bidUsd` / any amount in the body | 400 (strict schema — amounts never come from the client) |
+| Real claim for a wallet that was never hacked | 422 "no verified, priced loss" |
+| Create the same claim twice / in parallel | Same claim id returned; index reserved before minting (one per passport, one demo per incident + wallet) |
+| Sell recovery tokens after the claim is minted, then sell the claim | Sale re-checks still-held tokens on mainnet → 409 |
+| Forged / replayed sell proof, second sale | 401 / 401 / 409 (unchanged from Day 2) |
+| Switch wallets mid-flow | Flow resets to step 1 (no mixing two people's claims) |
+| Fresh wallet with 0 SOL can't pay the sale fee | Treasury tops up 0.02 devnet SOL once per new claim (only if balance < 0.01) |
+
+Browser result: demo claim OWED-0006 (real Drift victim `6Kbv…4kGu`, verified loss $6,192, still holds its DFX) → bid $105.80 → one transaction: claim NFT to treasury, 105.80 test USDC to the wallet (checked on-chain: 0 → 105.8; treasury 99,144.2 → 99,038.4).
+
+Residual risks:
+- **Demo claims are real devnet mints with test USDC.** Anyone can mint one demo claim per incident per wallet; a script with many wallets could drain test USDC (worthless) and devnet SOL top-ups. Acceptable for a devnet demo; per-IP and per-wallet rate limits slow it. Mainnet would have no demo path.
+- **Devnet test wallet** keeps a throwaway key in `localStorage` (any script on the origin could read it). Labelled "devnet only — never send real funds"; Owed's CSP blocks framing; no third-party scripts are loaded.
+- `npm audit`: 2 moderate advisories in transitive deps of `@solana/web3.js` v1 (`stream-json` parser filters, `uuid` buffer bounds) — Owed doesn't use those code paths with untrusted input.
+- The preview offer can differ slightly from the locked offer (prices move between steps); the wallet shows the exact USDC amount before signing, and the server-locked bid is the one paid.

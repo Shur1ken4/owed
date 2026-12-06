@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Footer, TopBar } from "@/components/SiteChrome";
+import { WalletProviders } from "@/components/WalletProviders";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const spaceGrotesk = Space_Grotesk({
@@ -31,11 +32,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-violet focus:px-3 focus:py-2 focus:text-ink">
           Skip to content
         </a>
-        <TopBar />
-        <div id="main" className="flex flex-1 flex-col">
-          {children}
-        </div>
-        <Footer />
+        <WalletProviders>
+          <TopBar />
+          <div id="main" className="flex flex-1 flex-col">
+            {children}
+          </div>
+          <Footer />
+        </WalletProviders>
       </body>
     </html>
   );

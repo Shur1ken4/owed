@@ -5,6 +5,7 @@ import { AddressMono } from "@/components/AddressMono";
 import {
   Arrow,
   BigNumber,
+  ButtonLink,
   Card,
   CardTitle,
   ChainChip,
@@ -269,10 +270,10 @@ function ClaimCta({ h, o }: { h: Hack; o?: Outlook }) {
               Today Owed would pay about <strong className="text-mint tabular-nums">{sample}</strong> for a $10,000 claim. <StatusPill kind="estimate" />
             </p>
           )}
-          <span aria-disabled className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-[14px] bg-mint px-5 font-semibold text-ink opacity-40">
+          <ButtonLink href={`/claim/new?hack=${h.id}`} full className="mt-5">
             Check my claim <Arrow />
-          </span>
-          <p className="mt-2 text-xs text-text-faint">Wallet connect arrives in the next build step. Not financial advice.</p>
+          </ButtonLink>
+          <p className="mt-2 text-xs text-text-faint">No hacked wallet? The claim page has a labelled demo using a real victim&apos;s public loss. Not financial advice.</p>
         </>
       ) : (
         <p className="mt-2 text-sm text-text-muted">

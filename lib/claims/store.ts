@@ -24,8 +24,18 @@ export const Claim = z.object({
   mintSignature: z.string().nullable(),
   createdAt: z.string(),
   demo: z.boolean(), // true = devnet demo claim, labelled as such in the UI
+  /** Passport that proves the loss (null for the old plumbing-test claims). */
+  passportId: z.string().nullable().default(null),
+  /** Wallet whose loss the passport proves. = owner for real claims; a public victim wallet for demo claims. */
+  lossWallet: z.string().nullable().default(null),
+  /** Bid inputs at mint time, for "How we priced this". */
+  bid: z
+    .object({ fairRate: z.number(), bidRate: z.number(), limitedBy: z.string(), marketRate: z.number().nullable(), expectedRate: z.number(), assumptions: z.string(), at: z.string() })
+    .nullable()
+    .default(null),
 });
 export type Claim = z.infer<typeof Claim>;
+export type ClaimInput = z.input<typeof Claim>;
 
 const FILE = () => path.join(process.cwd(), process.env.OWED_DATA_DIR || ".data", "claims.json");
 
@@ -82,7 +92,7 @@ export function nextClaimId(): Promise<string> {
   });
 }
 
-export function putClaim(c: Claim): Promise<void> {
+export function putClaim(c: ClaimInput): Promise<void> {
   return locked(async () => {
     const all = await readAll();
     if (all[c.id]) throw new Error(`Claim ${c.id} already exists`);

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { StatusPill } from "./ui";
+import { WalletButton } from "./WalletButton";
 
 export function TicketIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -34,6 +35,7 @@ export function TopBar() {
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <StatusPill kind="devnet">Devnet</StatusPill>
+          <WalletButton />
         </div>
       </div>
     </header>

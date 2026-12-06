@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ago, pct, shortAddr, usd } from "./format";
+import { ago, pct, shortAddr, tokenPrice, usd } from "./format";
 
 describe("format", () => {
   it("formats money per DESIGN.md", () => {
@@ -10,6 +10,11 @@ describe("format", () => {
     expect(usd(4_100_000, { compact: true })).toBe("$4.1M");
     expect(usd(null)).toBe("Unavailable");
     expect(usd(NaN)).toBe("Unavailable");
+  });
+  it("keeps token-price precision", () => {
+    expect(tokenPrice(0.99985)).toBe("$0.99985");
+    expect(tokenPrice(142.3712)).toBe("$142.37");
+    expect(tokenPrice(null)).toBe("Unavailable");
   });
   it("signs percentages (never colour-only)", () => {
     expect(pct(4.21)).toBe("+4.2%");

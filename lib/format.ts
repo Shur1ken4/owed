@@ -12,6 +12,13 @@ export function usd(v: number | null | undefined, opts: { compact?: boolean } = 
   return `${sign}$${a.toLocaleString("en-US", { maximumSignificantDigits: 3 })}`;
 }
 
+/** Token prices: keep precision ($0.99985, $0.0174, $142.37) - never round a $0.9998 stablecoin to "$1". */
+export function tokenPrice(v: number | null | undefined): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "Unavailable";
+  if (v >= 1000) return usd(v);
+  return `$${v.toLocaleString("en-US", { maximumSignificantDigits: 5 })}`;
+}
+
 export function pct(v: number | null | undefined, signed = true): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return "Unavailable";
   const s = Math.abs(v).toFixed(1) + "%";

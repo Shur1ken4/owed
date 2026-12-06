@@ -11,7 +11,8 @@ import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { publicKey } from "@metaplex-foundation/umi";
 import { base58 } from "@metaplex-foundation/umi/serializers";
 
-export type ProofAction = "sell" | "list" | "create-claim";
+import type { ProofAction } from "./proofMessage";
+export type { ProofAction } from "./proofMessage";
 const MAX_AGE_MS = 120_000;
 const MAX_SKEW_MS = 30_000;
 const MAX_TRACKED = 50_000;
@@ -19,9 +20,7 @@ const MAX_TRACKED = 50_000;
 const eddsa = createUmi("http://127.0.0.1:8899").eddsa; // pure crypto, no network
 const used = new Map<string, number>(); // signature -> expiry
 
-export function proofMessage(action: ProofAction, claimId: string, wallet: string, timeMs: number): string {
-  return `Owed: ${action} ${claimId}\nWallet: ${wallet}\nTime: ${timeMs}\nDevnet only.`;
-}
+export { proofMessage } from "./proofMessage";
 
 export class ProofError extends Error {}
 
