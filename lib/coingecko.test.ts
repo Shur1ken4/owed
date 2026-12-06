@@ -46,6 +46,6 @@ describe("cgGet", () => {
   it("refuses Analyst-only endpoints without a key, and never guesses", async () => {
     delete process.env.COINGECKO_API_KEY;
     const cg = await import("./coingecko");
-    await expect(cg.walletBalances("0xabc", ["eth"])).rejects.toThrow(/Analyst key/);
+    await expect(cg.walletBalances("0xAa843eD65C1f061F111B5289169731351c5e57C1", ["eth"])).rejects.toThrow(/Analyst key/);
   });
 });

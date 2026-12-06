@@ -1,0 +1,71 @@
+/**
+ * Hack registry schema. Rule (CLAUDE.md §5): no fabricated data. Every number, address
+ * and date carries at least one source URL. Anything not confirmed by an official or
+ * reputable source is marked `verified: false` and shown as "Unverified" in the UI.
+ */
+import { z } from "zod";
+
+const url = z.string().url();
+
+/** A value plus where it came from. */
+const sourced = <T extends z.ZodTypeAny>(value: T) =>
+  z.object({
+    value,
+    sources: z.array(url).min(1),
+    verified: z.boolean(),
+    note: z.string().optional(),
+  });
+
+export const AttackerWallet = z.object({
+  address: z.string().min(20),
+  network: z.string(), // CoinGecko onchain network id: "solana", "eth", "arbitrum", ...
+  role: z.string(), // e.g. "exploiter", "bridge recipient", "holding"
+  source_url: url,
+  verified: z.boolean(),
+});
+
+export const Hack = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  name: z.string(),
+  chain: z.string(),
+  date_utc: sourced(z.string().datetime()),
+  total_loss_usd: sourced(z.number().positive()),
+  hack_window_end_utc: sourced(z.string().datetime()).nullable(),
+  loss_mode: z.enum(["wallet_drain", "protocol_snapshot"]),
+  /** protocol_snapshot mode: when positions were snapshotted and which oracle time priced them. */
+  snapshot: z
+    .object({ positions_at_utc: z.string().datetime(), oracle_prices_at_utc: z.string().datetime(), sources: z.array(url).min(1) })
+    .nullable(),
+  protocol_token: z
+    .object({ coingecko_id: z.string(), symbol: z.string(), sources: z.array(url).min(1) })
+    .nullable(),
+  recovery_token: z
+    .object({
+      symbol: z.string(),
+      network: z.string(),
+      mint: z.string(),
+      claim_usd_per_token: sourced(z.number().positive()), // e.g. 1 DFX = $1 of verified loss
+      mint_verified: z.boolean(),
+      mint_sources: z.array(url).min(1),
+    })
+    .nullable(),
+  recovery_progress: z.object({
+    recovered_so_far_usd: sourced(z.number().nonnegative()).nullable(),
+    pledged_not_paid_usd: sourced(z.number().nonnegative()).nullable(),
+    items: z.array(
+      z.object({
+        kind: z.enum(["recovered", "pledged", "frozen", "other"]),
+        label: z.string(),
+        amount_usd: z.number().nonnegative().nullable(),
+        date: z.string().optional(),
+        source_url: url,
+      }),
+    ),
+  }),
+  attacker_wallets: z.array(AttackerWallet),
+  sources: z.array(url).min(1),
+  last_reviewed: z.string(), // YYYY-MM-DD
+});
+
+export type Hack = z.infer<typeof Hack>;
+export type AttackerWallet = z.infer<typeof AttackerWallet>;

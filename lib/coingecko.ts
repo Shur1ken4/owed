@@ -57,7 +57,46 @@ interface CacheEntry {
 
 export const stats = { network: 0, memoryHits: 0, fileHits: 0, retries: 0 };
 
-const memory = new Map<string, CacheEntry>();
+// ---------------------------------------------------------------------------
+// Input validation. Every caller-supplied id/address goes into a URL path, so it is
+// checked against a strict allow-list first: no "/", "?", "#", "%", "..", spaces.
+// This stops anyone steering our paid key to another endpoint or adding params.
+// ---------------------------------------------------------------------------
+const RE = {
+  network: /^[a-z0-9][a-z0-9_-]{0,39}$/, // CoinGecko onchain network ids: solana, eth, polygon_pos, world-chain
+  coinId: /^[a-z0-9][a-z0-9-]{0,99}$/, // CoinGecko coin ids: drift-protocol, usd-coin
+  solana: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, // base58 public key
+  evm: /^0x[0-9a-fA-F]{40}$/,
+};
+
+export function invalid(what: string, v: unknown): never {
+  throw new CoinGeckoError(`Invalid ${what}: ${JSON.stringify(String(v).slice(0, 60))}`, 400, "input");
+}
+function vNetwork(n: string): string {
+  return typeof n === "string" && RE.network.test(n) ? n : invalid("network", n);
+}
+function vCoinId(id: string): string {
+  return typeof id === "string" && RE.coinId.test(id) ? id : invalid("coin id", id);
+}
+/** A token, pool or wallet address: Solana base58 or EVM hex. */
+function vAddress(a: string): string {
+  return typeof a === "string" && (RE.solana.test(a) || RE.evm.test(a)) ? a : invalid("address", a);
+}
+function vList<T>(xs: T[], each: (x: T) => T, max = 30): T[] {
+  if (!Array.isArray(xs) || xs.length === 0 || xs.length > max) invalid("list", xs);
+  return xs.map(each);
+}
+const SOLANA_VM = new Set(["solana"]);
+
+export const MEMORY_CACHE_MAX = 2000;
+const memory = new Map<string, CacheEntry>(); // insertion-ordered → simple LRU
+export const memoryCacheSize = () => memory.size;
+function remember(key: string, e: CacheEntry) {
+  memory.delete(key);
+  memory.set(key, e);
+  while (memory.size > MEMORY_CACHE_MAX) memory.delete(memory.keys().next().value as string);
+}
+const FETCH_TIMEOUT_MS = 15_000;
 
 function apiKey(): string | undefined {
   const k = process.env.COINGECKO_API_KEY?.trim();
@@ -95,6 +134,7 @@ export async function cgGet<T = unknown>(
   params?: Record<string, string | number | boolean | undefined>,
   opts: { ttl?: Ttl; analystOnly?: boolean } = {},
 ): Promise<Sourced<T>> {
+  if (!/^\/[A-Za-z0-9_\-./,]+$/.test(p) || p.includes("..")) invalid("path", p);
   const ttl = opts.ttl ?? TTL.short;
   const endpoint = buildPath(p, params);
   const key = apiKey();
@@ -115,7 +155,7 @@ export async function cgGet<T = unknown>(
     const disk = JSON.parse(await readFile(cacheFile(cacheKey), "utf8")) as CacheEntry;
     if (disk.ttl === null) disk.ttl = Infinity; // JSON can't store Infinity
     if (isFresh(disk)) {
-      memory.set(cacheKey, disk);
+      remember(cacheKey, disk);
       stats.fileHits++;
       return { data: disk.data as T, source, endpoint, fetchedAt: new Date(disk.fetchedAt).toISOString(), cached: true };
     }
@@ -137,11 +177,11 @@ export async function cgGet<T = unknown>(
   const maxAttempts = 5;
   for (let attempt = 1; ; attempt++) {
     stats.network++;
-    const res = await fetch(url, { headers, cache: "no-store" });
+    const res = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
     if (res.ok) {
       const data = (await res.json()) as T;
       const entry: CacheEntry = { fetchedAt: Date.now(), ttl, source, data };
-      memory.set(cacheKey, entry);
+      remember(cacheKey, entry);
       try {
         await mkdir(CACHE_DIR, { recursive: true });
         await writeFile(cacheFile(cacheKey), JSON.stringify({ ...entry, ttl: ttl === Infinity ? null : ttl }));
@@ -169,12 +209,12 @@ export async function cgGet<T = unknown>(
 const unix = (t: Date | number) => Math.floor((t instanceof Date ? t.getTime() : t) / 1000);
 
 /** /coins/{id}/market_chart/range — prices between two unix times (sec). Cached forever if fully in the past. */
-export function marketChartRange(coinId: string, from: Date | number, to: Date | number) {
+export async function marketChartRange(coinId: string, from: Date | number, to: Date | number) {
   const f = unix(from);
   const t = unix(to);
   const past = t * 1000 < Date.now() - 60 * 60_000;
   return cgGet<{ prices: [number, number][]; market_caps: [number, number][]; total_volumes: [number, number][] }>(
-    `/coins/${encodeURIComponent(coinId)}/market_chart/range`,
+    `/coins/${vCoinId(coinId)}/market_chart/range`,
     { vs_currency: "usd", from: f, to: t },
     { ttl: past ? TTL.forever : TTL.short },
   );
@@ -199,43 +239,43 @@ export function closestPoint(points: [number, number][], targetMs: number): [num
 }
 
 /** /simple/price — current USD prices (+24h change, market cap). */
-export function simplePrice(ids: string[]) {
+export async function simplePrice(ids: string[]) {
   return cgGet<Record<string, { usd: number; usd_24h_change?: number; usd_market_cap?: number; last_updated_at?: number }>>(
     "/simple/price",
-    { ids: ids.join(","), vs_currencies: "usd", include_24hr_change: true, include_market_cap: true, include_last_updated_at: true },
+    { ids: vList(ids, vCoinId).join(","), vs_currencies: "usd", include_24hr_change: true, include_market_cap: true, include_last_updated_at: true },
     { ttl: TTL.live },
   );
 }
 
 /** /coins/markets — market-table rows (icon, price, % changes, mcap, volume, sparkline). */
-export function coinMarkets(ids: string[]) {
+export async function coinMarkets(ids: string[]) {
   return cgGet<Array<Record<string, unknown>>>(
     "/coins/markets",
-    { vs_currency: "usd", ids: ids.join(","), sparkline: true, price_change_percentage: "1h,24h,7d" },
+    { vs_currency: "usd", ids: vList(ids, vCoinId).join(","), sparkline: true, price_change_percentage: "1h,24h,7d" },
     { ttl: TTL.live },
   );
 }
 
 /** /onchain/simple/networks/{network}/token_price/{addresses} */
-export function onchainTokenPrice(network: string, addresses: string[]) {
+export async function onchainTokenPrice(network: string, addresses: string[]) {
   return cgGet<{ data: { attributes: { token_prices: Record<string, string | null> } } }>(
-    `/onchain/simple/networks/${network}/token_price/${addresses.join(",")}`,
+    `/onchain/simple/networks/${vNetwork(network)}/token_price/${vList(addresses, vAddress).join(",")}`,
     undefined,
     { ttl: TTL.live },
   );
 }
 
 /** /onchain/networks/{network}/tokens/{token}/pools — top pools for a token. */
-export function tokenPools(network: string, token: string) {
+export async function tokenPools(network: string, token: string) {
   return cgGet<{ data: Array<{ id: string; attributes: Record<string, unknown>; relationships?: Record<string, unknown> }> }>(
-    `/onchain/networks/${network}/tokens/${token}/pools`,
+    `/onchain/networks/${vNetwork(network)}/tokens/${vAddress(token)}/pools`,
     undefined,
     { ttl: TTL.short },
   );
 }
 
 /** /onchain/networks/{network}/pools/{pool}/ohlcv/{timeframe} — timeframe: day | hour | minute (| second on paid). */
-export function poolOhlcv(
+export async function poolOhlcv(
   network: string,
   pool: string,
   timeframe: "day" | "hour" | "minute" | "second",
@@ -243,7 +283,7 @@ export function poolOhlcv(
 ) {
   const past = opts.beforeTimestamp !== undefined && opts.beforeTimestamp * 1000 < Date.now() - 60 * 60_000;
   return cgGet<{ data: { attributes: { ohlcv_list: [number, number, number, number, number, number][] } }; meta?: unknown }>(
-    `/onchain/networks/${network}/pools/${pool}/ohlcv/${timeframe}`,
+    `/onchain/networks/${vNetwork(network)}/pools/${vAddress(pool)}/ohlcv/${["day", "hour", "minute", "second"].includes(timeframe) ? timeframe : invalid("timeframe", timeframe)}`,
     {
       aggregate: opts.aggregate,
       before_timestamp: opts.beforeTimestamp,
@@ -256,36 +296,36 @@ export function poolOhlcv(
 }
 
 /** /onchain/networks/{network}/pools/{pool}/trades — last trades (24h). */
-export function poolTrades(network: string, pool: string) {
+export async function poolTrades(network: string, pool: string) {
   return cgGet<{ data: Array<{ attributes: Record<string, unknown> }> }>(
-    `/onchain/networks/${network}/pools/${pool}/trades`,
+    `/onchain/networks/${vNetwork(network)}/pools/${vAddress(pool)}/trades`,
     undefined,
     { ttl: TTL.short },
   );
 }
 
 /** /onchain/networks/{network}/tokens/{token}/info — metadata, gt_score, authorities, holders. */
-export function tokenInfo(network: string, token: string) {
+export async function tokenInfo(network: string, token: string) {
   return cgGet<{ data: { attributes: Record<string, unknown> } }>(
-    `/onchain/networks/${network}/tokens/${token}/info`,
+    `/onchain/networks/${vNetwork(network)}/tokens/${vAddress(token)}/info`,
     undefined,
     { ttl: TTL.day },
   );
 }
 
 /** /onchain/networks/{network}/tokens/{address}/top_holders — Analyst+, beta. Solana max 40 holders. */
-export function topHolders(network: string, token: string, holders: number | "max" = 20) {
+export async function topHolders(network: string, token: string, holders: number | "max" = 20) {
   return cgGet<{ data: { attributes: { last_updated_at: string; holders: Array<Record<string, unknown>> } } }>(
-    `/onchain/networks/${network}/tokens/${token}/top_holders`,
+    `/onchain/networks/${vNetwork(network)}/tokens/${vAddress(token)}/top_holders`,
     { holders },
     { ttl: TTL.short, analystOnly: true },
   );
 }
 
 /** /onchain/networks/{network}/tokens/{token_address}/holders_chart — Analyst+, beta. days: 7 | 30 | max. */
-export function holdersChart(network: string, token: string, days: "7" | "30" | "max" = "30") {
+export async function holdersChart(network: string, token: string, days: "7" | "30" | "max" = "30") {
   return cgGet<{ data: { attributes: { token_holders_list: [string, number][] } } }>(
-    `/onchain/networks/${network}/tokens/${token}/holders_chart`,
+    `/onchain/networks/${vNetwork(network)}/tokens/${vAddress(token)}/holders_chart`,
     { days },
     { ttl: TTL.short, analystOnly: true },
   );
@@ -295,10 +335,14 @@ export function holdersChart(network: string, token: string, days: "7" | "30" | 
  * /onchain/wallets/{address}/balances — Analyst+. `networks` must all be one VM family
  * (EVM list OR ["solana"]) or the API returns 400.
  */
-export function walletBalances(address: string, networks: string[]) {
+export async function walletBalances(address: string, networks: string[]) {
+  vAddress(address);
+  const nets = vList(networks, vNetwork, 20);
+  const solanaCount = nets.filter((n) => SOLANA_VM.has(n)).length;
+  if (solanaCount !== 0 && solanaCount !== nets.length) invalid("networks (mix of VM families — query EVM and Solana separately)", nets);
   return cgGet<{ data: { attributes: Record<string, unknown> } }>(
     `/onchain/wallets/${address}/balances`,
-    { networks: networks.join(","), per_page: 100 },
+    { networks: nets.join(","), per_page: 100 },
     { ttl: TTL.live, analystOnly: true },
   );
 }
@@ -307,26 +351,26 @@ export function walletBalances(address: string, networks: string[]) {
  * /onchain/networks/{network}/wallets/{address}/transfers — Analyst+. Token transfers only
  * (native SOL/ETH not supported yet). from/to: unix sec, together, max 30-day window.
  */
-export function walletTransfers(
+export async function walletTransfers(
   network: string,
   address: string,
   opts: { from?: number; to?: number; direction?: "in" | "out"; token?: string; cursor?: string } = {},
 ) {
   return cgGet<{ data: Array<{ attributes: Record<string, unknown> }>; meta?: { next_cursor?: string | null } }>(
-    `/onchain/networks/${network}/wallets/${address}/transfers`,
+    `/onchain/networks/${vNetwork(network)}/wallets/${vAddress(address)}/transfers`,
     { from: opts.from, to: opts.to, direction: opts.direction, token: opts.token, cursor: opts.cursor, per_page: 300 },
     { ttl: TTL.short, analystOnly: true },
   );
 }
 
 /** /onchain/networks/{network}/wallets/{address}/trades — Analyst+. from/to: max 30-day window. */
-export function walletTrades(
+export async function walletTrades(
   network: string,
   address: string,
   opts: { from?: number; to?: number; token?: string; cursor?: string } = {},
 ) {
   return cgGet<{ data: Array<{ attributes: Record<string, unknown> }>; meta?: { next_cursor?: string | null } }>(
-    `/onchain/networks/${network}/wallets/${address}/trades`,
+    `/onchain/networks/${vNetwork(network)}/wallets/${vAddress(address)}/trades`,
     { from: opts.from, to: opts.to, token: opts.token, cursor: opts.cursor, per_page: 300 },
     { ttl: TTL.short, analystOnly: true },
   );

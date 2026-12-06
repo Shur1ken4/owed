@@ -1,0 +1,101 @@
+{
+  "id": "drift",
+  "name": "Drift Protocol",
+  "chain": "Solana",
+  "date_utc": {
+    "value": "2026-04-01T16:05:18Z",
+    "sources": [
+      "https://www.chainalysis.com/blog/lessons-from-the-drift-hack/",
+      "https://www.quillaudits.com/blog/hack-analysis/drift-protocol-multisig-exploit"
+    ],
+    "verified": true,
+    "note": "First pre-signed durable-nonce transaction (admin takeover), Solana block 410344005."
+  },
+  "hack_window_end_utc": {
+    "value": "2026-04-01T18:31:47Z",
+    "sources": ["https://www.drift.trade/updates/recovery-plan-for-affected-users"],
+    "verified": true,
+    "note": "Protocol paused; positions snapshotted at this time."
+  },
+  "total_loss_usd": {
+    "value": 295426725.97,
+    "sources": ["https://www.drift.trade/updates/recovery-plan-for-affected-users"],
+    "verified": true,
+    "note": "Drift's own figure. Investigators report $280M-$286M (Chainalysis ~$285M, Elliptic $286M, ZachXBT ~$280M)."
+  },
+  "loss_mode": "protocol_snapshot",
+  "snapshot": {
+    "positions_at_utc": "2026-04-01T18:31:47Z",
+    "oracle_prices_at_utc": "2026-04-01T16:06:00Z",
+    "sources": ["https://www.drift.trade/updates/recovery-plan-for-affected-users"]
+  },
+  "protocol_token": {
+    "coingecko_id": "drift-protocol",
+    "symbol": "DRIFT",
+    "sources": ["https://www.coingecko.com/en/coins/drift-protocol"]
+  },
+  "recovery_token": {
+    "symbol": "DFX",
+    "network": "solana",
+    "mint": "dfxQsZjikuu5DGXPgX7yEpRog74HT5cJgytT3i5iLtw",
+    "claim_usd_per_token": {
+      "value": 1,
+      "sources": ["https://www.drift.trade/updates/dfx-claim-and-redemptions"],
+      "verified": true,
+      "note": "1 DFX per 1 USDT of verified loss. Fixed supply 299,500,810.998 DFX; no mint function. Claim window closes 2028-01-01 00:00 UTC."
+    },
+    "mint_verified": true,
+    "mint_sources": [
+      "https://dfx.drift.trade/",
+      "https://www.geckoterminal.com/solana/pools/FXpsLuNoVKvMzLXmydqduE6xjcx8353GENwwdBcYvutM",
+      "https://github.com/voltrxyz/drift-dfx-claim"
+    ]
+  },
+  "recovery_progress": {
+    "recovered_so_far_usd": {
+      "value": 3100000,
+      "sources": [
+        "https://www.drift.trade/updates/dfx-claim-and-redemptions",
+        "https://www.theblock.co/news/ecosystems/2026-10-02-drift-opens-exploit-recovery-claims-initial-payouts-just-over-1-user-losses-417581"
+      ],
+      "verified": true,
+      "note": "Recovery Pool held about 3.1M USDT at DFX launch (Oct 1, 2026); about 0.0104 USDT redeemable per DFX. Live balance: dfx.drift.trade/recovery-pool."
+    },
+    "pledged_not_paid_usd": {
+      "value": 147500000,
+      "sources": [
+        "https://www.drift.trade/updates/recovery-plan-for-affected-users",
+        "https://www.drift.trade/updates/dfx-claim-and-redemptions"
+      ],
+      "verified": true,
+      "note": "\"Up to\" amounts: Tether up to 127.5M USDT + strategic partners up to 20M USDT. The Block (Oct 2) reported these were not yet in the pool. Tether's separate $20M market-making facility is not counted."
+    },
+    "items": [
+      { "kind": "recovered", "label": "Recovery Pool at DFX launch (USDT)", "amount_usd": 3100000, "date": "2026-10-01", "source_url": "https://www.drift.trade/updates/dfx-claim-and-redemptions" },
+      { "kind": "pledged", "label": "Tether, up to (from exchange revenue)", "amount_usd": 127500000, "date": "2026-05-05", "source_url": "https://www.drift.trade/updates/recovery-plan-for-affected-users" },
+      { "kind": "pledged", "label": "Strategic partners, up to", "amount_usd": 20000000, "date": "2026-05-05", "source_url": "https://www.drift.trade/updates/recovery-plan-for-affected-users" },
+      { "kind": "frozen", "label": "USDC frozen by Circle in 3 CCTP transfers (seizure warrant sought)", "amount_usd": 3360000, "date": "2026-05-05", "source_url": "https://www.drift.trade/updates/recovery-plan-for-affected-users" },
+      { "kind": "frozen", "label": "Funds frozen after Tornado Cash movement (release depends on law enforcement)", "amount_usd": 9200000, "date": "2026-09-30", "source_url": "https://x.com/DriftFDN/status/2105301927865237620" },
+      { "kind": "other", "label": "Bounty: 10% of recovered assets (with Bybit)", "amount_usd": null, "source_url": "https://lazarusbounty.com/en/DRIFT" }
+    ]
+  },
+  "attacker_wallets": [
+    { "address": "HkGz4KmoZ7Zmk7HN6ndJ31UJ1qZ2qgwQxgVqQwovpZES", "network": "solana", "role": "exploiter (theft address: borrowed, swapped, bridged out)", "source_url": "https://x.com/zachxbt/status/2040055788669165755", "verified": true },
+    { "address": "H7PiGqqUaanBovwKgEtreJbKmQe6dbq6VTrw6guy7ZgL", "network": "solana", "role": "received admin authority in the takeover", "source_url": "https://www.chainalysis.com/blog/lessons-from-the-drift-hack/", "verified": true },
+    { "address": "0xAa843eD65C1f061F111B5289169731351c5e57C1", "network": "eth", "role": "holding wallet for bridged stolen funds (1 of 4)", "source_url": "https://x.com/VelocityDEX/status/2039939068469870896", "verified": true },
+    { "address": "0xD3FEEd5DA83D8e8c449d6CB96ff1eb06ED1cF6C7", "network": "eth", "role": "holding wallet for bridged stolen funds (2 of 4)", "source_url": "https://x.com/VelocityDEX/status/2039939068469870896", "verified": true },
+    { "address": "0xbDdAE987FEe930910fCC5aa403D5688fB440561B", "network": "eth", "role": "holding wallet for bridged stolen funds (3 of 4)", "source_url": "https://x.com/VelocityDEX/status/2039939068469870896", "verified": true },
+    { "address": "0x0FE3b6908318B1F630daa5B31B49a15fC5F6B674", "network": "eth", "role": "holding wallet for bridged stolen funds (4 of 4)", "source_url": "https://x.com/VelocityDEX/status/2039939068469870896", "verified": true }
+  ],
+  "sources": [
+    "https://www.drift.trade/updates/recovery-plan-for-affected-users",
+    "https://www.drift.trade/updates/dfx-claim-and-redemptions",
+    "https://www.chainalysis.com/blog/lessons-from-the-drift-hack/",
+    "https://www.quillaudits.com/blog/hack-analysis/drift-protocol-multisig-exploit",
+    "https://newsletter.rekt.news/p/drift-protocol-rekt",
+    "https://x.com/DriftFDN/status/2105301927865237620",
+    "https://x.com/VelocityDEX/status/2039939068469870896",
+    "https://x.com/zachxbt/status/2040055788669165755"
+  ],
+  "last_reviewed": "2026-12-06"
+}

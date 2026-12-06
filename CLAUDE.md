@@ -123,9 +123,9 @@ owed/
 |---|---|
 | Asset prices at hack time | CoinGecko historical (`/coins/{id}/market_chart/range`, `/coins/{id}/history`) and onchain OHLCV for long-tail tokens (`/onchain/networks/{network}/pools/{pool}/ohlcv/{timeframe}`) |
 | Current prices | `/simple/price`, `/onchain/simple/networks/{network}/token_price/{addresses}` |
-| Stolen funds now (attacker wallets, usually EVM) | CoinGecko wallet endpoints: `/onchain/wallets/{address}/balances?networks=eth,...`, `/onchain/networks/{network}/wallets/{address}/transfers` (Analyst plan; **EVM networks only — Solana not supported yet**) |
+| Stolen funds now (attacker wallets, EVM **and Solana**) | CoinGecko wallet endpoints: `/onchain/wallets/{address}/balances?networks=eth,...` (Analyst plan; **Solana supported** — but one VM family per request: EVM list OR `solana`, else 400), `/onchain/networks/{network}/wallets/{address}/transfers` (Analyst; token transfers incl. Solana SPL; **native SOL/ETH transfers not supported yet**; max 30-day window) — checked docs.coingecko.com Dec 6 |
 | Victim's Solana DEX trades | `/onchain/networks/solana/wallets/{address}/trades` |
-| Victim's Solana plain transfers | **Solana RPC** (CoinGecko wallet transfers don't cover Solana yet). CoinGecko still prices everything. |
+| Victim's Solana plain transfers | SPL token transfers: CoinGecko wallet transfers (above). **Native SOL** transfers: Solana RPC. CoinGecko still prices everything. |
 | Recovery token markets (e.g. DFX) | `/onchain/networks/solana/tokens/{address}/pools`, pool OHLCV, pool trades, `/tokens/{address}/info`, `/top_holders`, `/holders_chart` |
 | Protocol health | `/coins/{id}` / `/coins/markets` for the protocol token (price, market cap, drawdown since hack) |
 
@@ -164,6 +164,8 @@ One transaction, two signers: the **victim** transfers the claim token to the Ow
 - **Tests:** unit tests for pricing and passport hashing/signing (Vitest). Test the atomic sale tx on devnet with a script before wiring the UI.
 - **Commits:** small, frequent, clear messages. Push to GitHub daily.
 - **Attribution:** a shared `<CoinGeckoAttribution/>` component next to every number sourced from CoinGecko.
+  On-chain (DEX/pool/token) data is attributed to **GeckoTerminal** ("On-chain data provided by GeckoTerminal"), per the attribution guide.
+- **Security:** follow `SECURITY.md` (threat model + required attack tests per feature). Attack each feature before wiring it to the UI.
 
 ---
 
