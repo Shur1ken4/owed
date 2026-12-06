@@ -47,7 +47,11 @@ export async function driftSnapshotLoss(hack: Hack, wallet: string): Promise<Los
 
   const [ata] = findAssociatedTokenPda(umi, { mint: publicKey(rt.mint), owner: publicKey(wallet) });
   const since = Math.floor(Date.parse(rt.claim_program.claims_open_utc) / 1000);
-  const sigs = (await signaturesSince(ata.toString(), since)).filter((s) => !s.err).slice(0, 200);
+  const scan = await signaturesSince(ata.toString(), since);
+  const ok = scan.sigs.filter((s) => !s.err);
+  // The claim is the FIRST thing that happens to this token account, so keep the OLDEST transactions.
+  const sigs = ok.slice(-200);
+  if (!scan.complete || ok.length > 200) warnings.push(`This ${rt.symbol} account has a very long history; only part of it was scanned, so a claim may be missed.`);
 
   const receipts: ClaimReceipt[] = [];
   for (const s of sigs) {

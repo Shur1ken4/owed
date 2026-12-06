@@ -212,17 +212,19 @@ const unix = (t: Date | number) => Math.floor((t instanceof Date ? t.getTime() :
 export async function marketChartRange(coinId: string, from: Date | number, to: Date | number) {
   const f = unix(from);
   const t = unix(to);
-  const past = t * 1000 < Date.now() - 60 * 60_000;
+  // CoinGecko may revise values for up to 2 days after the date — only cache "forever" once settled.
+  const settled = t * 1000 < Date.now() - 3 * 86_400_000;
   return cgGet<{ prices: [number, number][]; market_caps: [number, number][]; total_volumes: [number, number][] }>(
     `/coins/${vCoinId(coinId)}/market_chart/range`,
     { vs_currency: "usd", from: f, to: t },
-    { ttl: past ? TTL.forever : TTL.short },
+    { ttl: settled ? TTL.forever : TTL.short },
   );
 }
 
 /**
  * USD price of a coin at an exact past moment: fetches a ±1h window and picks the
- * closest data point (5-minute granularity for windows < 1 day). Returns the point used,
+ * closest data point (CoinGecko auto-granularity: hourly for a past ±1h window; 5-minutely only within
+ * the last day; the keyless public API only reaches back 365 days). Returns the point used,
  * so the UI can show "price at 14:05 UTC" honestly. Never guesses: throws if no point.
  */
 export async function historicalPrice(coinId: string, at: Date) {

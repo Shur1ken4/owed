@@ -59,18 +59,23 @@ export function getTransaction(sig: string): Promise<ParsedTx | null> {
   return rpc<ParsedTx | null>("getTransaction", [sig, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0, commitment: "finalized" }]);
 }
 
-/** All signatures for an address back to `sinceUnix` (paged, capped). */
-export async function signaturesSince(address: string, sinceUnix: number, untilUnix?: number, maxPages = 10): Promise<SigInfo[]> {
-  const out: SigInfo[] = [];
+/**
+ * Signatures for an address back to `sinceUnix` (newest first, paged, capped).
+ * `complete: false` means the cap was hit before reaching `sinceUnix` — callers MUST say so, never
+ * present a partial scan as the whole history.
+ */
+export async function signaturesSince(address: string, sinceUnix: number, untilUnix?: number, maxPages = 10): Promise<{ sigs: SigInfo[]; complete: boolean }> {
+  const sigs: SigInfo[] = [];
   let before: string | undefined;
   for (let page = 0; page < maxPages; page++) {
     const batch = await rpc<SigInfo[]>("getSignaturesForAddress", [address, { limit: 1000, before, commitment: "finalized" }]);
-    if (batch.length === 0) break;
+    if (batch.length === 0) return { sigs, complete: true };
     for (const s of batch) {
-      if (s.blockTime !== null && s.blockTime < sinceUnix) return out;
-      if (untilUnix === undefined || s.blockTime === null || s.blockTime <= untilUnix) out.push(s);
+      if (s.blockTime !== null && s.blockTime < sinceUnix) return { sigs, complete: true };
+      if (untilUnix === undefined || s.blockTime === null || s.blockTime <= untilUnix) sigs.push(s);
     }
+    if (batch.length < 1000) return { sigs, complete: true };
     before = batch[batch.length - 1].signature;
   }
-  return out;
+  return { sigs, complete: false };
 }

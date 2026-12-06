@@ -9,7 +9,7 @@
  */
 import { getHack } from "../hacks";
 import type { Hack } from "../hacks/schema";
-import { coinMarkets, historicalPrice, tokenInfo, tokenPools } from "../coingecko";
+import { coinMarkets, hasProKey, historicalPrice, tokenInfo, tokenPools } from "../coingecko";
 import { computeBid, DEFAULT_ASSUMPTIONS, type Bid, type BidAssumptions } from "./bid";
 import { dexExit, marketPrice, parsePools, type DexExit, type PoolDepth } from "./dexExit";
 import { stolenFunds, type StolenFunds } from "./stolenFunds";
@@ -79,13 +79,19 @@ export async function buildOutlook(hack: Hack): Promise<Outlook> {
         out.image = typeof row.image === "string" && row.image.startsWith("https://") ? row.image : null;
         out.sparkline7d = ((row.sparkline_in_7d as { price?: number[] } | undefined)?.price ?? []).filter(Number.isFinite);
         sources.push({ label: `${pt.symbol} price, market cap, 7-day sparkline`, endpoint: m.endpoint, fetchedAt: m.fetchedAt });
+      } catch (e) {
+        out.error = "CoinGecko market data unavailable right now.";
+        console.error("[outlook] protocol token", (e as Error).message);
+        return out;
+      }
+      try {
         const h = await historicalPrice(pt.coingecko_id, new Date(hack.date_utc.value));
         out.priceAtHackUsd = h.data.priceUsd;
         sources.push({ label: `${pt.symbol} price at the hack (${h.data.pointTime})`, endpoint: h.endpoint, fetchedAt: h.fetchedAt });
         if (out.priceUsd !== null && out.priceAtHackUsd) out.changeSinceHackPct = (out.priceUsd / out.priceAtHackUsd - 1) * 100;
       } catch (e) {
-        out.error = "CoinGecko data unavailable right now.";
-        console.error("[outlook] protocol token", (e as Error).message);
+        out.error = hasProKey() ? "Price at the hack unavailable from CoinGecko right now." : "Price at the hack needs CoinGecko's paid plan for dates over 365 days ago (no key configured on this server).";
+        console.error("[outlook] protocol token history", (e as Error).message);
       }
       return out;
     })(),

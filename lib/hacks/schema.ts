@@ -27,11 +27,21 @@ export const AttackerWallet = z.object({
 export const Hack = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   name: z.string(),
+  /** What happened, in one word family — drives copy, never the maths. */
+  kind: z.enum(["protocol_exploit", "wallet_drain", "exchange_hack", "scam"]),
+  /** One or two plain-English sentences for the incident card. */
+  summary: z.string().min(20).max(300),
   chain: z.string(),
   date_utc: sourced(z.string().datetime()),
   total_loss_usd: sourced(z.number().positive()),
   hack_window_end_utc: sourced(z.string().datetime()).nullable(),
-  loss_mode: z.enum(["wallet_drain", "protocol_snapshot"]),
+  /**
+   * How Owed proves a wallet's loss automatically:
+   * - wallet_drain: transfers from the wallet to published attacker addresses (Solana)
+   * - protocol_snapshot: the protocol's own claim program / recovery-token receipts (Solana)
+   * - not_supported: the Recovery Outlook works, but automatic loss proof isn't built for this chain yet
+   */
+  loss_mode: z.enum(["wallet_drain", "protocol_snapshot", "not_supported"]),
   /** protocol_snapshot mode: when positions were snapshotted and which oracle time priced them. */
   snapshot: z
     .object({ positions_at_utc: z.string().datetime(), oracle_prices_at_utc: z.string().datetime(), sources: z.array(url).min(1) })

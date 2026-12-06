@@ -1,0 +1,58 @@
+{
+  "id": "slope-wallet",
+  "name": "Slope wallet drain",
+  "kind": "wallet_drain",
+  "summary": "Private keys leaked by the Slope mobile wallet were used to empty thousands of Solana wallets in one night. No recovery plan, no recovery token — victims were left with nothing to trade.",
+  "chain": "Solana",
+  "date_utc": {
+    "value": "2022-08-02T22:37:00Z",
+    "sources": ["https://solana.com/news/8-2-2022-application-wallet-incident"],
+    "verified": true,
+    "note": "Solana Foundation: \"Starting at 08-02-2022 22:37 UTC and continuing for ~4 hours\"."
+  },
+  "hack_window_end_utc": {
+    "value": "2022-08-03T12:00:00Z",
+    "sources": [
+      "https://solana.com/news/8-2-2022-application-wallet-incident",
+      "https://solscan.io/tx/23otmUjmaZB9oGNPfGiVz6dZwshDVDvErkNo3TtiUDYE1N2dijNcnkec18Er6k1615oQe2iLLtj8zYek7Ep358tQ"
+    ],
+    "verified": false,
+    "note": "Owed's own window, wider than the official ~4 hours because on-chain transfers to the attacker continued until at least 03:50 UTC on Aug 3. Only transfers to published attacker addresses are counted, so a wider window can't add unrelated activity."
+  },
+  "total_loss_usd": {
+    "value": 4100000,
+    "sources": ["https://solana.com/news/8-2-2022-application-wallet-incident"],
+    "verified": true,
+    "note": "Solana Foundation: 9,231 wallets drained of approximately $4.1M. Security firms quoted by Fortune estimated at least $5.2M."
+  },
+  "loss_mode": "wallet_drain",
+  "snapshot": null,
+  "protocol_token": null,
+  "recovery_token": null,
+  "recovery_progress": {
+    "recovered_so_far_usd": null,
+    "pledged_not_paid_usd": null,
+    "items": [
+      {
+        "kind": "other",
+        "label": "No recovery or reimbursement plan has been announced",
+        "amount_usd": null,
+        "source_url": "https://solana.com/news/8-2-2022-application-wallet-incident"
+      }
+    ]
+  },
+  "attacker_wallets": [
+    { "address": "Htp9MGP8Tig923ZFY7Qf2zzbMUmYneFRAhSp7vSg4wxV", "network": "solana", "role": "drainer (1 of 4)", "source_url": "https://x.com/zachxbt/status/1554634062727446540", "verified": true },
+    { "address": "CEzN7mqP9xoxn2HdyW6fjEJ73t7qaX9Rp2zyS6hb3iEu", "network": "solana", "role": "drainer (2 of 4)", "source_url": "https://x.com/zachxbt/status/1554634062727446540", "verified": true },
+    { "address": "5WwBYgQG6BdErM2nNNyUmQXfcUnB68b6kesxBywh1J3n", "network": "solana", "role": "drainer (3 of 4)", "source_url": "https://x.com/zachxbt/status/1554634062727446540", "verified": true },
+    { "address": "GeEccGJ9BEzVbVor1njkBCCiqXJbXVeDHaXDCrBDbmuy", "network": "solana", "role": "drainer (4 of 4)", "source_url": "https://x.com/zachxbt/status/1554634062727446540", "verified": true }
+  ],
+  "sources": [
+    "https://solana.com/news/8-2-2022-application-wallet-incident",
+    "https://x.com/zachxbt/status/1554634062727446540",
+    "https://slowmist.medium.com/analysis-of-large-scale-theft-of-solana-5782cc999df4",
+    "https://www.theblock.co/post/161325/solana-team-traces-exploit-back-to-slope-mobile-wallets",
+    "https://fortune.com/2022/08/03/the-solana-wallet-hack-what-we-know-so-far/"
+  ],
+  "last_reviewed": "2026-12-06"
+}

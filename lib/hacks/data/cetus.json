@@ -1,0 +1,54 @@
+{
+  "id": "cetus",
+  "name": "Cetus Protocol",
+  "kind": "protocol_exploit",
+  "summary": "A math bug in Cetus's liquidity pools on Sui let an attacker drain about $223M. Validators froze most of it and it was returned — the rare case where most of the money came back.",
+  "chain": "Sui",
+  "date_utc": {
+    "value": "2025-05-22T00:00:00Z",
+    "sources": ["https://rekt.news/cetus-rekt", "https://www.theblock.co/post/357386"],
+    "verified": false,
+    "note": "Date (May 22, 2025) confirmed; the exact UTC time is not stated in the sources read, so the start of the day is used for prices at the hack."
+  },
+  "hack_window_end_utc": null,
+  "total_loss_usd": {
+    "value": 223000000,
+    "sources": ["https://www.theblock.co/post/356347", "https://rekt.news/cetus-rekt"],
+    "verified": true,
+    "note": "\"about $223 million\" drained from liquidity pools."
+  },
+  "loss_mode": "not_supported",
+  "snapshot": null,
+  "protocol_token": {
+    "coingecko_id": "cetus-protocol",
+    "symbol": "CETUS",
+    "sources": ["https://www.coingecko.com/en/coins/cetus-protocol"]
+  },
+  "recovery_token": null,
+  "recovery_progress": {
+    "recovered_so_far_usd": {
+      "value": 162000000,
+      "sources": ["https://www.theblock.co/post/357386"],
+      "verified": true,
+      "note": "Funds frozen by Sui validators and returned to the protocol after a governance vote. Cetus's own $7M reserves and a $30M Sui Foundation loan were also used to refill pools to 85-99% — not counted here because they are not recovered stolen funds."
+    },
+    "pledged_not_paid_usd": null,
+    "items": [
+      { "kind": "recovered", "label": "Frozen by Sui validators, returned via governance vote", "amount_usd": 162000000, "date": "2025-06-08", "source_url": "https://www.theblock.co/post/357386" },
+      { "kind": "other", "label": "Cetus cash reserves used to refill pools", "amount_usd": 7000000, "date": "2025-06-08", "source_url": "https://www.theblock.co/post/357386" },
+      { "kind": "other", "label": "Sui Foundation loan (USDC) used to refill pools", "amount_usd": 30000000, "date": "2025-06-08", "source_url": "https://www.theblock.co/post/357386" },
+      { "kind": "other", "label": "Remaining LP shortfall paid in CETUS tokens over 12 months (amount not published)", "amount_usd": null, "date": "2025-06-08", "source_url": "https://www.theblock.co/post/357386" }
+    ]
+  },
+  "attacker_wallets": [
+    { "address": "0xe28b50cef1d633ea43d3296a3f6b67ff0312a5f1a99f0af753c85b8b5de8ff06", "network": "sui", "role": "exploiter (Sui)", "source_url": "https://rekt.news/cetus-rekt", "verified": true },
+    { "address": "0x89012a55cd6b88e407c9d4ae9b3425f55924919b", "network": "eth", "role": "bridged funds (Ethereum)", "source_url": "https://rekt.news/cetus-rekt", "verified": true },
+    { "address": "0x0251536BfcF144B88e1aFa8fe60184Ffdb4cAF16", "network": "eth", "role": "~20,000 ETH moved to a clean wallet", "source_url": "https://rekt.news/cetus-rekt", "verified": true }
+  ],
+  "sources": [
+    "https://www.theblock.co/post/356347",
+    "https://www.theblock.co/post/357386",
+    "https://rekt.news/cetus-rekt"
+  ],
+  "last_reviewed": "2026-12-06"
+}

@@ -93,7 +93,7 @@ async function valueWallet(w: AttackerWallet, nativePrices: Record<string, numbe
   }
   const nat = NATIVE[w.network];
   const price = nat ? nativePrices[nat.coinId] : undefined;
-  if (!nat || price === undefined) return { ...base, valueUsd: null, coverage: "unavailable", holdings: [], lastMovementUtc: last, dataSource: "—", error: "No data source for this network without the CoinGecko Analyst key." };
+  if (!nat || price === undefined) return { ...base, valueUsd: null, coverage: "unavailable", holdings: [], lastMovementUtc: last, dataSource: "—", error: hasProKey() ? `No live balance source for ${w.network} wallets yet.` : "No data source for this network without the CoinGecko Analyst key." };
   try {
     const raw = w.network === "solana" ? BigInt((await rpc<{ value: number }>("getBalance", [w.address])).value) : await ethBalanceWei(w.address);
     const amount = Number(raw) / 10 ** nat.decimals;

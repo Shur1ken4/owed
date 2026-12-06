@@ -8,7 +8,7 @@
  *    Unpriceable → listed in warnings, never invented.
  */
 import type { Hack } from "../hacks/schema";
-import { historicalPrice, poolOhlcv, tokenInfo, tokenPools } from "../coingecko";
+import { hasProKey, historicalPrice, poolOhlcv, tokenInfo, tokenPools } from "../coingecko";
 import { add, fromRaw, mul, round, toDecimalString } from "./decimal";
 import { getTransaction, isBase58Address, signaturesSince, type ParsedTx } from "./rpcRead";
 import { solscanTx, type LossAsset, type LossReport } from "./types";
@@ -125,7 +125,11 @@ export async function priceTransfers(transfers: DrainTransfer[], pricer: Pricer)
     const p = await pricer(t.mint, at);
     const symbol = t.mint === NATIVE_SOL ? "SOL" : t.mint.slice(0, 4) + "…";
     if (!p) {
-      warnings.push(`Could not price ${amount} of ${t.mint} at ${at.toISOString()} — excluded from the total, not guessed.`);
+      const tooOldForFreeApi = !hasProKey() && Date.now() - at.getTime() > 365 * 86_400_000;
+      warnings.push(
+        `Could not price ${amount} of ${t.mint} at ${at.toISOString()} — excluded from the total, not guessed.` +
+          (tooOldForFreeApi ? " (CoinGecko's keyless API only reaches back 365 days; this server has no paid key configured.)" : ""),
+      );
       assets.push({ symbol, mint: t.mint, amount, priceUsdAtHack: null, priceTime: null, priceSource: "unavailable", valueUsd: null });
       continue;
     }
@@ -145,7 +149,15 @@ export async function walletDrainLoss(hack: Hack, wallet: string, pricer: Pricer
   const start = Math.floor(Date.parse(hack.date_utc.value) / 1000) - 3600;
   const end = hack.hack_window_end_utc ? Math.floor(Date.parse(hack.hack_window_end_utc.value) / 1000) + 3600 : start + 7 * 86400;
 
-  const sigs = attackers.size ? (await signaturesSince(wallet, start, end)).filter((s) => !s.err).slice(0, 100) : [];
+  const MAX_TX = 100;
+  let sigs: { signature: string }[] = [];
+  if (attackers.size) {
+    const r = await signaturesSince(wallet, start, end);
+    const ok = r.sigs.filter((s) => !s.err);
+    if (!r.complete) warnings.push("This wallet has too much later activity to scan back to the hack in one go — the loss shown may be incomplete (it can only be lower than the truth, never higher).");
+    if (ok.length > MAX_TX) warnings.push(`Only the first ${MAX_TX} of ${ok.length} transactions in the hack window were checked — the loss shown may be incomplete.`);
+    sigs = ok.slice(-MAX_TX); // oldest first: drains happen at the start of the window
+  }
   const transfers: DrainTransfer[] = [];
   for (const s of sigs) {
     const tx = await getTransaction(s.signature);

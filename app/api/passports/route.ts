@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
-import { getHack } from "@/lib/hacks";
+import { claimsSupported, getHack } from "@/lib/hacks";
 import { computeLossCached } from "@/lib/loss/cache";
 import { buildPassport, PassportError } from "@/lib/passport/build";
 import { claimantKey, passportIndex, passports } from "@/lib/passport/store";
@@ -30,7 +30,9 @@ export async function POST(req: NextRequest) {
   } catch {
     return fail(400, "Send { hackId, wallet, message, signature } as JSON.");
   }
-  if (!getHack(b.hackId)) return fail(404, "Unknown incident.");
+  const h = getHack(b.hackId);
+  if (!h) return fail(404, "Unknown incident.");
+  if (!claimsSupported(h)) return fail(422, "Automatic loss proof isn't available for this incident yet. The Recovery Outlook still works.");
   try {
     verifyWalletProof({ action: "create-claim", claimId: "new", wallet: b.wallet, message: b.message, signature: b.signature });
   } catch (e) {

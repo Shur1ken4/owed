@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { getHack } from "@/lib/hacks";
+import { claimsSupported, getHack } from "@/lib/hacks";
 import { getOutlook, quote } from "@/lib/pricing/outlook";
 import { DEFAULT_ASSUMPTIONS, validateAssumptions, type BidAssumptions } from "@/lib/pricing/bid";
 import { isBase58Address } from "@/lib/loss/rpcRead";
@@ -22,6 +22,8 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/hacks/[id]/q
   const { id } = await ctx.params;
   const hack = /^[a-z0-9-]{1,40}$/.test(id) ? getHack(id) : undefined;
   if (!hack) return fail(404, "Unknown incident.");
+  // No bids where Owed can't verify a loss: a price on an unprovable claim would be a guess.
+  if (!claimsSupported(hack)) return fail(422, "Owed can't verify losses for this incident yet, so it doesn't quote bids on it.");
   const q = req.nextUrl.searchParams;
 
   const usdRaw = q.get("usd") ?? "";
