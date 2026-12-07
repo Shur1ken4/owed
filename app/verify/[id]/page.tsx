@@ -1,9 +1,9 @@
 import { io } from "next/cache";
-import Link from "next/link";
 import { Suspense } from "react";
 import { passports } from "@/lib/passport/store";
 import { owedKeyInfo } from "@/lib/passport/publicKeyInfo";
 import { VerifyPassport } from "./VerifyPassport";
+import { VoidTicket } from "@/components/VoidTicket";
 
 export const metadata = { title: "Verify a Claim Passport · Owed" };
 
@@ -13,10 +13,9 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
   const rec = /^PP-[0-9a-f]{16}$/.test(id) ? await passports.get(id) : undefined;
   if (!rec) {
     return (
-      <div className="py-10">
-        <h1 className="font-display text-[32px] font-bold">Passport not found</h1>
-        <p className="mt-3 text-text-muted">No Claim Passport with id <span className="font-mono">{id.slice(0, 40)}</span>. <Link className="text-violet underline" href="/verify">Look up another</Link>.</p>
-      </div>
+      <VoidTicket code={id.slice(0, 40)} title="Passport not found" primary={{ href: "/verify", label: "Look up another" }} secondary={{ href: "/", label: "Incidents" }}>
+        No Claim Passport with this id. Passport ids look like PP- followed by 16 characters.
+      </VoidTicket>
     );
   }
   let keyInfo;

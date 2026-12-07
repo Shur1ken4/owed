@@ -16,11 +16,12 @@ export interface TicketProps {
   offer: string;
   pqSigned?: boolean;
   paid?: boolean;
+  stampDelay?: boolean; // hero: stamp lands a beat after the page
   caption?: ReactNode; // e.g. "Sample claim"
   className?: string;
 }
 
-export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified loss", loss, offerLabel = "Owed pays you now", offer, pqSigned, paid, caption, className = "" }: TicketProps) {
+export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified loss", loss, offerLabel = "Owed pays you now", offer, pqSigned, paid, stampDelay, caption, className = "" }: TicketProps) {
   return (
     <article className={`relative rounded-[20px] border border-line bg-surface ${className}`} aria-label={`Claim ticket ${claimId}: ${lossLabel} ${loss}, ${offerLabel} ${offer}${paid ? ", paid" : ""}`}>
       <div className="flex items-start justify-between gap-4 p-6 pb-5">
@@ -64,7 +65,7 @@ export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified l
       </div>
 
       {paid && (
-        <div className="owed-stamp pointer-events-none absolute right-6 top-1/2" aria-hidden>
+        <div className={`owed-stamp ${stampDelay ? "owed-stamp-late" : ""} pointer-events-none absolute right-6 top-1/2`} aria-hidden>
           <span className="block -rotate-8 rounded-md border-[3px] border-stamp px-4 py-1 font-display text-3xl font-bold uppercase tracking-widest text-stamp [box-shadow:0_0_0_2px_rgba(255,224,102,0.25)]">
             Paid
           </span>

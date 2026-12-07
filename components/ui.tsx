@@ -175,9 +175,9 @@ export function RecoveryBar({ total, recovered, pledged = 0, frozen = 0 }: { tot
         role="img"
         aria-label={`Recovered ${pct(recPct, false)} of the loss${pledged ? `, pledged but not paid ${pct((pledged / total) * 100, false)}` : ""}${frozen ? `, frozen ${pct((frozen / total) * 100, false)}` : ""}`}
       >
-        <div className="h-full bg-mint" style={{ width: w(recovered) }} />
-        {frozen > 0 && <div className="h-full bg-amber/70" style={{ width: w(frozen) }} />}
-        {pledged > 0 && <div className="h-full bg-[repeating-linear-gradient(45deg,var(--violet)_0_4px,transparent_4px_8px)]" style={{ width: w(pledged) }} />}
+        <div className="owed-bar-fill h-full bg-mint" style={{ width: w(recovered) }} />
+        {frozen > 0 && <div className="owed-bar-fill h-full bg-amber/70" style={{ width: w(frozen), animationDelay: "150ms" }} />}
+        {pledged > 0 && <div className="owed-bar-fill h-full bg-[repeating-linear-gradient(45deg,var(--violet)_0_4px,transparent_4px_8px)]" style={{ width: w(pledged), animationDelay: "300ms" }} />}
       </div>
     </div>
   );

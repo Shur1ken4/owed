@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { Ticket } from "@/components/Ticket";
+import { Reveal, TiltCard } from "@/components/motion";
 import { Arrow, ButtonLink, Card, ChainChip, CoinGeckoAttribution, ExtLink, Legend, RecoveryBar, StatusPill } from "@/components/ui";
 import { claimsSupported, HACKS } from "@/lib/hacks";
 import type { Hack } from "@/lib/hacks/schema";
@@ -34,6 +35,7 @@ async function SampleTicket() {
   }
   return (
     <div>
+      <TiltCard>
       <Ticket
         className="-rotate-3 shadow-[0_0_80px_rgba(167,139,250,0.18)]"
         caption="Sample claim (hypothetical $10,000 loss)"
@@ -44,7 +46,9 @@ async function SampleTicket() {
         loss={usd(SAMPLE_CLAIM_USD)}
         offer={offer}
         paid
+        stampDelay
       />
+      </TiltCard>
       <p className="mt-5 text-xs text-text-faint">Offer from today&apos;s live model for a claim this size. Estimate, not financial advice.</p>
       <CoinGeckoAttribution time={at} />
     </div>
@@ -64,7 +68,7 @@ function IncidentCard({ h }: { h: Hack }) {
   const pledged = h.recovery_progress.pledged_not_paid_usd?.value ?? 0;
   const frozen = h.recovery_progress.items.filter((i) => i.kind === "frozen").reduce((a, i) => a + (i.amount_usd ?? 0), 0);
   return (
-    <Card className="flex flex-col">
+    <Card className="flex w-full flex-col transition-[translate,border-color] duration-200 hover:-translate-y-1 hover:border-violet/50">
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill kind="neutral">{KIND[h.kind]}</StatusPill>
         <ChainChip chain={h.chain} />
@@ -97,12 +101,45 @@ function IncidentCard({ h }: { h: Hack }) {
   );
 }
 
+/** Receipt-tape ticker: every real incident we track, from the registry (each figure is sourced on its card). */
+function IncidentTape() {
+  const items = HACKS.map((h) => {
+    const rec = h.recovery_progress.recovered_so_far_usd?.value ?? 0;
+    const pct = rec ? `${((rec / h.total_loss_usd.value) * 100).toFixed(1)}% recovered` : "nothing recovered yet";
+    return { id: h.id, name: h.name, date: utcDate(h.date_utc.value), chain: h.chain, lost: usd(h.total_loss_usd.value, { compact: true }), pct };
+  });
+  const row = (hidden: boolean) => (
+    <ul className="flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+      {[...items, ...items].map((i, n) => (
+        <li key={`${i.id}-${n}`} className="flex items-center gap-3 whitespace-nowrap px-6 font-mono text-[13px] uppercase tracking-wider">
+          <Link href={`/hack/${i.id}`} tabIndex={hidden ? -1 : undefined} className="text-text hover:text-violet">{i.name}</Link>
+          <span className="text-text-faint">{i.date} · {i.chain}</span>
+          <span className="text-coral">−{i.lost}</span>
+          <span className="text-mint">{i.pct}</span>
+          <span className="ml-3 text-line" aria-hidden>✂ - - - -</span>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-label="Incidents tracked" className="owed-tape relative -mx-4 overflow-hidden border-y border-dashed border-line bg-surface/60 py-3 sm:-mx-6">
+      <div className="owed-tape-track flex w-max">
+        {row(false)}
+        {row(true)}
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ink to-transparent" aria-hidden />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ink to-transparent" aria-hidden />
+    </section>
+  );
+}
+
 export default function Home() {
   const totalTracked = HACKS.reduce((a, h) => a + h.total_loss_usd.value, 0);
   return (
     <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
       {/* 1. Hero */}
-      <section className="grid items-center gap-12 py-16 md:grid-cols-[1.1fr_1fr] md:py-24">
+      <section className="relative grid items-center gap-12 py-16 md:grid-cols-[1.1fr_1fr] md:py-24">
+        <div className="owed-dots pointer-events-none absolute inset-0 -z-10" aria-hidden />
         <div>
           <h1 className="font-display text-[40px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-[64px]">Lost money in a hack? Get paid today.</h1>
           <p className="mt-6 max-w-xl text-lg text-text-muted">
@@ -125,6 +162,8 @@ export default function Home() {
         </div>
       </section>
 
+      <IncidentTape />
+
       {/* 2. How it works */}
       <section id="how" className="scroll-mt-24 py-12 md:py-16">
         <h2 className="font-display text-2xl font-bold sm:text-[32px]">How it works</h2>
@@ -133,11 +172,13 @@ export default function Home() {
             ["1 · Prove your loss", "Pick the incident and connect your wallet. We rebuild what left it and price every asset at the moment of the hack with CoinGecko."],
             ["2 · See what it's worth", "Where the stolen money is now, what's been recovered, and what the market pays for claims like yours — every number sourced."],
             ["3 · Get paid in 60 seconds", "Accept Owed's offer and one Solana transaction swaps your claim token for USDC. Both happen, or neither does."],
-          ].map(([t, d]) => (
-            <Card key={t}>
-              <h3 className="font-display text-xl font-bold">{t}</h3>
-              <p className="mt-2 text-text-muted">{d}</p>
-            </Card>
+          ].map(([t, d], i) => (
+            <Reveal key={t} delay={i * 120}>
+              <Card className="h-full">
+                <h3 className="font-display text-xl font-bold">{t}</h3>
+                <p className="mt-2 text-text-muted">{d}</p>
+              </Card>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -153,8 +194,10 @@ export default function Home() {
           </div>
         </div>
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {HACKS.map((h) => (
-            <IncidentCard key={h.id} h={h} />
+          {HACKS.map((h, i) => (
+            <Reveal key={h.id} delay={i * 120} className="flex">
+              <IncidentCard h={h} />
+            </Reveal>
           ))}
         </div>
         <Card raised className="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
@@ -184,11 +227,13 @@ export default function Home() {
             ["Priced by CoinGecko at the moment of the hack", "Historical prices for every asset, on-chain pool data for long-tail tokens, live values for the attacker's wallets."],
             ["Settled on-chain", "Every step — your claim token, the sale, the payout — has a transaction link you can check yourself."],
             ["Post-quantum signed Claim Passports", "Claims can take years to pay out, so each passport is signed with Falcon-512 and its fingerprint is recorded on Solana. Anyone can check one on the Verify page."],
-          ].map(([t, d]) => (
-            <Card key={t}>
-              <h3 className="font-display text-lg font-bold">{t}</h3>
-              <p className="mt-2 text-sm text-text-muted">{d}</p>
-            </Card>
+          ].map(([t, d], i) => (
+            <Reveal key={t} delay={i * 120}>
+              <Card className="h-full">
+                <h3 className="font-display text-lg font-bold">{t}</h3>
+                <p className="mt-2 text-sm text-text-muted">{d}</p>
+              </Card>
+            </Reveal>
           ))}
         </div>
         <p className="mt-6 text-sm text-text-muted">

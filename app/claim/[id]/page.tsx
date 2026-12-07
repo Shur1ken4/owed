@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AddressMono } from "@/components/AddressMono";
 import { Ticket } from "@/components/Ticket";
+import { VoidTicket } from "@/components/VoidTicket";
 import { Card, CardTitle, CoinGeckoAttribution, ExtLink, StatusPill } from "@/components/ui";
 import { publicClaim } from "@/lib/claims/public";
 import { getClaim } from "@/lib/claims/store";
@@ -27,10 +28,9 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
   const found = /^OWED-\d{4,}$/.test(id) ? await getClaim(id) : undefined;
   if (!found) {
     return (
-      <div className="py-10">
-        <h1 className="font-display text-[32px] font-bold">Claim not found</h1>
-        <p className="mt-3 text-text-muted"><Link className="text-violet underline" href="/board">See the claims board</Link>.</p>
-      </div>
+      <VoidTicket code={id.slice(0, 40)} title="Claim not found" primary={{ href: "/board", label: "See the claims board" }} secondary={{ href: "/", label: "Incidents" }}>
+        No claim with this id. Claim ids look like OWED-0012.
+      </VoidTicket>
     );
   }
   const c = await reconcileListing(found).catch(() => found);

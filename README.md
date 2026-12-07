@@ -38,7 +38,7 @@ the chain and **priced at the moment of the hack with CoinGecko data**, and ever
 | CoinGecko data at work | Loss priced at the exact hack minute; stolen funds valued live in attacker wallets; recovery-token DEX liquidity and slippage drive the bid ([table below](#how-the-coingecko-api-is-used)) |
 | Execution | Runs end to end on devnet; 110+ unit tests; scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
 | Solana integration | Claim NFTs (Metaplex Core), atomic two-signer sale, escrowed P2P purchase, SPL Memo anchors, Solana Actions/Blinks |
-| Design & demo | IOU-ticket UI, every number shows its source, mobile-friendly |
+| Design & demo | IOU-ticket UI with a PAID stamp, a receipt-tape ticker of real incidents and subtle motion (off under "reduce motion"); every number shows its source; mobile-friendly. Self-review: [docs/JUDGE_REVIEW.md](docs/JUDGE_REVIEW.md) |
 
 ---
 
