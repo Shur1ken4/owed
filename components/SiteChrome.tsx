@@ -1,33 +1,22 @@
 import Link from "next/link";
+import { Logo } from "./Logo";
 import { StatusPill } from "./ui";
 import { WalletButton } from "./WalletButton";
 
-export function TicketIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className={className} aria-hidden>
-      <path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V7z" />
-      <path d="M14 5v12" strokeDasharray="2 2" />
-    </svg>
-  );
-}
-
 const nav = [
   { href: "/#incidents", label: "Incidents" },
-  { href: "/board", label: "Claims board" },
-  { href: "/#how", label: "How it works" },
-  { href: "/#trust", label: "Why trust the numbers" },
-  { href: "/verify", label: "Verify a passport" },
+  { href: "/board", label: "Buy claims" },
+  { href: "/verify", label: "Verify" },
 ];
 
 export function TopBar() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-ink/90 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-6 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 font-display text-xl font-bold lowercase text-text focus-visible:outline-2 focus-visible:outline-violet" aria-label="Owed home">
-          <TicketIcon className="h-5 w-5 text-mint" />
-          owed
+        <Link href="/" className="focus-visible:outline-2 focus-visible:outline-violet" aria-label="Owed home">
+          <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden gap-6 text-sm text-text-muted md:flex">
+        <nav aria-label="Main" className="hidden gap-7 text-sm font-medium text-text-muted sm:flex">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="hover:text-text focus-visible:outline-2 focus-visible:outline-violet">
               {n.label}

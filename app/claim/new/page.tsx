@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ClaimFlow, type FlowHack } from "./ClaimFlow";
 import { demoVictimsFor } from "@/lib/claims/demo";
-import { utcDate } from "@/lib/format";
+import { usd, utcDate } from "@/lib/format";
 import { claimsSupported, getHack, HACKS } from "@/lib/hacks";
 
 async function Flow({ searchParams }: { searchParams: Promise<{ hack?: string | string[] }> }) {
@@ -17,9 +17,12 @@ async function Flow({ searchParams }: { searchParams: Promise<{ hack?: string | 
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {options.map((h) => (
             <li key={h.id}>
-              <Link href={`/claim/new?hack=${h.id}`} className="block rounded-[20px] border border-line bg-surface p-5 hover:border-violet focus-visible:outline-2 focus-visible:outline-violet">
-                <div className="font-display text-xl font-bold">{h.name}</div>
-                <div className="text-sm text-text-muted">{utcDate(h.date_utc.value)} · {h.chain}</div>
+              <Link href={`/claim/new?hack=${h.id}`} className="flex items-center justify-between gap-4 rounded-[20px] border border-line bg-surface p-5 transition-colors hover:border-violet focus-visible:outline-2 focus-visible:outline-violet">
+                <span>
+                  <span className="block font-display text-xl font-bold">{h.name}</span>
+                  <span className="text-sm text-text-muted">{utcDate(h.date_utc.value)} · {h.chain}</span>
+                </span>
+                <span className="font-display text-2xl font-bold tabular-nums text-coral">−{usd(h.total_loss_usd.value, { compact: true })}</span>
               </Link>
             </li>
           ))}

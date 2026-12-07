@@ -5,6 +5,7 @@ import { Ticket } from "@/components/Ticket";
 import { Reveal, TiltCard } from "@/components/motion";
 import { Arrow, ButtonLink, Card, ChainChip, CoinGeckoAttribution, ExtLink, Legend, RecoveryBar, StatusPill } from "@/components/ui";
 import { claimsSupported, HACKS } from "@/lib/hacks";
+import { PAST_LOSSES, PAST_LOSSES_SOURCE } from "@/lib/hacks/pastLosses";
 import type { Hack } from "@/lib/hacks/schema";
 import { usd, utcDate } from "@/lib/format";
 import { getOutlook, quote } from "@/lib/pricing/outlook";
@@ -76,7 +77,7 @@ function IncidentCard({ h }: { h: Hack }) {
       </div>
       <h3 className="mt-4 font-display text-[22px] font-bold">{h.name}</h3>
       <p className="text-sm text-text-muted">{utcDate(h.date_utc.value)}</p>
-      <p className="mt-3 text-sm text-text-muted">{h.summary}</p>
+      <p className="mt-3 line-clamp-2 text-sm text-text-muted">{h.summary}</p>
       <div className="mt-5" role="group" aria-label={`Total lost: ${usd(total)}`}>
         <div className="text-sm text-text-muted">Total lost</div>
         <div className="font-display text-[32px] font-bold tabular-nums text-coral">{usd(total, { compact: true })}</div>
@@ -91,11 +92,16 @@ function IncidentCard({ h }: { h: Hack }) {
         Source: <ExtLink href={h.total_loss_usd.sources[0]}>{new URL(h.total_loss_usd.sources[0]).hostname.replace("www.", "")}</ExtLink>
         {!h.total_loss_usd.verified && <> · <StatusPill kind="unverified" /></>}
       </p>
-      <div className="mt-auto pt-6">
-        <Link href={`/hack/${h.id}`} className="inline-flex items-center gap-1.5 font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
-          View recovery outlook <Arrow />
+      <div className="mt-auto flex flex-wrap items-center gap-4 pt-6">
+        {claimsSupported(h) && (
+          <ButtonLink href={`/claim/new?hack=${h.id}`}>
+            Sell my claim <Arrow />
+          </ButtonLink>
+        )}
+        <Link href={`/hack/${h.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
+          Recovery outlook <Arrow />
         </Link>
-        {!claimsSupported(h) && <p className="mt-2 text-xs text-amber">Outlook only — automatic loss proof for {h.chain} is coming.</p>}
+        {!claimsSupported(h) && <p className="w-full text-xs text-amber">Outlook only for now</p>}
       </div>
     </Card>
   );
@@ -133,27 +139,116 @@ function IncidentTape() {
   );
 }
 
+const ICONS = {
+  wallet: "M3 7.5A2.5 2.5 0 015.5 5h13A2.5 2.5 0 0121 7.5v9a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 16.5v-9zM16 12h2",
+  chart: "M4 19V5m0 14h16M8 15l3.5-4 3 2.5L19 8",
+  cash: "M12 3v18m4.5-14.5c-.8-1-2.4-1.5-4.5-1.5-2.8 0-4.5 1.3-4.5 3.2 0 4.3 9.5 2.4 9.5 6.8 0 2-1.9 3.5-5 3.5-2.3 0-4-.7-5-2",
+  tag: "M3 12.5V4h8.5L21 13.5 13.5 21 3 12.5zM7.5 7.5h.01",
+  chain: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
+  shield: "M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3zm-3 9l2 2 4-4",
+};
+function Icon({ d }: { d: string }) {
+  return (
+    <span className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface-2 text-mint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden>
+        <path d={d} />
+      </svg>
+    </span>
+  );
+}
+
+const STEPS = [
+  { icon: ICONS.wallet, t: "Prove your loss", d: "Connect your wallet. We price it at the hack minute." },
+  { icon: ICONS.chart, t: "See what it's worth", d: "Recovery odds and market value, every number sourced." },
+  { icon: ICONS.cash, t: "Get paid", d: "Accept. USDC lands in one Solana transaction." },
+];
+const TRUST = [
+  { icon: ICONS.tag, t: "Priced by CoinGecko", d: "Historical, live and on-chain prices." },
+  { icon: ICONS.chain, t: "Settled on Solana", d: "Every step has an explorer link." },
+  { icon: ICONS.shield, t: "Post-quantum signed", d: "Falcon-512 Claim Passports, verifiable by anyone." },
+];
+
+/** Past losses, as big headlines. Display only; sources on the page. */
+function PastLosses() {
+  const rows = PAST_LOSSES.map((l) => {
+    const h = l.hackId ? HACKS.find((x) => x.id === l.hackId) : undefined;
+    return { ...l, usd: h ? h.total_loss_usd.value : l.usd };
+  }).filter((l) => l.usd > 0);
+  const month = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
+  return (
+    <section aria-labelledby="past" className="py-16 md:py-24">
+      <h2 id="past" className="font-display text-[32px] font-bold leading-tight sm:text-[48px]">
+        Hacks happen.<br />
+        <span className="text-text-muted">Claims stay.</span>
+      </h2>
+      <ol className="mt-10 divide-y divide-line border-y border-line">
+        {rows.map((l, i) => {
+          const body = (
+            <>
+              <span className="font-display text-[40px] font-bold leading-none tabular-nums text-coral sm:text-[72px]">{usd(l.usd, { compact: true })}</span>
+              <span className="flex min-w-0 flex-col items-end gap-1 text-right">
+                <span className="font-display text-lg font-bold sm:text-2xl">{l.name}</span>
+                <span className="flex items-center gap-2 text-sm text-text-faint">
+                  {l.returned && <span className="rounded-full bg-mint/10 px-2 py-0.5 text-xs font-medium text-mint">Funds returned</span>}
+                  {l.hackId && <span className="rounded-full bg-violet/10 px-2 py-0.5 text-xs font-medium text-violet">On Owed</span>}
+                  {month(l.date)}
+                </span>
+              </span>
+            </>
+          );
+          return (
+            <li key={l.name}>
+              <Reveal delay={(i % 4) * 80}>
+                {l.hackId ? (
+                  <Link href={`/hack/${l.hackId}`} className="flex items-center justify-between gap-6 py-5 transition-colors hover:bg-surface/60 sm:py-6">{body}</Link>
+                ) : (
+                  <div className="flex items-center justify-between gap-6 py-5 sm:py-6">{body}</div>
+                )}
+              </Reveal>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="mt-4 text-xs text-text-faint">
+        Sources: <ExtLink href={PAST_LOSSES_SOURCE}>rekt.news leaderboard</ExtLink>; Drift and Cetus from Owed&apos;s sourced incident files.
+      </p>
+      <div className="mt-10 flex flex-wrap items-center gap-4">
+        <ButtonLink href="/claim/new">
+          Check my claim <Arrow />
+        </ButtonLink>
+        <ButtonLink href="https://github.com/Shur1ken4/owed/issues/new?title=Add%20incident%3A%20&body=What%20happened%3A%0ADate%20(UTC)%3A%0AChain%3A%0APublic%20source%20for%20the%20loss%3A%0APublished%20attacker%20addresses%20(with%20source)%3A%0A" target="_blank" rel="noopener noreferrer" variant="ghost">
+          Request an incident <span aria-hidden>↗</span>
+        </ButtonLink>
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   const totalTracked = HACKS.reduce((a, h) => a + h.total_loss_usd.value, 0);
   return (
     <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-      {/* 1. Hero */}
+      {/* Hero */}
       <section className="relative grid items-center gap-12 py-16 md:grid-cols-[1.1fr_1fr] md:py-24">
         <div className="owed-dots pointer-events-none absolute inset-0 -z-10" aria-hidden />
         <div>
-          <h1 className="font-display text-[40px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-[64px]">Lost money in a hack? Get paid today.</h1>
-          <p className="mt-6 max-w-xl text-lg text-text-muted">
-            Owed turns your claim from any hack, drain or exploit into cash now. Every loss verified and priced with CoinGecko data, settled in seconds on Solana.
-          </p>
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-text-muted">
+            <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden /> Hack claims → USDC, on Solana
+          </span>
+          <h1 className="mt-6 font-display text-[48px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[76px]">
+            Hacked?<br />
+            <span className="text-mint">Get paid today.</span>
+          </h1>
+          <p className="mt-6 max-w-md text-lg text-text-muted">Sell your hack claim in about a minute. Every number priced by CoinGecko.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="#incidents">
+            <ButtonLink href="/claim/new">
               Check my claim <Arrow />
             </ButtonLink>
-            <ButtonLink href="#how" variant="ghost">
-              How it works
+            <ButtonLink href="/board" variant="ghost">
+              Buy claims
             </ButtonLink>
           </div>
-          <p className="mt-6 text-sm text-text-faint">Devnet demo · test USDC only · not financial advice</p>
+          <p className="mt-6 text-xs text-text-faint">Devnet demo · test USDC · not financial advice</p>
         </div>
         <div className="mx-auto w-full max-w-md md:pr-4">
           <Suspense fallback={<SampleTicketFallback />}>
@@ -164,35 +259,45 @@ export default function Home() {
 
       <IncidentTape />
 
-      {/* 2. How it works */}
-      <section id="how" className="scroll-mt-24 py-12 md:py-16">
-        <h2 className="font-display text-2xl font-bold sm:text-[32px]">How it works</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[
-            ["1 · Prove your loss", "Pick the incident and connect your wallet. We rebuild what left it and price every asset at the moment of the hack with CoinGecko."],
-            ["2 · See what it's worth", "Where the stolen money is now, what's been recovered, and what the market pays for claims like yours — every number sourced."],
-            ["3 · Get paid in 60 seconds", "Accept Owed's offer and one Solana transaction swaps your claim token for USDC. Both happen, or neither does."],
-          ].map(([t, d], i) => (
-            <Reveal key={t} delay={i * 120}>
-              <Card className="h-full">
-                <h3 className="font-display text-xl font-bold">{t}</h3>
-                <p className="mt-2 text-text-muted">{d}</p>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
+      {/* Numbers */}
+      <section aria-label="Owed in numbers" className="grid grid-cols-3 gap-4 py-12 text-center md:py-16">
+        {[
+          [usd(totalTracked, { compact: true }), "losses tracked"],
+          ["~60s", "claim to cash"],
+          ["1 tx", "atomic on Solana"],
+        ].map(([v, l]) => (
+          <div key={l}>
+            <div className="font-display text-[32px] font-bold tabular-nums sm:text-[56px]">{v}</div>
+            <div className="text-xs text-text-muted sm:text-sm">{l}</div>
+          </div>
+        ))}
       </section>
 
-      {/* 3. Incidents */}
+      {/* How it works */}
+      <section id="how" className="scroll-mt-24 py-12 md:py-16">
+        <h2 className="font-display text-[28px] font-bold sm:text-[40px]">Three steps. One minute.</h2>
+        <ol className="mt-8 grid gap-4 md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <li key={s.t}>
+              <Reveal delay={i * 120} className="h-full">
+                <Card className="h-full">
+                  <div className="flex items-center justify-between">
+                    <Icon d={s.icon} />
+                    <span className="font-display text-5xl font-bold text-line" aria-hidden>{i + 1}</span>
+                  </div>
+                  <h3 className="mt-5 font-display text-xl font-bold">{s.t}</h3>
+                  <p className="mt-1 text-text-muted">{s.d}</p>
+                </Card>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Incidents */}
       <section id="incidents" className="scroll-mt-24 py-12 md:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl font-bold sm:text-[32px]">Incidents we cover</h2>
-            <p className="mt-2 max-w-2xl text-text-muted">
-              Hacks, drains and exploits — with or without a recovery plan. {HACKS.length} real incidents, {usd(totalTracked, { compact: true })} lost in total. Every figure links to its source.
-            </p>
-          </div>
-        </div>
+        <h2 className="font-display text-[28px] font-bold sm:text-[40px]">Pick your incident</h2>
+        <p className="mt-2 text-text-muted">Every figure links to its source.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {HACKS.map((h, i) => (
             <Reveal key={h.id} delay={i * 120} className="flex">
@@ -200,38 +305,20 @@ export default function Home() {
             </Reveal>
           ))}
         </div>
-        <Card raised className="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h3 className="font-display text-xl font-bold">My incident isn&apos;t listed</h3>
-            <p className="mt-1 text-sm text-text-muted">
-              Tell us what happened and where it was reported. We add incidents once the loss and the attacker addresses have a public source — never on a guess.
-            </p>
-          </div>
-          <ButtonLink
-            variant="ghost"
-            href="https://github.com/Shur1ken4/owed/issues/new?title=Add%20incident%3A%20&body=What%20happened%3A%0ADate%20(UTC)%3A%0AChain%3A%0APublic%20source%20for%20the%20loss%3A%0APublished%20attacker%20addresses%20(with%20source)%3A%0A"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0"
-          >
-            Request an incident <span aria-hidden>↗</span>
-          </ButtonLink>
-        </Card>
       </section>
 
-      {/* 4. Why trust the numbers */}
+      {/* Trust */}
       <section id="trust" className="scroll-mt-24 py-12 md:py-16">
-        <h2 className="font-display text-2xl font-bold sm:text-[32px]">Why trust the numbers</h2>
+        <h2 className="font-display text-[28px] font-bold sm:text-[40px]">Numbers you can check</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
-          {[
-            ["Priced by CoinGecko at the moment of the hack", "Historical prices for every asset, on-chain pool data for long-tail tokens, live values for the attacker's wallets."],
-            ["Settled on-chain", "Every step — your claim token, the sale, the payout — has a transaction link you can check yourself."],
-            ["Post-quantum signed Claim Passports", "Claims can take years to pay out, so each passport is signed with Falcon-512 and its fingerprint is recorded on Solana. Anyone can check one on the Verify page."],
-          ].map(([t, d], i) => (
-            <Reveal key={t} delay={i * 120}>
-              <Card className="h-full">
-                <h3 className="font-display text-lg font-bold">{t}</h3>
-                <p className="mt-2 text-sm text-text-muted">{d}</p>
+          {TRUST.map((s, i) => (
+            <Reveal key={s.t} delay={i * 120} className="h-full">
+              <Card className="flex h-full items-start gap-4">
+                <Icon d={s.icon} />
+                <div>
+                  <h3 className="font-display text-lg font-bold">{s.t}</h3>
+                  <p className="mt-1 text-sm text-text-muted">{s.d}</p>
+                </div>
               </Card>
             </Reveal>
           ))}
@@ -239,10 +326,11 @@ export default function Home() {
         <p className="mt-6 text-sm text-text-muted">
           <a href="https://www.coingecko.com/en/api/" target="_blank" rel="noopener noreferrer" className="font-semibold text-text underline-offset-2 hover:underline">
             Powered by CoinGecko API
-          </a>{" "}
-          — prices, market data, on-chain pools and wallet balances.
+          </a>
         </p>
       </section>
+
+      <PastLosses />
     </main>
   );
 }

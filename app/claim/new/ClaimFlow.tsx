@@ -54,12 +54,15 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 function Stepper({ step }: { step: number }) {
   return (
-    <nav aria-label="Progress" className="mb-8">
-      <p className="text-sm text-text-muted sm:hidden">Step {step} of 4 · {STEPS[step - 1]}</p>
+    <nav aria-label="Progress" className="sticky top-16 z-10 -mx-4 mb-8 bg-ink/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sm:hidden">
+        <p className="text-sm text-text-muted">Step {step} of 4 · <span className="text-text">{STEPS[step - 1]}</span></p>
+        <div className="mt-2 h-1 rounded-full bg-surface-2"><div className="h-1 rounded-full bg-mint transition-[width] duration-500" style={{ width: `${(step / 4) * 100}%` }} /></div>
+      </div>
       <ol className="hidden gap-2 sm:flex">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i + 1 === step ? "step" : undefined} className={`flex flex-1 items-center gap-2 rounded-full border px-4 py-2 text-sm ${i + 1 === step ? "border-violet text-text" : i + 1 < step ? "border-line text-mint" : "border-line text-text-faint"}`}>
-            <span className="font-display font-bold">{i + 1}</span> {s}
+            <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-xs font-bold ${i + 1 < step ? "bg-mint text-ink" : i + 1 === step ? "bg-violet text-ink" : "bg-surface-2"}`}>{i + 1 < step ? "✓" : i + 1}</span> {s}
           </li>
         ))}
       </ol>
@@ -234,7 +237,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
   const header = (
     <div className="mb-6 pt-10">
       <Link href={`/hack/${hack.id}`} className="text-sm text-violet hover:underline">← {hack.name} recovery outlook</Link>
-      <h1 className="mt-2 font-display text-[32px] font-bold sm:text-[44px]">Get paid for your {hack.name} claim</h1>
+      <h1 className="mt-2 font-display text-[32px] font-bold sm:text-[44px]">Sell your {hack.name} claim</h1>
     </div>
   );
 
@@ -246,21 +249,21 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
 
       {step === 1 && (
         <Card>
-          <h2 className="font-display text-xl font-bold">1 · Connect and choose whose loss</h2>
-          <p className="mt-1 text-sm text-text-muted">Your wallet receives the claim token and the payout (devnet test USDC). Signing proves it&apos;s yours — it can&apos;t move your funds.</p>
+          <h2 className="font-display text-xl font-bold">Connect your wallet</h2>
+          <p className="mt-1 text-sm text-text-muted">It receives your claim and payout. Signing only proves it&apos;s yours.</p>
           <div className="mt-5 max-w-xs">
             <WalletButton big />
           </div>
           <fieldset className="mt-6 space-y-3">
-            <legend className="mb-2 text-sm font-semibold">Whose loss should Owed check?</legend>
+            <legend className="mb-2 text-sm font-semibold">Whose loss?</legend>
             <label className="flex cursor-pointer gap-3 rounded-[14px] border border-line bg-surface-2 p-4 has-[:checked]:border-violet">
               <input type="radio" name="mode" checked={mode === "own"} onChange={() => setMode("own")} className="mt-1 accent-[var(--violet)]" />
               <span>
-                <span className="font-semibold">My connected wallet was affected</span>
+                <span className="font-semibold">My wallet was hit</span>
                 <span className="block text-sm text-text-muted">
                   {hack.lossMode === "wallet_drain"
-                    ? "We trace what left your wallet to the published attacker addresses during the hack."
-                    : `We read your official ${hack.recoveryToken?.symbol ?? "recovery"} claim on Solana mainnet.`}
+                    ? "We trace what left it to the attacker during the hack."
+                    : `We read your official ${hack.recoveryToken?.symbol ?? "recovery"} claim.`}
                 </span>
               </span>
             </label>
@@ -268,8 +271,8 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
               <label className="flex cursor-pointer gap-3 rounded-[14px] border border-line bg-surface-2 p-4 has-[:checked]:border-violet">
                 <input type="radio" name="mode" checked={mode === "demo"} onChange={() => setMode("demo")} className="mt-1 accent-[var(--violet)]" />
                 <span className="min-w-0">
-                  <span className="font-semibold">Try the demo with a real victim&apos;s public loss</span> <StatusPill kind="estimate">Demo</StatusPill>
-                  <span className="block text-sm text-text-muted">No hacked wallet? Owed verifies a real public victim&apos;s loss and mints a claim labelled DEMO to your wallet. Payout is devnet test USDC.</span>
+                  <span className="font-semibold">Try a real victim&apos;s public loss</span> <StatusPill kind="estimate">Demo</StatusPill>
+                  <span className="block text-sm text-text-muted">No hacked wallet? Your claim is labelled DEMO.</span>
                   {mode === "demo" && (
                     <select value={demoWallet} onChange={(e) => setDemoWallet(e.target.value)} aria-label="Demo victim wallet" className="mt-3 w-full rounded-[14px] border border-line bg-surface px-3 py-2 text-sm">
                       {demos.map((d) => (
@@ -295,7 +298,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
         <div className="space-y-6">
           <Ticket hackName={`${hack.name} hack`} date={hack.date} chain={hack.chain} claimId={demo ? "DEMO · not yet minted" : "Not yet minted"} loss={usd(loss.totalUsd === null ? null : Number(loss.totalUsd))} offer="Next step" offerLabel="Owed's offer" caption={demo ? "Demo — a real public victim's loss" : "Your Claim Passport"} />
           <Card>
-            <h2 className="font-display text-xl font-bold">2 · Your loss — Claim Passport</h2>
+            <h2 className="font-display text-xl font-bold">Your verified loss</h2>
             <p className="mt-1 text-sm text-text-muted">
               Wallet <AddressMono address={loss.wallet} href={`https://solscan.io/account/${loss.wallet}`} /> {demo && <StatusPill kind="estimate">Demo victim</StatusPill>}
             </p>
@@ -352,7 +355,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
       {step === 3 && offer && (
         <div className="space-y-6">
           <Card>
-            <h2 className="font-display text-xl font-bold">3 · Your offer</h2>
+            <h2 className="font-display text-xl font-bold">Your offer</h2>
             <p className="mt-1 text-sm text-text-muted">For a claim of <strong className="text-text">{usd(offer.claimUsd)}</strong>.{offer.heldNote && <span className="text-amber"> {offer.heldNote}</span>}</p>
             {!offer.quote ? (
               <ErrorBox msg="No sellable claim left for this wallet." />
@@ -398,8 +401,8 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
                   <Button variant="ghost" onClick={listInstead} disabled={Boolean(busy)}>List it instead</Button>
                   <Button variant="ghost" onClick={() => { setStep(2); setError(null); }}>Back</Button>
                 </div>
-                <p className="mt-2 text-xs text-text-muted">Listing: you set the price, anyone can buy it from the claims board or a shared Blink. You wait for a buyer instead of getting paid now.</p>
-                <p className="mt-2 text-xs text-text-faint">Not financial advice. Devnet demo — test USDC only. Not a legal transfer of claims. The final offer is fixed by Owed&apos;s server when your claim token is minted.</p>
+                <p className="mt-3 text-xs text-text-muted">List it: set your own price and wait for a buyer.</p>
+                <p className="mt-1 text-xs text-text-faint">Not financial advice · test USDC on devnet · not a legal transfer of claims · offer locks when your claim is minted.</p>
               </>
             )}
           </Card>
