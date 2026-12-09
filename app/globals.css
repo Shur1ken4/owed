@@ -1,22 +1,28 @@
 @import "tailwindcss";
 
 /* Owed design tokens (DESIGN.md section 2). */
+/* Owed design tokens — v2 "Ledger paper" (Dec 9): ink on warm paper, serif display, hairlines.
+   Meanings kept from DESIGN.md: mint = money you receive, coral = money lost, amber = estimate,
+   violet = verification / post-quantum, stamp = PAID. Same token names, paper-ink values. */
 :root {
-  --ink: #0e0c15;
-  --surface: #181522;
-  --surface-2: #221e2f;
-  --line: #2e2940;
-  --text: #f5f3fa;
-  --text-muted: #a9a3bd;
-  --text-faint: #8a84a0;
-  --mint: #3df2a0;
-  --violet: #a78bfa;
-  --amber: #ffb547;
-  --coral: #ff6b8a;
-  --stamp: #ffe066;
+  --paper: #f6f3ec;      /* page */
+  --surface: #ffffff;    /* cards */
+  --surface-2: #efebe2;  /* quiet nested layer */
+  --line: #e2dcd0;       /* hairlines */
+  --ink: #16151a;        /* primary text + primary button */
+  --text: #16151a;
+  --text-muted: #5b5764;
+  --text-faint: #736e7b;
+  --mint: #0b7a4b;       /* money in: deep green ink */
+  --violet: #5a44d6;     /* verification / PQ */
+  --amber: #96600a;      /* estimates */
+  --coral: #b3362d;      /* money lost: oxblood */
+  --stamp: #0b7a4b;      /* PAID rubber stamp */
+  --blush: #f7e2d3;      /* the one warm accent surface (used sparingly) */
 }
 
 @theme inline {
+  --color-paper: var(--paper);
   --color-ink: var(--ink);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -29,13 +35,14 @@
   --color-amber: var(--amber);
   --color-coral: var(--coral);
   --color-stamp: var(--stamp);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-space-grotesk);
+  --color-blush: var(--blush);
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-serif);
   --font-mono: var(--font-jetbrains-mono);
 }
 
 body {
-  background: var(--ink);
+  background: var(--paper);
   color: var(--text);
 }
 
@@ -90,7 +97,7 @@ body {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.07), transparent 55%);
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, 0.5), transparent 55%);
   opacity: 0;
   transition: opacity 300ms ease-out;
 }
@@ -133,50 +140,60 @@ body {
   .owed-tilt > * { transform: none; }
 }
 
-/* Faint dot grid behind the hero: texture, not a gradient wash. */
-.owed-dots {
-  background-image: radial-gradient(rgba(167, 139, 250, 0.16) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 65%);
+/* Hero wash: one soft warm bloom behind the headline (Steep-style), not a gradient background. */
+.owed-wash {
+  background:
+    radial-gradient(40% 45% at 72% 38%, rgba(247, 226, 211, 0.95), transparent 70%),
+    radial-gradient(35% 40% at 25% 60%, rgba(219, 213, 247, 0.55), transparent 70%);
+  filter: blur(8px);
 }
 
-/* ---------- Type scale (Cohere/Mercury/Coinbase-style discipline: large type at medium weight reads calm and institutional;: few sizes, tight display tracking, 8px rhythm) ----------
-   display 48→80 · h1 36→56 · h2 28→40 · h3 20 · figures 28→32 / 32→48 / 40→72 · eyebrow 12 mono caps.
+/* Floating product artifacts around the hero (gentle independent drift). */
+@keyframes owed-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+.owed-artifact { animation: owed-drift 7s ease-in-out infinite; }
+.owed-artifact:nth-child(2n) { animation-duration: 9s; animation-delay: -3s; }
+.owed-artifact:nth-child(3n) { animation-duration: 8s; animation-delay: -5s; }
+
+/* ---------- Type scale: serif display at regular weight (Steep) + strict scale and 8px rhythm (Cohere/Mercury/Coinbase) ----------
+   display 52→96 · h1 36→56 · h2 28→40 · h3 20 · figures 28→32 / 32→48 / 40→72 · eyebrow 12 mono caps.
    Every heading and big number in the app uses one of these; no one-off pixel sizes. */
 @utility t-display {
-  font-family: var(--font-space-grotesk);
-  font-weight: 500;
-  font-size: 48px;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 52px;
   line-height: 1;
-  letter-spacing: -0.035em;
-  @media (width >= 40rem) { font-size: 80px; }
+  letter-spacing: -0.03em;
+  @media (width >= 40rem) { font-size: 96px; }
 }
 @utility t-h1 {
-  font-family: var(--font-space-grotesk);
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-weight: 400;
   font-size: 36px;
   line-height: 1.05;
   letter-spacing: -0.025em;
   @media (width >= 40rem) { font-size: 56px; }
 }
 @utility t-h2 {
-  font-family: var(--font-space-grotesk);
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-weight: 400;
   font-size: 28px;
   line-height: 1.1;
   letter-spacing: -0.02em;
   @media (width >= 40rem) { font-size: 40px; }
 }
 @utility t-h3 {
-  font-family: var(--font-space-grotesk);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-weight: 500;
   font-size: 20px;
   line-height: 1.3;
   letter-spacing: -0.01em;
 }
 @utility t-figure {
-  font-family: var(--font-space-grotesk);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-weight: 400;
   font-size: 28px;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -184,8 +201,8 @@ body {
   @media (width >= 40rem) { font-size: 32px; }
 }
 @utility t-figure-lg {
-  font-family: var(--font-space-grotesk);
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-weight: 400;
   font-size: 32px;
   line-height: 1.05;
   letter-spacing: -0.025em;
@@ -193,8 +210,8 @@ body {
   @media (width >= 40rem) { font-size: 48px; }
 }
 @utility t-figure-xl {
-  font-family: var(--font-space-grotesk);
-  font-weight: 500;
+  font-family: var(--font-serif);
+  font-weight: 400;
   font-size: 40px;
   line-height: 1;
   letter-spacing: -0.03em;

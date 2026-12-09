@@ -54,15 +54,15 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 function Stepper({ step }: { step: number }) {
   return (
-    <nav aria-label="Progress" className="sticky top-16 z-10 -mx-4 mb-8 bg-ink/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+    <nav aria-label="Progress" className="sticky top-16 z-10 -mx-4 mb-8 bg-paper/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
       <div className="sm:hidden">
         <p className="text-sm text-text-muted">Step {step} of 4 · <span className="text-text">{STEPS[step - 1]}</span></p>
         <div className="mt-2 h-1 rounded-full bg-surface-2"><div className="h-1 rounded-full bg-mint transition-[width] duration-500" style={{ width: `${(step / 4) * 100}%` }} /></div>
       </div>
       <ol className="hidden gap-2 sm:flex">
         {STEPS.map((s, i) => (
-          <li key={s} aria-current={i + 1 === step ? "step" : undefined} className={`flex flex-1 items-center gap-2 rounded-full border px-4 py-2 text-sm ${i + 1 === step ? "border-violet text-text" : i + 1 < step ? "border-line text-mint" : "border-line text-text-faint"}`}>
-            <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-xs font-bold ${i + 1 < step ? "bg-mint text-ink" : i + 1 === step ? "bg-violet text-ink" : "bg-surface-2"}`}>{i + 1 < step ? "✓" : i + 1}</span> {s}
+          <li key={s} aria-current={i + 1 === step ? "step" : undefined} className={`flex flex-1 items-center gap-2 rounded-full border px-4 py-2 text-sm ${i + 1 === step ? "border-ink bg-surface text-text" : i + 1 < step ? "border-line text-mint" : "border-line text-text-faint"}`}>
+            <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-xs font-bold ${i + 1 < step ? "bg-mint text-white" : i + 1 === step ? "bg-ink text-white" : "bg-surface-2"}`}>{i + 1 < step ? "✓" : i + 1}</span> {s}
           </li>
         ))}
       </ol>

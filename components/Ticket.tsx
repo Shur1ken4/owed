@@ -23,7 +23,7 @@ export interface TicketProps {
 
 export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified loss", loss, offerLabel = "Owed pays you now", offer, pqSigned, paid, stampDelay, caption, className = "" }: TicketProps) {
   return (
-    <article className={`relative rounded-2xl border border-line bg-surface ${className}`} aria-label={`Claim ticket ${claimId}: ${lossLabel} ${loss}, ${offerLabel} ${offer}${paid ? ", paid" : ""}`}>
+    <article className={`relative rounded-3xl border border-line bg-surface ${className}`} aria-label={`Claim ticket ${claimId}: ${lossLabel} ${loss}, ${offerLabel} ${offer}${paid ? ", paid" : ""}`}>
       <div className="flex items-start justify-between gap-4 p-6 pb-5">
         <div className="min-w-0">
           {caption && <div className="mb-2 text-xs uppercase tracking-wider text-text-faint">{caption}</div>}
@@ -49,8 +49,8 @@ export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified l
       {/* Perforation: dashed line + half-circle notches cut into both edges */}
       <div className="relative h-0" aria-hidden>
         <div className="mx-6 border-t-2 border-dashed border-line" />
-        <div className="absolute -left-3 -top-3 h-6 w-6 rounded-full border border-line bg-ink [clip-path:inset(0_0_0_50%)]" />
-        <div className="absolute -right-3 -top-3 h-6 w-6 rounded-full border border-line bg-ink [clip-path:inset(0_50%_0_0)]" />
+        <div className="absolute -left-3 -top-3 h-6 w-6 rounded-full border border-line bg-paper [clip-path:inset(0_0_0_50%)]" />
+        <div className="absolute -right-3 -top-3 h-6 w-6 rounded-full border border-line bg-paper [clip-path:inset(0_50%_0_0)]" />
       </div>
 
       <div className="grid grid-cols-2 gap-4 p-6 pt-5">
@@ -66,7 +66,7 @@ export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified l
 
       {paid && (
         <div className={`owed-stamp ${stampDelay ? "owed-stamp-late" : ""} pointer-events-none absolute right-6 top-1/2`} aria-hidden>
-          <span className="block -rotate-8 rounded-md border-[3px] border-stamp px-4 py-1 font-display text-3xl font-bold uppercase tracking-widest text-stamp [box-shadow:0_0_0_2px_rgba(255,224,102,0.25)]">
+          <span className="block -rotate-8 rounded-md border-[3px] border-stamp px-4 py-1 font-display text-3xl font-bold uppercase tracking-widest text-stamp mix-blend-multiply">
             Paid
           </span>
         </div>

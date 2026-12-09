@@ -15,9 +15,9 @@ const btn = (v: Variant, full?: boolean) =>
     "inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors duration-150",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet",
     "aria-disabled:pointer-events-none aria-disabled:opacity-40 disabled:opacity-40",
-    v === "primary" && "bg-mint text-ink hover:bg-[#62f5b3]",
-    v === "secondary" && "bg-violet text-ink hover:bg-[#b9a2fb]",
-    v === "ghost" && "bg-white/[0.06] text-text hover:bg-white/[0.12]",
+    v === "primary" && "bg-ink text-white hover:bg-ink/85",
+    v === "secondary" && "bg-violet text-white hover:bg-violet/90",
+    v === "ghost" && "border border-ink/15 bg-surface/60 text-text hover:bg-surface",
     full && "w-full",
   );
 
@@ -31,7 +31,7 @@ export function Button({ variant = "primary", full, className, ...p }: Component
 
 /* ---------- Card ---------- */
 export function Card({ className, raised, ...p }: ComponentProps<"section"> & { raised?: boolean }) {
-  return <section {...p} className={cx("rounded-2xl border border-line p-6", raised ? "bg-surface-2" : "bg-surface", className)} />;
+  return <section {...p} className={cx("rounded-3xl border border-line p-6", raised ? "bg-surface-2" : "bg-surface", className)} />;
 }
 
 export function CardTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {

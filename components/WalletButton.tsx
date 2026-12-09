@@ -16,8 +16,8 @@ export function WalletButton({ big = false }: { big?: boolean }) {
 
   const installed = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   const cls = big
-    ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-mint px-6 font-semibold text-ink hover:bg-[#62f5b3]"
-    : "inline-flex h-10 items-center rounded-full bg-white/[0.06] px-4 text-sm font-semibold text-text hover:bg-white/[0.12]";
+    ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-ink px-6 font-semibold text-white hover:bg-ink/85"
+    : "inline-flex h-10 items-center rounded-full border border-ink/15 bg-surface/60 px-4 text-sm font-semibold text-text hover:bg-surface";
 
   if (publicKey) {
     return (
@@ -33,7 +33,7 @@ export function WalletButton({ big = false }: { big?: boolean }) {
       <button type="button" onClick={() => { setError(null); setOpen(true); ref.current?.showModal(); }} className={`${cls} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet`}>
         {connecting ? "Connecting…" : "Connect wallet"}
       </button>
-      <dialog ref={ref} onClose={() => setOpen(false)} className="m-auto w-[min(92vw,420px)] rounded-2xl border border-line bg-surface p-6 text-text backdrop:bg-ink/80" aria-labelledby="wallet-title">
+      <dialog ref={ref} onClose={() => setOpen(false)} className="m-auto w-[min(92vw,420px)] rounded-2xl border border-line bg-surface p-6 text-text backdrop:bg-ink/40" aria-labelledby="wallet-title">
         <h2 id="wallet-title" className="t-h3">Connect a Solana wallet</h2>
         <p className="mt-1 text-sm text-text-muted">Owed runs on devnet. Signing proves you own the wallet — it can&apos;t move your funds.</p>
         {open && <ul className="mt-5 space-y-2">

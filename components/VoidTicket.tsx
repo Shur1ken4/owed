@@ -11,7 +11,7 @@ export function VoidTicket({ code, title, children, primary = { href: "/", label
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center py-24 text-center">
-      <article className="relative w-full max-w-sm -rotate-2 rounded-2xl border border-line bg-surface text-left" aria-label={`Voided ticket: ${title}`}>
+      <article className="relative w-full max-w-sm -rotate-2 rounded-3xl border border-line bg-surface text-left" aria-label={`Voided ticket: ${title}`}>
         <div className="p-6 pb-5">
           <div className="mb-2 text-xs uppercase tracking-wider text-text-faint">IOU · not found</div>
           <h1 className="pr-28 t-h3">{title}</h1>
@@ -19,8 +19,8 @@ export function VoidTicket({ code, title, children, primary = { href: "/", label
         </div>
         <div className="relative h-0" aria-hidden>
           <div className="mx-6 border-t-2 border-dashed border-line" />
-          <div className="absolute -left-3 -top-3 h-6 w-6 rounded-full border border-line bg-ink [clip-path:inset(0_0_0_50%)]" />
-          <div className="absolute -right-3 -top-3 h-6 w-6 rounded-full border border-line bg-ink [clip-path:inset(0_50%_0_0)]" />
+          <div className="absolute -left-3 -top-3 h-6 w-6 rounded-full border border-line bg-paper [clip-path:inset(0_0_0_50%)]" />
+          <div className="absolute -right-3 -top-3 h-6 w-6 rounded-full border border-line bg-paper [clip-path:inset(0_50%_0_0)]" />
         </div>
         <div className="p-6 pt-5 text-sm text-text-muted">{children}</div>
         <div className="owed-stamp pointer-events-none absolute right-5 top-[30%]" aria-hidden>

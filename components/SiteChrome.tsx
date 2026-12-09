@@ -11,7 +11,7 @@ const nav = [
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-ink/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="focus-visible:outline-2 focus-visible:outline-violet" aria-label="Owed home">
           <Logo />

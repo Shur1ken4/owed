@@ -1,5 +1,13 @@
 # DESIGN.md — Owed visual design and UX spec
 
+> **v2 visual direction (Dec 9, 2026) — "Ledger paper".** The dark "night-time finance" look read as a generic AI template, so the
+> visuals moved to ink on warm paper (`#F6F3EC`), an editorial serif (Newsreader, regular weight, italic for the money line) for
+> headlines and big numbers, Instrument Sans for text, hairline borders, 24px cards, black pill buttons, one soft warm wash in the
+> hero with live data cards floating around the headline (inspired by Steep via refero.design, plus Mercury/Coinbase/Cohere discipline).
+> Colour **meanings** below still hold (mint = received, coral = lost, amber = estimate, violet = verification/PQ, PAID stamp);
+> only the values changed to deep inks that read on paper. Tokens live in `app/globals.css`.
+
+
 > For Claude Code. Read with `CLAUDE.md`. Build the UI exactly to this spec; if something here conflicts with
 > accessibility or usability, tell Shurik and propose a fix instead of silently changing it.
 

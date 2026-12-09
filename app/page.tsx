@@ -38,7 +38,7 @@ async function SampleTicket() {
     <div>
       <TiltCard>
       <Ticket
-        className="-rotate-3 shadow-[0_0_80px_rgba(167,139,250,0.18)]"
+        className="-rotate-3 shadow-[0_30px_80px_-30px_rgba(22,21,26,0.35)]"
         caption="Sample claim (hypothetical $10,000 loss)"
         hackName={`${hack.name} hack`}
         date={utcDate(hack.date_utc.value)}
@@ -133,8 +133,8 @@ function IncidentTape() {
         {row(false)}
         {row(true)}
       </div>
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-ink to-transparent" aria-hidden />
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-ink to-transparent" aria-hidden />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-paper to-transparent" aria-hidden />
+      <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-paper to-transparent" aria-hidden />
     </section>
   );
 }
@@ -225,33 +225,84 @@ function PastLosses() {
   );
 }
 
+/** Small live cards floating around the hero (desktop only). Every value is live (CoinGecko) or from the sourced registry. */
+async function HeroArtifacts() {
+  await io();
+  let o: Awaited<ReturnType<typeof getOutlook>> | undefined;
+  try {
+    o = await getOutlook(SAMPLE_HACK)!;
+  } catch {
+    return null; // never show placeholder numbers
+  }
+  if (!o) return null;
+  const hack = HACKS.find((h) => h.id === SAMPLE_HACK)!;
+  const recPct = (o.recovery.recoveredUsd / o.hack.totalLossUsd) * 100;
+  const stolen = o.stolenFunds.totalUsd;
+  const rate = o.recoveryToken?.marketRate ?? null;
+  const card = "owed-artifact absolute hidden w-56 rounded-2xl border border-line bg-surface/90 p-4 text-left shadow-[0_20px_50px_-24px_rgba(22,21,26,0.35)] backdrop-blur lg:block";
+  return (
+    <div aria-hidden className="pointer-events-none">
+      <div className={`${card} left-0 top-24`}>
+        <div className="t-eyebrow">{hack.name} · recovered</div>
+        <div className="mt-2 t-figure">{recPct.toFixed(1)}%</div>
+        <div className="mt-3 h-1.5 rounded-full bg-surface-2"><div className="owed-bar-fill h-1.5 rounded-full bg-mint" style={{ width: `${Math.max(2, recPct)}%` }} /></div>
+        <div className="mt-2 text-xs text-text-faint">of {usd(o.hack.totalLossUsd, { compact: true })} lost</div>
+      </div>
+      {stolen !== null && (
+        <div className={`${card} right-0 top-16`}>
+          <div className="t-eyebrow">Still in attacker wallets</div>
+          <div className="mt-2 t-figure text-coral">{usd(stolen, { compact: true })}</div>
+          <div className="mt-2 text-xs text-text-faint">Valued live · CoinGecko</div>
+        </div>
+      )}
+      {rate !== null && (
+        <div className={`${card} left-6 top-[400px]`}>
+          <div className="t-eyebrow">{o.recoveryToken!.symbol} market</div>
+          <div className="mt-2 t-figure">{usd(rate * 100)}</div>
+          <div className="mt-2 text-xs text-text-faint">per $100 of claim · GeckoTerminal</div>
+        </div>
+      )}
+      <div className={`${card} right-8 top-[380px]`}>
+        <div className="t-eyebrow">Claim Passport</div>
+        <div className="mt-2 flex items-center gap-2 text-sm font-medium text-violet">
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.75}><path d="M10 2l6 2.5v5c0 4-2.7 6.9-6 8.5-3.3-1.6-6-4.5-6-8.5v-5L10 2z" /><path d="M7.5 10l2 2 3-3.5" /></svg>
+          Falcon-512 signed
+        </div>
+        <div className="mt-2 text-xs text-text-faint">Post-quantum · anchored on Solana</div>
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const totalTracked = HACKS.reduce((a, h) => a + h.total_loss_usd.value, 0);
   return (
     <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-      {/* Hero */}
-      <section className="relative grid items-center gap-12 py-16 md:grid-cols-[1.1fr_1fr] md:py-24">
-        <div className="owed-dots pointer-events-none absolute inset-0 -z-10" aria-hidden />
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-text-muted">
-            <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden /> Hack claims → USDC, on Solana
-          </span>
-          <h1 className="mt-6 t-display">
-            Hacked?<br />
-            <span className="text-mint">Get paid today.</span>
-          </h1>
-          <p className="mt-6 max-w-md text-lg text-text-muted">Sell your hack claim in about a minute. Every number priced by CoinGecko.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/claim/new">
-              Check my claim <Arrow />
-            </ButtonLink>
-            <ButtonLink href="/board" variant="ghost">
-              Buy claims
-            </ButtonLink>
-          </div>
-          <p className="mt-6 text-xs text-text-faint">Devnet demo · test USDC · not financial advice</p>
+      {/* Hero: centred serif headline, live data artifacts floating around it, the IOU ticket as the product */}
+      <section className="relative pt-16 pb-12 text-center md:pt-24">
+        <div className="owed-wash pointer-events-none absolute inset-x-[-10%] top-0 -z-10 h-[620px]" aria-hidden />
+        <Suspense fallback={null}>
+          <HeroArtifacts />
+        </Suspense>
+        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-text-muted backdrop-blur">
+          <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden /> Hack claims → USDC, on Solana
+        </span>
+        <h1 className="mx-auto mt-8 max-w-3xl t-display">
+          Hacked?
+          <br />
+          <em className="text-mint">Get paid today.</em>
+        </h1>
+        <p className="mx-auto mt-6 max-w-md text-lg text-text-muted">Sell your hack claim in about a minute. Every number priced by CoinGecko.</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <ButtonLink href="/claim/new">
+            Check my claim <Arrow />
+          </ButtonLink>
+          <ButtonLink href="/board" variant="ghost">
+            Buy claims
+          </ButtonLink>
         </div>
-        <div className="mx-auto w-full max-w-md md:pr-4">
+        <p className="mt-6 text-xs text-text-faint">Devnet demo · test USDC · not financial advice</p>
+        <div className="mx-auto mt-16 w-full max-w-md text-left">
           <Suspense fallback={<SampleTicketFallback />}>
             <SampleTicket />
           </Suspense>
