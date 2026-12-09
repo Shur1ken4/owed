@@ -144,7 +144,7 @@ body {
   animation: owed-grow 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Receipt-tape ticker of real incidents under the hero. Pauses on hover/focus. */
+/* Receipt-tape ticker of real incidents under the hero. Keeps moving on hover (reduced-motion users get it static). */
 @keyframes owed-tape {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -152,8 +152,6 @@ body {
 .owed-tape-track {
   animation: owed-tape 45s linear infinite;
 }
-.owed-tape:hover .owed-tape-track,
-.owed-tape:focus-within .owed-tape-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .owed-tape-track { animation: none; }
   .owed-tilt > * { transform: none; }

@@ -299,7 +299,7 @@ export default function Home() {
           <h1 className="relative mx-auto mt-8 max-w-3xl t-display">
             Hacked?
             <br />
-            <em className="text-mint">Get paid today.</em>
+            <em className="text-mint">Get your money today.</em>
           </h1>
           <p className="relative mx-auto mt-6 max-w-md text-lg text-text-muted">Sell your hack claim for USDC in about a minute. Every number priced by CoinGecko.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
