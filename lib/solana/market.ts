@@ -38,7 +38,8 @@ async function checkAsset(umi: Umi, claim: Claim) {
 /** Ask rules: at least 1 test USDC, at most the claim's verified size and the per-claim cap. Cents only. */
 export function validateAsk(askUsd: number, claim: Claim): bigint {
   if (!Number.isFinite(askUsd) || askUsd < 1) throw new SaleError("ask too low", "The asking price must be at least 1 test USDC.");
-  if (Math.round(askUsd * 100) !== askUsd * 100) throw new SaleError("ask precision", "Use at most 2 decimals.");
+  // Compare in cents with a float tolerance: 619.2 * 100 is 61920.000000000004 in JS.
+  if (Math.abs(askUsd * 100 - Math.round(askUsd * 100)) > 1e-6) throw new SaleError("ask precision", "Use at most 2 decimals.");
   if (askUsd > claim.verifiedLossUsd) throw new SaleError("ask above claim", "The asking price can't be more than the verified claim.");
   if (askUsd > LIMITS.maxBidUsdc) throw new SaleError("ask above cap", `The asking price can't be more than ${LIMITS.maxBidUsdc.toLocaleString("en-US")} test USDC.`);
   return toBase(askUsd);
