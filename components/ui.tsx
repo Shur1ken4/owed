@@ -8,16 +8,16 @@ import { pct, utcTime } from "@/lib/format";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
-/* ---------- Buttons (real <a>/<button>, 48px, 14px radius, violet focus ring) ---------- */
+/* ---------- Buttons (real <a>/<button>, 48px pill — fintech convention (Mercury/Revolut/Coinbase), violet focus ring) ---------- */
 type Variant = "primary" | "secondary" | "ghost";
 const btn = (v: Variant, full?: boolean) =>
   cx(
-    "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors duration-150",
+    "inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors duration-150",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet",
     "aria-disabled:pointer-events-none aria-disabled:opacity-40 disabled:opacity-40",
     v === "primary" && "bg-mint text-ink hover:bg-[#62f5b3]",
     v === "secondary" && "bg-violet text-ink hover:bg-[#b9a2fb]",
-    v === "ghost" && "border border-line text-text hover:bg-surface-2",
+    v === "ghost" && "bg-white/[0.06] text-text hover:bg-white/[0.12]",
     full && "w-full",
   );
 

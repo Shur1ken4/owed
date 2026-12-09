@@ -16,8 +16,8 @@ export function WalletButton({ big = false }: { big?: boolean }) {
 
   const installed = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   const cls = big
-    ? "inline-flex h-12 w-full items-center justify-center rounded-xl bg-mint px-5 font-semibold text-ink hover:bg-[#62f5b3]"
-    : "inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm font-semibold text-text hover:bg-surface-2";
+    ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-mint px-6 font-semibold text-ink hover:bg-[#62f5b3]"
+    : "inline-flex h-10 items-center rounded-full bg-white/[0.06] px-4 text-sm font-semibold text-text hover:bg-white/[0.12]";
 
   if (publicKey) {
     return (

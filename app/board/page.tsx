@@ -58,7 +58,7 @@ async function Listings({ searchParams }: { searchParams: SP }) {
                 <span>Owed fair value {usd(r.fairValueUsd)} <StatusPill kind="estimate" /></span>
                 {r.discountPct !== null && <span className={r.discountPct >= 0 ? "text-mint" : "text-amber"}>{r.discountPct >= 0 ? `${r.discountPct.toFixed(1)}% below` : `${Math.abs(r.discountPct).toFixed(1)}% above`} fair value</span>}
               </div>
-              <Link href={`/claim/${r.id}`} className="inline-flex h-12 items-center justify-center rounded-xl bg-violet px-5 font-semibold text-ink hover:bg-[#b9a2fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">Buy claim</Link>
+              <Link href={`/claim/${r.id}`} className="inline-flex h-12 items-center justify-center rounded-full bg-violet px-6 font-semibold text-ink hover:bg-[#b9a2fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">Buy claim</Link>
             </li>
           ))}
         </ul>
