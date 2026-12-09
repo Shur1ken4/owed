@@ -43,7 +43,7 @@ interface QuoteRes {
 }
 interface ClaimRes { id: string; demo: boolean; verifiedLossUsd: number; bidUsd: number; status: string; mintExplorer: string | null; passportId: string; saleSignature: string | null; pqSigned?: boolean }
 
-const STEPS = ["Connect", "Your loss", "Your offer", "Paid"];
+const STEPS = ["Wallet", "Your loss", "Your offer", "Paid"];
 
 async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const r = await fetch(path, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
@@ -52,28 +52,17 @@ async function api<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-const NUMERALS = ["i", "ii", "iii", "iv"];
-
-/** Paper-form progress: a ruled docket that fills in with your answers (desktop), a quiet line + ticks (mobile). */
-function Docket({ step, answers }: { step: number; answers: (string | null)[] }) {
+/** One short, centred progress line: where you are, what's next. Sticky so it never scrolls away. */
+function Progress({ step }: { step: number }) {
   return (
-    <nav aria-label="Progress" className="contents">
-      <div className="sticky top-16 z-10 -mx-4 mb-6 border-b border-ink/10 bg-paper/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
-        <p className="text-sm text-text-muted"><span className="font-display italic text-text">{NUMERALS[step - 1]}.</span> {STEPS[step - 1]} <span className="text-text-faint">· step {step} of 4</span></p>
-        <div className="mt-2 grid grid-cols-4 gap-1.5">{STEPS.map((s, i) => <span key={s} className={`h-0.5 ${i < step ? "bg-ink" : "bg-ink/10"}`} />)}</div>
-      </div>
-      <ol className="sticky top-24 hidden lg:block">
+    <nav aria-label="Progress" className="sticky top-16 z-10 -mx-4 mb-10 bg-paper/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <ol className="mx-auto grid max-w-md grid-cols-4 gap-2">
         {STEPS.map((s, i) => {
           const n = i + 1;
-          const state = n < step ? "done" : n === step ? "now" : "later";
           return (
-            <li key={s} aria-current={state === "now" ? "step" : undefined} className="relative border-t border-ink/10 py-4 last:border-b">
-              <div className="flex items-baseline gap-3">
-                <span className={`w-7 font-display text-xl italic ${state === "later" ? "text-text-faint" : "text-text"}`}>{NUMERALS[i]}.</span>
-                <span className={state === "later" ? "text-text-faint" : state === "now" ? "font-medium text-text" : "text-text-muted"}>{s}</span>
-                {state === "now" && <span aria-hidden className="ml-auto h-1.5 w-1.5 rounded-full bg-mint" />}
-              </div>
-              {state === "done" && answers[i] && <p className="mt-1 pl-10 font-mono text-xs text-text-muted">{answers[i]}</p>}
+            <li key={s} aria-current={n === step ? "step" : undefined} className="text-center">
+              <span className={`block h-1 rounded-full transition-colors duration-500 ${n <= step ? "bg-ink" : "bg-ink/10"}`} />
+              <span className={`mt-2 block text-xs ${n === step ? "font-semibold text-text" : n < step ? "text-text-muted" : "text-text-faint"}`}>{n < step ? "✓ " : ""}{s}</span>
             </li>
           );
         })}
@@ -83,12 +72,11 @@ function Docket({ step, answers }: { step: number; answers: (string | null)[] })
 }
 
 /** The question at the top of each step, written like a form, not a card title. */
-function Question({ n, title, hint }: { n: number; title: string; hint?: React.ReactNode }) {
+function Question({ title, hint }: { title: string; hint?: React.ReactNode }) {
   return (
-    <header className="mb-8">
-      <p className="text-sm text-text-muted"><span className="font-display italic">{NUMERALS[n - 1]}.</span> Step {n} of 4</p>
-      <h2 className="mt-2 t-h2">{title}</h2>
-      {hint && <p className="mt-3 max-w-xl text-text-muted">{hint}</p>}
+    <header className="mb-8 text-center">
+      <h2 className="t-h2">{title}</h2>
+      {hint && <p className="mx-auto mt-3 max-w-md text-text-muted">{hint}</p>}
     </header>
   );
 }
@@ -96,7 +84,7 @@ function Question({ n, title, hint }: { n: number; title: string; hint?: React.R
 /** One ruled choice row with a lettered margin, like a paper form. */
 function Choice({ letter, checked, onSelect, title, children }: { letter: string; checked: boolean; onSelect: () => void; title: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <label className={`group flex cursor-pointer gap-4 border-b border-ink/10 py-5 transition-colors ${checked ? "" : "hover:bg-ink/[0.02]"}`}>
+    <label className={`group flex cursor-pointer gap-4 rounded-2xl border px-5 py-5 transition-colors ${checked ? "border-ink bg-surface" : "border-ink/10 hover:border-ink/30"}`}>
       <span className={`w-6 pt-0.5 font-display text-lg italic ${checked ? "text-text" : "text-text-faint"}`}>{letter}</span>
       <span className="min-w-0 flex-1">{title}{children}</span>
       <input type="radio" name="mode" checked={checked} onChange={onSelect} className="peer sr-only" />
@@ -285,53 +273,40 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
     }
   }
 
-  const answers: (string | null)[] = [
-    lossWallet ? (demo ? `Demo victim ${lossWallet.slice(0, 4)}…${lossWallet.slice(-4)}` : `${lossWallet.slice(0, 4)}…${lossWallet.slice(-4)}`) : null,
-    loss?.totalUsd ? `${usd(Number(loss.totalUsd))} lost` : null,
-    offer?.quote ? `${usd(claim?.bidUsd ?? offer.quote.owed.bidUsd)} offered` : null,
-    null,
-  ];
-
   const header = (
-    <div className="mb-6 pt-10">
-      <Link href={`/hack/${hack.id}`} className="text-sm text-violet hover:underline">← {hack.name} recovery outlook</Link>
-      <h1 className="mt-2 t-h1">Sell your {hack.name} claim</h1>
-      <p className="mt-2 text-text-muted">Four short steps. Nothing is sent until you sign.</p>
+    <div className="mb-4 pt-8 text-center">
+      <h1 className="text-sm font-medium text-text-muted">Sell your {hack.name} claim · <Link href={`/hack/${hack.id}`} className="text-violet hover:underline">about this hack</Link></h1>
     </div>
   );
 
   return (
     <div className="pb-10">
       {header}
-      <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
-      <Docket step={step} answers={answers} />
-      <div className="min-w-0">
-      <div aria-live="polite">{busy && <p className="mb-6 flex items-center gap-3 border-l-2 border-mint py-1 pl-4 text-sm text-text-muted" role="status"><span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-mint" />{busy}</p>}</div>
+      <Progress step={step} />
+      <div className="mx-auto max-w-2xl">
+      <div aria-live="polite">{busy && <p className="mb-6 flex items-center justify-center gap-3 text-sm text-text-muted" role="status"><span aria-hidden className="h-1.5 w-1.5 animate-pulse rounded-full bg-mint" />{busy}</p>}</div>
 
-      {step === 1 && (
-        <section>
-          <Question n={1} title="Whose loss are we pricing?" hint="Your wallet receives the claim and the payout. Signing only proves it's yours; it never moves funds on its own." />
-          <div className="flex flex-wrap items-center gap-4 border-t border-ink/10 py-5">
-            <span className="w-6 font-display text-lg italic text-text-faint">↳</span>
-            <span className="flex-1 text-text-muted">{wallet ? "Wallet connected" : "First, connect a wallet"}</span>
-            <WalletButton />
-          </div>
-          <fieldset className="border-t border-ink/10">
+      {step === 1 && !wallet && (
+        <section className="mx-auto max-w-md text-center">
+          <Question title="Connect your wallet" hint="This is where your money will be sent. Connecting can't move your funds." />
+          <div className="mx-auto max-w-xs"><WalletButton big /></div>
+          <p className="mt-4 text-sm text-text-faint">No wallet? Pick &ldquo;Devnet test wallet&rdquo; in the list.</p>
+        </section>
+      )}
+
+      {step === 1 && wallet && (
+        <section className="mx-auto max-w-lg">
+          <Question title="Whose loss is it?" />
+          <fieldset className="space-y-3">
             <legend className="sr-only">Whose loss?</legend>
-            <Choice letter="a." checked={mode === "own"} onSelect={() => setMode("own")} title={<span className="font-medium">My wallet was hit</span>}>
-              <span className="mt-1 block text-sm text-text-muted">
-                {hack.lossMode === "wallet_drain"
-                  ? "We trace what left it to the attacker during the hack."
-                  : `We read your official ${hack.recoveryToken?.symbol ?? "recovery"} claim.`}
-              </span>
-            </Choice>
+            <Choice letter="a." checked={mode === "own"} onSelect={() => setMode("own")} title={<span className="font-medium">Mine. My wallet was hit.</span>} />
             {demos.length > 0 && (
-              <Choice letter="b." checked={mode === "demo"} onSelect={() => setMode("demo")} title={<><span className="font-medium">Use a real victim&apos;s public loss</span> <StatusPill kind="estimate">Demo</StatusPill></>}>
-                <span className="mt-1 block text-sm text-text-muted">No hacked wallet? Try it with a public one. Your claim is labelled DEMO.</span>
-                {mode === "demo" && (
-                  <select value={demoWallet} onChange={(e) => setDemoWallet(e.target.value)} aria-label="Demo victim wallet" className="mt-3 w-full max-w-md border-0 border-b border-ink/30 bg-transparent px-0 py-2 font-mono text-sm focus:border-ink focus:ring-0">
+              <Choice letter="b." checked={mode === "demo"} onSelect={() => setMode("demo")} title={<><span className="font-medium">Just trying it out</span> <StatusPill kind="estimate">Demo</StatusPill></>}>
+                <span className="mt-1 block text-sm text-text-muted">Use a real victim&apos;s public loss.</span>
+                {mode === "demo" && demos.length > 1 && (
+                  <select value={demoWallet} onChange={(e) => setDemoWallet(e.target.value)} aria-label="Demo victim wallet" className="mt-3 w-full border-0 border-b border-ink/30 bg-transparent px-0 py-2 text-sm focus:border-ink focus:ring-0">
                     {demos.map((d) => (
-                      <option key={d.wallet} value={d.wallet}>{d.label} · {d.wallet.slice(0, 4)}…{d.wallet.slice(-4)}</option>
+                      <option key={d.wallet} value={d.wallet}>{d.label}</option>
                     ))}
                   </select>
                 )}
@@ -339,21 +314,18 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
             )}
           </fieldset>
           {error && <ErrorBox msg={error} />}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button onClick={loadLoss} disabled={!wallet || !lossWallet || Boolean(busy)} aria-disabled={!wallet || Boolean(busy)}>
-              Check the loss →
-            </Button>
-            {!wallet && <p className="text-sm text-text-faint">Connect a wallet first.</p>}
-          </div>
+          <Button onClick={loadLoss} disabled={!lossWallet || Boolean(busy)} className="mt-8 w-full">Continue</Button>
+          <p className="mt-4 text-center text-xs text-text-faint">Connected as <span className="font-mono">{wallet.slice(0, 4)}…{wallet.slice(-4)}</span> · nothing is sent until you sign</p>
         </section>
       )}
 
       {step === 2 && loss && (
-        <div className="space-y-6">
-          <Ticket hackName={`${hack.name} hack`} date={hack.date} chain={hack.chain} claimId={demo ? "DEMO · not yet minted" : "Not yet minted"} loss={usd(loss.totalUsd === null ? null : Number(loss.totalUsd))} offer="Next step" offerLabel="Owed's offer" caption={demo ? "Demo — a real public victim's loss" : "Your Claim Passport"} />
+        <div>
           <section>
-            <Question n={2} title="Here's what was taken." hint={<>Each asset is priced at the minute of the hack with CoinGecko data. Wallet <AddressMono address={loss.wallet} href={`https://solscan.io/account/${loss.wallet}`} /> {demo && <StatusPill kind="estimate">Demo victim</StatusPill>}</>} />
-            <div className="overflow-x-auto border-t border-ink/10">
+            <Question title="Here's what you lost." hint={<>Priced at the minute of the hack with CoinGecko data. {demo && <StatusPill kind="estimate">Demo victim</StatusPill>}</>} />
+            <div className="mx-auto max-w-lg"><Ticket hackName={`${hack.name} hack`} date={hack.date} chain={hack.chain} claimId={demo ? "DEMO · not yet minted" : "Not yet minted"} loss={usd(loss.totalUsd === null ? null : Number(loss.totalUsd))} offer="Next step" offerLabel="Owed's offer" caption={demo ? "Demo — a real public victim's loss" : "Your Claim Passport"} /></div>
+            <details className="mt-8 border-y border-ink/10 py-4 text-sm"><summary className="cursor-pointer text-center font-medium">How we worked out this number</summary>
+            <div className="mt-4 overflow-x-auto border-t border-ink/10">
               <table className="w-full min-w-[620px] text-left text-sm tabular-nums">
                 <thead className="text-xs text-text-muted">
                   <tr>
@@ -383,11 +355,13 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
               <span aria-hidden className="mb-1 flex-1 border-b border-dotted border-ink/25" />
               <span className="t-figure-lg text-coral">{loss.totalUsd === null ? "Unavailable" : usd(Number(loss.totalUsd))}</span>
             </div>
-            <ul className="mt-3 space-y-1 text-sm">
+            <p className="mt-3 text-sm text-text-muted">Wallet <AddressMono address={loss.wallet} href={`https://solscan.io/account/${loss.wallet}`} /></p>
+            <ul className="mt-1 space-y-1 text-sm">
               {loss.sourceTxs.map((t) => (
                 <li key={t.signature} className="text-text-muted">{t.note}: <ExtLink href={t.explorer}>{t.signature.slice(0, 8)}…</ExtLink></li>
               ))}
             </ul>
+            </details>
             {loss.warnings.length > 0 && (
               <div className="mt-4 border-l-2 border-amber py-1 pl-4 text-sm text-amber">
                 <ul className="list-disc space-y-1 pl-4">{loss.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
@@ -395,10 +369,8 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
             )}
             <CoinGeckoAttribution time={loss.computedAt} className="mt-4" />
             {error && <ErrorBox msg={error} />}
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button onClick={loadOffer} disabled={!loss.totalUsd || Boolean(busy)}>See my offer →</Button>
-              <Button variant="ghost" onClick={() => { setStep(1); setError(null); }}>Back</Button>
-            </div>
+            <Button onClick={loadOffer} disabled={!loss.totalUsd || Boolean(busy)} className="mt-8 w-full">See my offer</Button>
+            <button type="button" onClick={() => { setStep(1); setError(null); }} className="mt-3 w-full text-center text-sm text-text-muted hover:text-text">← Back</button>
             {!loss.totalUsd && <p className="mt-2 text-sm text-text-muted">No priced loss found for this wallet, so there&apos;s nothing to sell.{hack.recoveryToken && <> Affected users claim {hack.recoveryToken.symbol} first: <ExtLink href={hack.recoveryToken.claimUrl}>official claim portal</ExtLink>.</>}</p>}
           </section>
         </div>
@@ -407,7 +379,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
       {step === 3 && offer && (
         <div className="space-y-6">
           <section>
-            <Question n={3} title="Your three ways out." hint={<>For a claim of <strong className="text-text">{usd(offer.claimUsd)}</strong>. Compare them side by side; you choose.{offer.heldNote && <span className="text-amber"> {offer.heldNote}</span>}</>} />
+            <Question title="Owed can pay you today." hint={<>For your {usd(offer.claimUsd)} claim. Here&apos;s how it compares.{offer.heldNote && <span className="text-amber"> {offer.heldNote}</span>}</>} />
             {!offer.quote ? (
               <ErrorBox msg="No sellable claim left for this wallet." />
             ) : (
@@ -448,15 +420,14 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
                 {hack.recoveryToken && <GeckoTerminalAttribution time={offer.generatedAt} />}
                 {claim && <p className="mt-4 text-sm">Your claim <span className="font-mono">{claim.id}</span> is minted with a locked offer of <strong className="text-mint">{usd(claim.bidUsd)}</strong>. {claim.mintExplorer && <ExtLink href={claim.mintExplorer}>View mint tx</ExtLink>}</p>}
                 {error && <ErrorBox msg={error} />}
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <Button onClick={accept} disabled={Boolean(busy)} className="w-full sm:w-auto">
-                    Accept {usd(claim?.bidUsd ?? offer.quote.owed.bidUsd)} now
-                  </Button>
-                  <Button variant="ghost" onClick={listInstead} disabled={Boolean(busy)}>List it instead</Button>
-                  <Button variant="ghost" onClick={() => { setStep(2); setError(null); }}>Back</Button>
+                <Button onClick={accept} disabled={Boolean(busy)} className="mt-8 w-full">
+                  Get {usd(claim?.bidUsd ?? offer.quote.owed.bidUsd)} now
+                </Button>
+                <div className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+                  <button type="button" onClick={listInstead} disabled={Boolean(busy)} className="text-text hover:underline">Or set your own price and list it</button>
+                  <button type="button" onClick={() => { setStep(2); setError(null); }} className="text-text-muted hover:text-text">← Back</button>
                 </div>
-                <p className="mt-3 text-xs text-text-muted">List it: set your own price and wait for a buyer.</p>
-                <p className="mt-1 text-xs text-text-faint">Not financial advice · test USDC on devnet · not a legal transfer of claims · offer locks when your claim is minted.</p>
+                <p className="mt-6 text-center text-xs text-text-faint">Not financial advice · test USDC on devnet · not a legal transfer of claims · offer locks when your claim is minted.</p>
               </>
             )}
           </section>
@@ -486,7 +457,6 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
           </section>
         </div>
       )}
-      </div>
       </div>
     </div>
   );
