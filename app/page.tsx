@@ -2,6 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { Ticket } from "@/components/Ticket";
+import { LogoMark } from "@/components/Logo";
 import { Dawn, Reveal, TiltCard } from "@/components/motion";
 import { Arrow, ButtonLink, Card, ChainChip, CoinGeckoAttribution, ExtLink, Legend, RecoveryBar, StatusPill } from "@/components/ui";
 import { claimsSupported, HACKS } from "@/lib/hacks";
@@ -147,6 +148,10 @@ const ICONS = {
   chain: "M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1",
   shield: "M12 3l7 3v5.5c0 4.5-3 7.8-7 9.5-4-1.7-7-5-7-9.5V6l7-3zm-3 9l2 2 4-4",
 };
+function LogoMarkSmall() {
+  return <LogoMark className="h-6 w-6 text-ink" />;
+}
+
 function Icon({ d }: { d: string }) {
   return (
     <span className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface-2 text-mint">
@@ -177,7 +182,7 @@ function PastLosses() {
   const month = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
   return (
     <section aria-labelledby="past" className="py-16 md:py-24">
-      <p className="t-eyebrow">04 — Track record</p>
+      <p className="t-eyebrow">05 — Track record</p>
         <h2 id="past" className="mt-4 t-h1">
         Hacks happen.<br />
         <span className="text-text-muted">Claims stay.</span>
@@ -330,6 +335,49 @@ export default function Home() {
 
       {/* 3. Day: how it works, incidents, trust, track record. */}
       <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+      {/* Two sides of one market (like a claims desk: sellers want cash now, buyers want the recovery upside) */}
+      <section id="market" aria-labelledby="market-h" className="scroll-mt-24 py-16 md:py-24">
+        <p className="t-eyebrow">01 — One market, two sides</p>
+        <h2 id="market-h" className="mt-4 t-h2">Cash now, or the upside later.</h2>
+        <p className="mt-3 max-w-xl text-text-muted">Victims sell the claim they hold. Buyers take the recovery risk. Owed prices it with CoinGecko and settles it in one Solana transaction.</p>
+        <div className="mt-10 grid items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr]">
+          <div className="flex flex-col rounded-3xl border border-line bg-surface p-8">
+            <p className="t-eyebrow !text-coral">If you were hacked</p>
+            <h3 className="mt-3 t-h2">Sell your claim.</h3>
+            <ol className="mt-6 space-y-3 text-text-muted">
+              <li className="flex gap-3"><span className="t-figure !text-base text-text">1</span>Connect the wallet that lost funds.</li>
+              <li className="flex gap-3"><span className="t-figure !text-base text-text">2</span>Get a priced, signed Claim Passport.</li>
+              <li className="flex gap-3"><span className="t-figure !text-base text-text">3</span>Take Owed&apos;s instant bid, or list your own price.</li>
+            </ol>
+            <p className="mt-6 text-sm text-text-faint">You get USDC today. The buyer waits for the recovery.</p>
+            <div className="mt-auto pt-8">
+              <ButtonLink href="/claim/new">Sell my claim <Arrow /></ButtonLink>
+            </div>
+          </div>
+          <div className="flex items-center justify-center py-2 lg:flex-col lg:px-2" aria-hidden>
+            <div className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.14em] text-text-faint lg:flex-col">
+              <span className="flex items-center gap-2">claim <span className="text-text">→</span></span>
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-line bg-surface"><LogoMarkSmall /></span>
+              <span className="flex items-center gap-2"><span className="text-text">←</span> USDC</span>
+            </div>
+          </div>
+          <div className="flex flex-col rounded-3xl border border-line bg-surface p-8">
+            <p className="t-eyebrow !text-violet">If you buy distressed claims</p>
+            <h3 className="mt-3 t-h2">Buy the upside.</h3>
+            <ol className="mt-6 space-y-3 text-text-muted">
+              <li className="flex gap-3"><span className="t-figure !text-base text-text">1</span>Browse verified claims, priced in cents per $1.</li>
+              <li className="flex gap-3"><span className="t-figure !text-base text-text">2</span>Check the loss, recovery odds and passport.</li>
+              <li className="flex gap-3"><span className="t-figure !text-base text-text">3</span>Pay USDC. The claim token lands in your wallet.</li>
+            </ol>
+            <p className="mt-6 text-sm text-text-faint">If the protocol repays more than you paid, that&apos;s your return. If not, it&apos;s your loss.</p>
+            <div className="mt-auto pt-8">
+              <ButtonLink href="/board" variant="secondary">Browse claims <Arrow /></ButtonLink>
+            </div>
+          </div>
+        </div>
+        <p className="mt-4 text-xs text-text-faint">No buyer yet? Owed&apos;s pool bids instantly, so a seller never waits. Devnet demo: claim tokens are not yet a legal transfer of the underlying claim.</p>
+      </section>
+
       {/* Numbers */}
       <section aria-label="Owed in numbers" className="grid grid-cols-3 divide-x divide-line border-b border-line py-16 text-center md:py-24">
         {[
@@ -346,7 +394,7 @@ export default function Home() {
 
       {/* How it works */}
       <section id="how" className="scroll-mt-24 py-16 md:py-24">
-        <p className="t-eyebrow">01 — How it works</p>
+        <p className="t-eyebrow">02 — How selling works</p>
         <h2 className="mt-4 t-h2">Three steps. One minute.</h2>
         <ol className="mt-12 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
@@ -368,7 +416,7 @@ export default function Home() {
 
       {/* Incidents */}
       <section id="incidents" className="scroll-mt-24 py-16 md:py-24">
-        <p className="t-eyebrow">02 — Incidents</p>
+        <p className="t-eyebrow">03 — Incidents</p>
         <h2 className="mt-4 t-h2">Pick your incident</h2>
         <p className="mt-4 text-text-muted">Every figure links to its source.</p>
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -382,7 +430,7 @@ export default function Home() {
 
       {/* Trust */}
       <section id="trust" className="scroll-mt-24 py-16 md:py-24">
-        <p className="t-eyebrow">03 — Trust</p>
+        <p className="t-eyebrow">04 — Trust</p>
         <h2 className="mt-4 t-h2">Numbers you can check</h2>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {TRUST.map((s, i) => (
