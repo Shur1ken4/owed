@@ -15,6 +15,11 @@ if (typeof window !== "undefined") {
 export const USDC_DECIMALS = 6;
 
 /** Hard caps (fail closed). Overridable by env, but never above these defaults' order of magnitude by accident. */
+/** Owed's marketplace fee on peer (board) purchases: paid by the buyer on top of the ask, 0% for sellers. 200 bps = 2%. */
+export const MARKET_FEE_BPS = 200n;
+/** Fee in USDC base units for an ask (rounded down; an ask is at least 1 USDC so the fee is never zero). */
+export const marketFee = (askBaseUnits: bigint) => (askBaseUnits * MARKET_FEE_BPS) / 10_000n;
+
 export const LIMITS = {
   maxBidUsdc: Number(process.env.OWED_MAX_BID_USDC ?? 50_000), // one claim
   pendingSaleMs: 90_000, // how long a built-but-unsent sale tx reserves a claim

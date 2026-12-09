@@ -233,38 +233,41 @@ function PastLosses() {
 /** Small live cards floating around the hero (desktop only). Every value is live (CoinGecko) or from the sourced registry. */
 async function HeroArtifacts() {
   await io();
-  let o: Awaited<ReturnType<typeof getOutlook>> | undefined;
-  try {
-    o = await getOutlook(SAMPLE_HACK)!;
-  } catch {
-    return null; // never show placeholder numbers
-  }
-  if (!o) return null;
-  const hack = HACKS.find((h) => h.id === SAMPLE_HACK)!;
-  const recPct = (o.recovery.recoveredUsd / o.hack.totalLossUsd) * 100;
-  const stolen = o.stolenFunds.totalUsd;
-  const rate = o.recoveryToken?.marketRate ?? null;
-  const card = "owed-artifact absolute hidden w-56 rounded-2xl border border-line bg-surface/90 p-4 text-left shadow-[0_20px_50px_-24px_rgba(22,21,26,0.35)] backdrop-blur lg:block";
+  // Across every incident in the registry (Drift is one example, not the product). Missing data → card hidden.
+  const outlooks = (await Promise.allSettled(HACKS.map((h) => getOutlook(h.id)))).flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
+  if (outlooks.length === 0) return null; // never show placeholder numbers
+  const stolenKnown = outlooks.filter((o) => o.stolenFunds.totalUsd !== null);
+  const stolen = stolenKnown.reduce((a, o) => a + (o.stolenFunds.totalUsd ?? 0), 0);
+  const withToken = outlooks.find((o) => o.recoveryToken?.marketRate != null);
+  const card = "owed-artifact absolute hidden w-60 rounded-2xl border border-line bg-surface/90 p-4 text-left shadow-[0_20px_50px_-24px_rgba(22,21,26,0.35)] backdrop-blur lg:block";
   return (
     <div aria-hidden className="pointer-events-none">
-      <div className={`${card} left-0 top-24`}>
-        <div className="t-eyebrow">{hack.name} · recovered</div>
-        <div className="mt-2 t-figure">{recPct.toFixed(1)}%</div>
-        <div className="mt-3 h-1.5 rounded-full bg-surface-2"><div className="owed-bar-fill h-1.5 rounded-full bg-mint" style={{ width: `${Math.max(2, recPct)}%` }} /></div>
-        <div className="mt-2 text-xs text-text-faint">of {usd(o.hack.totalLossUsd, { compact: true })} lost</div>
+      <div className={`${card} left-0 top-20`}>
+        <div className="t-eyebrow">Recovered so far</div>
+        <ul className="mt-3 space-y-2">
+          {outlooks.map((o) => {
+            const pct = (o.recovery.recoveredUsd / o.hack.totalLossUsd) * 100;
+            return (
+              <li key={o.hack.id}>
+                <div className="flex justify-between text-xs"><span className="text-text">{o.hack.name}</span><span className="text-text-muted">{pct.toFixed(1)}%</span></div>
+                <div className="mt-1 h-1 rounded-full bg-surface-2"><div className="owed-bar-fill h-1 rounded-full bg-mint" style={{ width: `${Math.max(2, pct)}%` }} /></div>
+              </li>
+            );
+          })}
+        </ul>
       </div>
-      {stolen !== null && (
+      {stolenKnown.length > 0 && (
         <div className={`${card} right-0 top-16`}>
           <div className="t-eyebrow">Still in attacker wallets</div>
           <div className="mt-2 t-figure text-coral">{usd(stolen, { compact: true })}</div>
-          <div className="mt-2 text-xs text-text-faint">Valued live · CoinGecko</div>
+          <div className="mt-2 text-xs text-text-faint">{stolenKnown.length} incident{stolenKnown.length > 1 ? "s" : ""} · valued live by CoinGecko</div>
         </div>
       )}
-      {rate !== null && (
+      {withToken && (
         <div className={`${card} left-6 top-[400px]`}>
-          <div className="t-eyebrow">{o.recoveryToken!.symbol} market</div>
-          <div className="mt-2 t-figure">{usd(rate * 100)}</div>
-          <div className="mt-2 text-xs text-text-faint">per $100 of claim · GeckoTerminal</div>
+          <div className="t-eyebrow">Recovery-token market</div>
+          <div className="mt-2 t-figure">{usd(withToken.recoveryToken!.marketRate! * 100)}</div>
+          <div className="mt-2 text-xs text-text-faint">per $100 of {withToken.hack.name} claim ({withToken.recoveryToken!.symbol}) · GeckoTerminal</div>
         </div>
       )}
       <div className={`${card} right-8 top-[380px]`}>

@@ -91,7 +91,8 @@ async function main() {
   expect("R. seller tries to buy own listing", (await call(`/api/actions/claim/${id}`, { account: S })).status, 400);
   expect("S. junk account", (await call(`/api/actions/claim/${id}`, { account: "not-a-wallet" })).status, 400);
 
-  const sellerBefore = await usdcOf(S), buyerBefore = await usdcOf(B);
+  const T = umi.identity.publicKey.toString();
+  const sellerBefore = await usdcOf(S), buyerBefore = await usdcOf(B), treasuryBefore = await usdcOf(T);
   const buy = await call(`/api/actions/claim/${id}`, { account: B });
   expect("T. Blink POST returns a transaction", buy.body.type === "transaction" ? 1 : 0, 1);
   const buy2 = await call(`/api/actions/claim/${id}`, { account: B }); // a second, outstanding buy tx
@@ -101,7 +102,9 @@ async function main() {
   const owner2 = (await fetchAsset(umi, publicKey(String(claim.asset)))).owner.toString();
   expect("V. NFT now with the buyer", owner2 === B ? 1 : 0, 1);
   expect("W. seller got exactly the ask", Math.round(((await usdcOf(S)) - sellerBefore) * 100), Math.round(ASK * 100));
-  expect("X. buyer paid exactly the ask", Math.round((buyerBefore - (await usdcOf(B))) * 100), Math.round(ASK * 100));
+  const FEE = (ASK * 2) / 100; // Owed's 2% buyer fee
+  expect("X. buyer paid exactly ask + 2% fee", Math.round((buyerBefore - (await usdcOf(B))) * 10_000), Math.round((ASK + FEE) * 10_000));
+  expect("X2. Owed treasury got exactly the 2% fee", Math.round(((await usdcOf(T)) - treasuryBefore) * 10_000), Math.round(FEE * 10_000));
   let replay = 0;
   try {
     await signAndSend(String(buy2.body.transaction), buyer);

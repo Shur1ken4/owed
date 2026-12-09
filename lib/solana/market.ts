@@ -12,7 +12,7 @@ import { createNoopSigner, publicKey, signTransaction, sol, type Umi } from "@me
 import { base58, base64 } from "@metaplex-foundation/umi/serializers";
 import type { Claim } from "../claims/store";
 import { updateClaim } from "../claims/store";
-import { LIMITS, USDC_DECIMALS, ensureDevnetChain, requiredPublicKey, treasuryUmi } from "./config";
+import { LIMITS, USDC_DECIMALS, ensureDevnetChain, marketFee, requiredPublicKey, treasuryUmi } from "./config";
 import { assertDevnet } from "./devnetGuard";
 import { SaleError, unexpectedPlugins } from "./atomicSale";
 import { verifyBuyMessage } from "./verifySaleTx";
@@ -58,7 +58,11 @@ export async function buildListTransaction(claim: Claim, seller: string, umi: Um
   return { transactionBase64: base64.deserialize(umi.transactions.serialize(tx))[0], lastValidBlockHeight };
 }
 
-export async function buildBuyTransaction(claim: Claim, buyer: string, umi: Umi = treasuryUmi()): Promise<{ transactionBase64: string; askUsdc: number }> {
+export async function buildBuyTransaction(
+  claim: Claim,
+  buyer: string,
+  umi: Umi = treasuryUmi(),
+): Promise<{ transactionBase64: string; askUsdc: number; feeUsdc: number; totalUsdc: number }> {
   assertDevnet();
   await ensureDevnetChain(umi);
   if (claim.status !== "listed" || !claim.listing) throw new SaleError("not listed", "This claim isn't for sale right now.");
@@ -67,6 +71,7 @@ export async function buildBuyTransaction(claim: Claim, buyer: string, umi: Umi 
   if (buyer === claim.owner) throw new SaleError("seller buying own claim", "You listed this claim. Take it off the board instead.");
   if (buyer === treasury.toString()) throw new SaleError("treasury buyer", "Invalid buyer.");
   const ask = BigInt(claim.listing.askUsdcBaseUnits);
+  const fee = marketFee(ask); // buyer pays Owed's 2% on top; the seller receives the full ask
   const usdcMint = requiredPublicKey("TEST_USDC_MINT");
   const { asset, collection } = await checkAsset(umi, claim);
   if (asset.owner.toString() !== treasury.toString()) throw new SaleError("NFT not in escrow", "This claim was just sold or taken off the board.");
@@ -74,14 +79,16 @@ export async function buildBuyTransaction(claim: Claim, buyer: string, umi: Umi 
   const [buyerAta] = findAssociatedTokenPda(umi, { mint: usdcMint, owner: buyerPk });
   const seller = publicKey(claim.owner);
   const [sellerAta] = findAssociatedTokenPda(umi, { mint: usdcMint, owner: seller });
+  const [treasuryAta] = findAssociatedTokenPda(umi, { mint: usdcMint, owner: treasury });
   const bal = await fetchToken(umi, buyerAta).then((t) => t.amount).catch(() => 0n);
-  if (bal < ask) throw new SaleError("buyer balance low", `You need ${usdcFromBase(ask).toFixed(2)} test USDC. Use "Get test USDC" first (free, devnet).`);
+  if (bal < ask + fee) throw new SaleError("buyer balance low", `You need ${usdcFromBase(ask + fee).toFixed(2)} test USDC (price + 2% fee). Use "Get test USDC" first (free, devnet).`);
   const solBal = await umi.rpc.getBalance(buyerPk);
   if (solBal.basisPoints < sol(0.003).basisPoints) throw new SaleError("buyer SOL low", 'You need a little devnet SOL for the fee. Use "Get test USDC" (it adds devnet SOL too).');
 
   const b = createNoopSigner(buyerPk);
   const builder = createIdempotentAssociatedToken(umi, { payer: b, owner: seller, mint: usdcMint, ata: sellerAta })
     .add(transferTokens(umi, { source: buyerAta, destination: sellerAta, authority: b, amount: ask }))
+    .add(transferTokens(umi, { source: buyerAta, destination: treasuryAta, authority: b, amount: fee }))
     .add(transfer(umi, { asset, collection: { publicKey: collection }, authority: umi.identity, payer: b, newOwner: buyerPk }))
     .setFeePayer(b);
   const { blockhash } = await umi.rpc.getLatestBlockhash({ commitment: "confirmed" });
@@ -97,6 +104,8 @@ export async function buildBuyTransaction(claim: Claim, buyer: string, umi: Umi 
     buyerUsdcAta: buyerAta.toString(),
     sellerUsdcAta: sellerAta.toString(),
     askBaseUnits: ask,
+    treasuryUsdcAta: treasuryAta.toString(),
+    feeBaseUnits: fee,
   });
   const sim = await umi.rpc.call<{ value: { err: unknown } }>("simulateTransaction", [
     base64.deserialize(umi.transactions.serialize(tx))[0],
@@ -104,7 +113,7 @@ export async function buildBuyTransaction(claim: Claim, buyer: string, umi: Umi 
   ]);
   if (sim.value.err) throw new SaleError(`buy simulation failed: ${JSON.stringify(sim.value.err)}`, "The purchase would fail on-chain, so we stopped it.");
   const signed = await signTransaction(tx, [umi.identity]); // escrow signs only after every check
-  return { transactionBase64: base64.deserialize(umi.transactions.serialize(signed))[0], askUsdc: usdcFromBase(ask) };
+  return { transactionBase64: base64.deserialize(umi.transactions.serialize(signed))[0], askUsdc: usdcFromBase(ask), feeUsdc: usdcFromBase(fee), totalUsdc: usdcFromBase(ask + fee) };
 }
 
 /** Treasury returns the NFT from escrow to the seller and sends it itself. */

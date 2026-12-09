@@ -7,6 +7,7 @@ import { publicClaim, type PublicClaim } from "@/lib/claims/public";
 import { listClaims } from "@/lib/claims/store";
 import { usd, utcDate } from "@/lib/format";
 import { HACKS } from "@/lib/hacks";
+import { MARKET_FEE_PCT, buyerTotalUsd } from "@/lib/pricing/fee";
 import { reconcileListing } from "@/lib/solana/market";
 
 export const metadata = { title: "Claims board · Owed" };
@@ -58,7 +59,7 @@ async function Listings({ searchParams }: { searchParams: SP }) {
                 <div className="flex items-baseline justify-between gap-2 px-1">
                   <span className="t-figure">{((r.askUsd / r.claimUsd) * 100).toFixed(1)}¢<span className="ml-1 text-sm font-sans text-text-muted">per $1 of loss</span></span>
                   {r.fairValueUsd !== null && r.askUsd > 0 && (
-                    <span className="text-sm text-text-muted">Upside at fair value <span className={r.fairValueUsd >= r.askUsd ? "text-mint" : "text-coral"}>{r.fairValueUsd >= r.askUsd ? "+" : ""}{((r.fairValueUsd / r.askUsd - 1) * 100).toFixed(0)}%</span></span>
+                    <span className="text-sm text-text-muted">Upside at fair value <span className={r.fairValueUsd >= buyerTotalUsd(r.askUsd) ? "text-mint" : "text-coral"}>{r.fairValueUsd >= buyerTotalUsd(r.askUsd) ? "+" : ""}{((r.fairValueUsd / buyerTotalUsd(r.askUsd) - 1) * 100).toFixed(0)}%</span></span>
                   )}
                 </div>
               )}
@@ -98,7 +99,7 @@ export default function Page({ searchParams }: PageProps<"/board">) {
       <section aria-label="How buying works" className="mt-10 grid gap-3 rounded-3xl border border-line bg-surface p-6 md:grid-cols-3 md:p-8">
         {[
           ["1", "Pick a verified claim", "Each loss is priced by CoinGecko at the hack minute and post-quantum signed."],
-          ["2", "Pay in one transaction", "USDC goes to the seller and the claim token to you, or neither happens."],
+          ["2", "Pay in one transaction", `USDC goes to the seller, a ${MARKET_FEE_PCT}% fee to Owed, the claim token to you. Or none of it happens.`],
           ["3", "Hold for the recovery", "You pay cents per $1. If the protocol repays more, the difference is your return."],
         ].map(([n, t, d]) => (
           <div key={n} className="flex gap-4">
@@ -109,7 +110,7 @@ export default function Page({ searchParams }: PageProps<"/board">) {
             </div>
           </div>
         ))}
-        <p className="text-xs text-text-faint md:col-span-3">Risk: recoveries can pay little or nothing, and can take years. Upside is Owed&apos;s estimate, not a promise. Devnet demo: not yet a legal transfer of the claim.</p>
+        <p className="text-xs text-text-faint md:col-span-3">Sellers pay no fee; buyers pay {MARKET_FEE_PCT}% on top of the price. Risk: recoveries can pay little or nothing, and can take years. Upside is Owed&apos;s estimate, not a promise. Devnet demo: not yet a legal transfer of the claim.</p>
       </section>
       <Suspense fallback={<p className="mt-8 text-text-muted">Loading listings…</p>}>
         <Listings searchParams={searchParams} />

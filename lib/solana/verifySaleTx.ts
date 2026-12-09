@@ -132,6 +132,8 @@ export interface ExpectedBuy {
   buyerUsdcAta: string;
   sellerUsdcAta: string;
   askBaseUnits: bigint;
+  treasuryUsdcAta: string; // Owed's fee goes here
+  feeBaseUnits: bigint; // buyer-paid marketplace fee (2%)
 }
 
 export function verifyBuyMessage(msg: TransactionMessage, x: ExpectedBuy): void {
@@ -150,8 +152,10 @@ export function verifyBuyMessage(msg: TransactionMessage, x: ExpectedBuy): void 
     fail(`signers must be exactly buyer + treasury (got ${signers.join(",")})`);
   }
 
+  if (x.feeBaseUnits <= 0n) fail("marketplace fee must be positive");
   let coreTransfers = 0;
-  let tokenTransfers = 0;
+  let sellerPayments = 0;
+  let feePayments = 0;
   let ataCreates = 0;
   for (const ix of msg.instructions) {
     const program = at(ix.programIndex);
@@ -180,16 +184,22 @@ export function verifyBuyMessage(msg: TransactionMessage, x: ExpectedBuy): void 
     if (program === PROGRAMS.token) {
       if (d[0] !== DISC.tokenTransfer || d.length !== 9) fail("only SPL Token Transfer is allowed");
       if (acc(0) !== x.buyerUsdcAta) fail("USDC must come from the buyer's test-USDC account");
-      if (acc(1) !== x.sellerUsdcAta) fail("USDC must go to the seller's test-USDC account");
       if (acc(2) !== x.buyer) fail("transfer authority must be the buyer");
       if (ix.accountIndexes.length !== 3) fail("unexpected extra accounts on token transfer");
-      if (u64le(d, 1) !== x.askBaseUnits) fail(`amount ${u64le(d, 1)} != stored ask ${x.askBaseUnits}`);
-      tokenTransfers++;
+      const amount = u64le(d, 1);
+      if (acc(1) === x.sellerUsdcAta) {
+        if (amount !== x.askBaseUnits) fail(`amount ${amount} != stored ask ${x.askBaseUnits}`);
+        sellerPayments++;
+      } else if (acc(1) === x.treasuryUsdcAta) {
+        if (amount !== x.feeBaseUnits) fail(`fee amount ${amount} != ${x.feeBaseUnits}`);
+        feePayments++;
+      } else fail("USDC must go to the seller's test-USDC account (or the fee to Owed's)");
       continue;
     }
     fail(`program ${program} is not allowed`);
   }
   if (coreTransfers !== 1) fail(`expected exactly 1 claim transfer, got ${coreTransfers}`);
-  if (tokenTransfers !== 1) fail(`expected exactly 1 USDC transfer, got ${tokenTransfers}`);
+  if (sellerPayments !== 1) fail(`expected exactly 1 USDC transfer to the seller, got ${sellerPayments}`);
+  if (feePayments !== 1) fail(`expected exactly 1 fee transfer to Owed, got ${feePayments}`);
   if (ataCreates > 1) fail("at most one ATA creation");
 }

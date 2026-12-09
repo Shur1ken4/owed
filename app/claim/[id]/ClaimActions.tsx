@@ -11,6 +11,7 @@ import { useCallback, useState } from "react";
 import { Button, ExtLink } from "@/components/ui";
 import { WalletButton } from "@/components/WalletButton";
 import { usd } from "@/lib/format";
+import { MARKET_FEE_PCT, buyerFeeUsd, buyerTotalUsd } from "@/lib/pricing/fee";
 import { proofMessage, type ProofAction } from "@/lib/solana/proofMessage";
 
 export interface ClaimView {
@@ -81,7 +82,7 @@ export function ClaimActions({ claim, blinkUrl, actionUrl }: { claim: ClaimView;
 
   const buy = run("Preparing your purchase…", async () => {
     const r = await post<{ transaction: string }>(actionUrl, { account: wallet });
-    setBusy(`Sign to pay ${usd(claim.askUsd)} test USDC…`);
+    setBusy(`Sign to pay ${usd(buyerTotalUsd(claim.askUsd ?? 0))} test USDC (price + ${MARKET_FEE_PCT}% fee)…`);
     const sig = await signSend(r.transaction);
     await post(`${actionUrl}/done`, { account: wallet, signature: sig });
     return { text: `You bought ${claim.id}. The claim token is in your wallet; the seller was paid in the same transaction.`, link: `https://explorer.solana.com/tx/${sig}?cluster=devnet` };
@@ -117,7 +118,10 @@ export function ClaimActions({ claim, blinkUrl, actionUrl }: { claim: ClaimView;
 
       {wallet && listed && !isSeller && (
         <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={buy} disabled={Boolean(busy)}>Buy this claim for {usd(claim.askUsd)}</Button>
+          <Button variant="secondary" onClick={buy} disabled={Boolean(busy)}>Buy this claim for {usd(buyerTotalUsd(claim.askUsd ?? 0))}</Button>
+          <p className="mt-2 text-sm text-text-muted">
+            {usd(claim.askUsd)} to the seller + {usd(buyerFeeUsd(claim.askUsd ?? 0))} Owed fee ({MARKET_FEE_PCT}%, paid by the buyer). Sellers pay no fee.
+          </p>
           <Button variant="ghost" onClick={faucet} disabled={Boolean(busy)}>Get 1,000 test USDC (free)</Button>
         </div>
       )}

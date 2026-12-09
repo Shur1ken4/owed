@@ -7,6 +7,7 @@ import { stillSellable } from "@/lib/claims/create";
 import { usd } from "@/lib/format";
 import { SaleError } from "@/lib/solana/atomicSale";
 import { buildBuyTransaction, reconcileListing } from "@/lib/solana/market";
+import { MARKET_FEE_PCT, buyerTotalUsd } from "@/lib/pricing/fee";
 import { UnsafeTransactionError } from "@/lib/solana/verifySaleTx";
 import { actionError, actionJson, actionOptions, appUrl } from "@/lib/http/actions";
 import { clientIp, rateLimit } from "@/lib/http/rateLimit";
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/actions/clai
   const forSale = c.status === "listed" && p.askUsd !== null;
   const description = [
     `${p.hackName} hack claim${p.demo ? " (demo)" : ""}. Verified loss ${usd(p.claimUsd)}, priced with CoinGecko data.`,
-    forSale ? `Ask ${usd(p.askUsd)} test USDC${p.fairValueUsd ? ` (Owed's fair-value estimate ${usd(p.fairValueUsd)})` : ""}.` : "Not for sale right now.",
+    forSale ? `Ask ${usd(p.askUsd)} test USDC + ${MARKET_FEE_PCT}% Owed fee (${usd(buyerTotalUsd(p.askUsd!))} total)${p.fairValueUsd ? ` (Owed's fair-value estimate ${usd(p.fairValueUsd)})` : ""}.` : "Not for sale right now.",
     p.pqSigned ? "Post-quantum signed Claim Passport." : "",
     "Devnet only: test USDC. Not financial advice. Not a legal transfer of claims.",
   ].filter(Boolean).join(" ");
@@ -35,13 +36,13 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/actions/clai
     icon: `${base}/api/actions/claim/${id}/image`,
     title: `Owed claim ${id} · ${p.hackName} hack`,
     description,
-    label: forSale ? `Buy for ${usd(p.askUsd)}` : c.status === "bought" ? "Sold" : "Not for sale",
+    label: forSale ? `Buy for ${usd(buyerTotalUsd(p.askUsd!))}` : c.status === "bought" ? "Sold" : "Not for sale",
     disabled: !forSale,
     ...(forSale
       ? {
           links: {
             actions: [
-              { type: "transaction", label: `Buy this claim (${usd(p.askUsd)} test USDC)`, href: `/api/actions/claim/${id}` },
+              { type: "transaction", label: `Buy this claim (${usd(buyerTotalUsd(p.askUsd!))} test USDC incl. fee)`, href: `/api/actions/claim/${id}` },
               { type: "post", label: "Get 1,000 test USDC (free)", href: "/api/actions/faucet" },
             ],
           },
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/actions/cla
     return actionJson({
       type: "transaction",
       transaction: built.transactionBase64,
-      message: `Buying ${id} for ${usd(built.askUsdc)} test USDC. The claim token and the payment move in one transaction.`,
+      message: `Buying ${id}: ${usd(built.askUsdc)} to the seller + ${usd(built.feeUsdc)} Owed fee (${usd(built.totalUsdc)} test USDC). The claim token and the payment move in one transaction.`,
       links: { next: { type: "post", href: `/api/actions/claim/${id}/done` } },
     });
   } catch (e) {
