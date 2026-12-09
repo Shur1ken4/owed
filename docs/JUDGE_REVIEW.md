@@ -32,10 +32,33 @@ Scores are out of 10: **today** is what a judge would see if we submitted now, *
 | Gap | Who | Status |
 |---|---|---|
 | No live URL | Shurik deploys on Vercel; I verify | Waiting |
-| Analyst key not set (wallet endpoints, old history) | Shurik claims key; I verify | Waiting (claim by Dec 12) |
+| Analyst key not set (wallet endpoints, old history) | Shurik claims key; I verify | **Done** (key set Dec 9; wallet endpoints and 2022 history verified live) |
 | No demo video | Shurik records from `docs/DEMO_SCRIPT.md` | Script ready |
 | Unknown links showed the plain Next.js 404 | Me | **Fixed**: branded "VOID" ticket for unknown pages, claims and passports |
 | Landing felt static | Me | **Fixed**: hero ticket tilts towards the pointer and floats, PAID stamp lands a beat late, receipt-tape ticker of real incidents, recovery bars fill in, sections fade in on scroll. All motion is off for users with "reduce motion" set. |
 | CoinGecko endpoints built but unused (top holders, pool trades) | Me, after the key | Add DFX holder concentration once the key lets me test it live; never blind |
 | Screenshots show the dev badge | Me, after deploy | Retake on the live site |
 | No real users yet | Shurik | Ask 2–3 Drift victims (DMs / Drift Discord) to try it |
+
+## Second pass (Dec 9): security audit, competitors, business model
+
+**Competitors.** Of the track's 267 submissions, the public repos we found are screeners, LP planners, backtesters,
+execution reports and AI research agents (mostly the track's example ideas). None is a claims marketplace. The best of
+them share three habits we now match or must match: a **live URL at the top** (still waiting on our deploy), a
+**headline finding with real numbers and a timestamp** (added: Owed bid vs DEX exit by claim size), and **one-command
+tests** (CI added: type check, lint, 123 unit tests, secret scan on every push).
+
+**Security audit, as an attacker.**
+| Finding | Severity | Status |
+|---|---|---|
+| Fresh wallets could mint unlimited demo claims (each costs treasury devnet SOL) and drain the demo; the "daily payout cap" in SECURITY.md wasn't implemented | High (availability during judging) | **Fixed**: global UTC-day budgets for demo claims, real claims and instant sales, tested |
+| `/confirm` trusted "the tx touched these accounts" rather than the money that moved | Medium | **Fixed**: requires the claimant's USDC to rise by exactly the stored bid; forgery attack in `scripts/sale-e2e.ts` |
+| Ask prices like 619.20 rejected by float rounding | Low (bug) | **Fixed** + tests |
+| Secrets in git history or the browser bundle | Checked | None: real key values appear 0 times in history and 0 times in `.next/static` |
+| Dependencies | Checked | 15 moderate advisories in wallet-adapter transitive deps (uuid, etc.), no fix available, no critical |
+
+**Numbers honesty.** For small Drift claims, selling DFX on the DEX beats Owed's bid; the offer screen now says so
+("Honest tip"), and the README shows where Owed wins (claims above ~$100k, and incidents with no recovery token).
+
+**Business model.** 0% for sellers, 2% buyer fee inside the atomic buy tx (verified before the escrow co-signs, e2e on
+devnet), spread on pool purchases. See `docs/BUSINESS_MODEL.md`.

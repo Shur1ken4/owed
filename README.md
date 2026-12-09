@@ -1,5 +1,7 @@
 # Owed — get paid today for money you lost in a hack
 
+[![CI](https://github.com/Shur1ken4/owed/actions/workflows/ci.yml/badge.svg)](https://github.com/Shur1ken4/owed/actions/workflows/ci.yml)
+
 When a crypto protocol is hacked, victims are left holding a **claim**: a right to maybe get some money back, someday.
 Recovery can take years and pay cents on the dollar. **Owed lets victims prove their loss, see what the claim is worth,
 and sell it in about a minute** — to Owed's instant bid, or to anyone via a shared **Blink**. Every loss is rebuilt from
