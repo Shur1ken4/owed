@@ -4,6 +4,7 @@ import { base58 } from "@metaplex-foundation/umi/serializers";
 import { z } from "zod";
 import { getClaim, markSold } from "@/lib/claims/store";
 import { isClaimSettled } from "@/lib/solana/atomicSale";
+import { tokenDelta } from "@/lib/solana/tokenDelta";
 import { findAssociatedTokenPda } from "@metaplex-foundation/mpl-toolbox";
 import { explorerTx, requiredPublicKey, treasuryUmi } from "@/lib/solana/config";
 import { clientIp, rateLimit } from "@/lib/http/rateLimit";
@@ -43,6 +44,11 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
     const [treasuryUsdc] = findAssociatedTokenPda(umi, { mint: requiredPublicKey("TEST_USDC_MINT"), owner: umi.identity.publicKey });
     if (!keys.includes(claim.asset) || !keys.includes(umi.identity.publicKey.toString()) || !keys.includes(publicKey(claim.owner).toString()) || !keys.includes(treasuryUsdc.toString())) {
       return fail(400, "That transaction is not the sale of this claim."); // a sale always moves treasury USDC
+    }
+    // The money must actually have moved: the claimant's test-USDC account went up by exactly the stored bid.
+    const [claimantUsdc] = findAssociatedTokenPda(umi, { mint: requiredPublicKey("TEST_USDC_MINT"), owner: publicKey(claim.owner) });
+    if (tokenDelta(keys, tx.meta.preTokenBalances, tx.meta.postTokenBalances, claimantUsdc.toString()) !== BigInt(claim.bidUsdcBaseUnits)) {
+      return fail(400, "That transaction did not pay this claim's offer.");
     }
     if (!(await isClaimSettled(claim))) return fail(409, "The claim token has not reached Owed yet.");
     await markSold(id, signature);

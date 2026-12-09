@@ -4,6 +4,7 @@ import { ClaimError, createClaim } from "@/lib/claims/create";
 import { isDemoVictim } from "@/lib/claims/demo";
 import { claimsSupported, getHack } from "@/lib/hacks";
 import { clientIp, rateLimit } from "@/lib/http/rateLimit";
+import { withinDailyCap } from "@/lib/http/dailyCap";
 import { BASE58, fail, json, readJson } from "@/lib/http/respond";
 import { PassportError } from "@/lib/passport/build";
 import { PassportBusyError } from "@/lib/passport/create";
@@ -44,6 +45,10 @@ export async function POST(req: NextRequest) {
   } catch (e) {
     if (e instanceof ProofError) return fail(401, "Please sign the request with your wallet again.");
     throw e;
+  }
+  // Global daily budget (minting costs the treasury devnet SOL); checked after the proof so junk can't burn it.
+  if (!(await withinDailyCap(b.demoVictim ? "demoClaims" : "realClaims"))) {
+    return fail(429, "Owed has reached today's limit for new claims on devnet. Please try again tomorrow (UTC).");
   }
   try {
     const r = await createClaim({ hack, owner: b.wallet, lossWallet: b.demoVictim ?? b.wallet, demo: Boolean(b.demoVictim) });

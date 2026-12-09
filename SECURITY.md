@@ -95,7 +95,7 @@ The treasury key co-signs a transaction that pays USDC out. An attacker wants it
 4. **Recent blockhash only — never durable nonces.** A partially signed transaction must expire in ~60–90s. (The Drift hack itself was done with pre-signed durable-nonce transactions.)
 5. **One sale per claim:** state machine `open → pending(until blockhash expiry) → sold`, with an atomic compare-and-set in the store. Mark `sold` only after confirming the transaction **on-chain** (signature status + the expected balance changes), never because the client says so.
 6. **Simulate before returning**; refuse if simulation fails or shows unexpected balance changes.
-7. **Caps:** bid ≤ per-claim cap, ≤ treasury balance, and a daily payout cap. Fail closed.
+7. **Caps:** bid ≤ per-claim cap, ≤ treasury balance, and a global daily limit on instant sales (`lib/http/dailyCap.ts`). Fail closed.
 8. Rate-limit per IP and per wallet. `assertDevnet()` first.
 - Tests: tampered amount, swapped mint, extra instruction, replay of a signed tx, double-sell race (two parallel requests), expired blockhash, wrong owner of the claim token.
 
@@ -221,6 +221,9 @@ Scripted end-to-end on devnet (`scripts/http-market.ts`, fresh wallets) — all 
 | Buy after sold / instant-sell after P2P sale | 409 / 409 |
 | Fake "done" callback crediting another wallet | 409 — the chain must show the NFT with that wallet |
 | Faucet drain | 1 drip per wallet per UTC day, 10/hour per IP, 150/day global; failed drips don't burn the wallet's turn |
+| Treasury drain with thousands of fresh wallets (Dec 9 audit) | Global UTC-day budgets: 200 demo claims (each mint costs treasury SOL), 1,000 real claims, 150 instant sales (`lib/http/dailyCap.ts`, tested). Before this, only per-IP/per-wallet limits existed, and the "daily payout cap" in §98 wasn't implemented |
+| Passing off another tx as an instant sale (Dec 9 audit) | `/confirm` now also requires the claimant's test-USDC balance to have risen by exactly the stored bid in that tx (`tokenDelta`, tested; e2e `scripts/sale-e2e.ts`) |
+| Marketplace fee tampering (Dec 9) | Buy tx must contain exactly one USDC transfer of the ask to the seller and exactly one of the 2% fee to Owed's account; anything else is refused before the escrow co-signs (`verifyBuyMessage` tests) |
 | Seller sold the recovery tokens behind the claim after listing | Re-checked at buy time → 409 |
 
 Also fixed while testing: the JSON store treated a stored `0` as "missing" (crashed the faucet counter; regression test

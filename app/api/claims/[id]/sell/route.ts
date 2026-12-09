@@ -8,6 +8,7 @@ import { LIMITS } from "@/lib/solana/config";
 import { UnsafeTransactionError } from "@/lib/solana/verifySaleTx";
 import { ProofError, verifyWalletProof } from "@/lib/solana/walletProof";
 import { clientIp, rateLimit } from "@/lib/http/rateLimit";
+import { withinDailyCap } from "@/lib/http/dailyCap";
 import { BASE58, CLAIM_ID, fail, json, readJson } from "@/lib/http/respond";
 
 const Body = z
@@ -44,6 +45,8 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/claims/[id]
     if (e instanceof ProofError) return fail(401, "Please sign the request with your wallet again.");
     throw e;
   }
+
+  if (!(await withinDailyCap("instantSales"))) return fail(429, "Owed's pool has reached today's limit of instant purchases on devnet. List the claim instead, or try tomorrow (UTC).");
 
   const reserved = await reserveForSale(id, Date.now() + LIMITS.pendingSaleMs);
   if (reserved === "not_found") return fail(404, "Claim not found.");
