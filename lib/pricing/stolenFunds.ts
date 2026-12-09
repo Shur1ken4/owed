@@ -110,6 +110,15 @@ async function valueWallet(w: AttackerWallet, nativePrices: Record<string, numbe
   }
 }
 
+/** Honest coverage note: says exactly why a wallet isn't valued (no key vs. network not covered). */
+export function stolenFundsNote(coverage: StolenFunds["coverage"], proKey: boolean, uncovered: string[]): string {
+  const moved = " Funds already moved to unpublished addresses are not counted.";
+  if (coverage === "all_tokens") return "All token balances of the published attacker wallets, valued live by CoinGecko." + moved;
+  if (!proKey) return "Native coin balances only (ETH/SOL) priced by CoinGecko. Full token balances need the CoinGecko Analyst plan wallet endpoint." + moved;
+  const nets = uncovered.length ? uncovered.map((n) => n.toUpperCase()).join(", ") : "some";
+  return `All token balances valued live by CoinGecko where its wallet data reaches. ${nets} wallets aren't covered yet, so they show Unavailable rather than a guess.` + moved;
+}
+
 export async function stolenFunds(hack: Hack): Promise<StolenFunds> {
   const wallets = hack.attacker_wallets.filter((w) => w.verified);
   let nativePrices: Record<string, number> = {};
@@ -130,9 +139,6 @@ export async function stolenFunds(hack: Hack): Promise<StolenFunds> {
     coverage,
     walletsValued: valued.length,
     wallets: values,
-    note:
-      coverage === "all_tokens"
-        ? "All token balances of the published attacker wallets, valued live by CoinGecko."
-        : "Native coin balances only (ETH/SOL) priced by CoinGecko. Full token balances need the CoinGecko Analyst plan wallet endpoint. Funds already moved to unpublished addresses are not counted.",
+    note: stolenFundsNote(coverage, hasProKey(), [...new Set(values.filter((v) => v.coverage === "unavailable").map((v) => v.network))]),
   };
 }
