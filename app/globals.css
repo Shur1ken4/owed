@@ -21,6 +21,25 @@
   --blush: #f7e2d3;      /* the one warm accent surface (used sparingly) */
 }
 
+/* Night scope: the landing hero (the moment of loss). Same tokens, night values, so every
+   component re-themes itself. Scroll then passes through the dawn band into the paper page. */
+.night {
+  --paper: #0c0b10;
+  --surface: #16151d;
+  --surface-2: #201e29;
+  --line: rgba(255, 255, 255, 0.1);
+  --ink: #f4f1ea;
+  --text: #f4f1ea;
+  --text-muted: #a9a4b4;
+  --text-faint: #8a8596;
+  --mint: #5fe3a6;
+  --violet: #a99bff;
+  --amber: #ffc163;
+  --coral: #ff7f72;
+  --stamp: #5fe3a6;
+  color: var(--text);
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -225,4 +244,50 @@ body {
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--text-faint);
+}
+
+/* Night hero glow: faint red alarm + violet, instead of the warm daytime wash. */
+.night .owed-wash {
+  background:
+    radial-gradient(40% 45% at 72% 38%, rgba(255, 90, 80, 0.16), transparent 70%),
+    radial-gradient(35% 40% at 25% 60%, rgba(120, 100, 255, 0.16), transparent 70%);
+}
+
+/* Dawn band: night → sunrise → paper. --p (0..1) is scroll progress set by <Dawn/>. */
+.owed-dawn {
+  background: linear-gradient(to bottom, #0c0b10 0%, #17141f 18%, #2e2438 34%, #6e4a57 50%, #d79b80 66%, #f0d6c2 80%, var(--paper) 100%);
+}
+.owed-sun {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: min(1000px, 160vw);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 240, 220, 0.95) 0%, rgba(255, 205, 165, 0.5) 28%, rgba(255, 180, 150, 0) 62%);
+  transform: translate(-50%, calc(35% - var(--p, 1) * 40%));
+  opacity: calc(0.15 + var(--p, 1) * 0.85);
+  pointer-events: none;
+}
+.owed-dawn-in {
+  opacity: clamp(0, calc((var(--p, 1) - 0.12) * 3.5), 1);
+  transform: translateY(calc((1 - min(1, var(--p, 1) * 1.6)) * 40px));
+}
+@keyframes owed-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+.owed-nudge { animation: owed-nudge 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .owed-nudge { animation: none; }
+  .owed-sun { transform: translate(-50%, -5%); opacity: 1; }
+  .owed-dawn-in { opacity: 1; transform: none; }
+}
+
+/* In the dawn band the PAID stamp lands when you scroll into the light (driven by --p, not a timer). */
+.owed-dawn .owed-stamp-late {
+  animation: none;
+  opacity: clamp(0, calc((var(--p, 1) - 0.7) * 8), 1);
+  scale: calc(1.6 - clamp(0, calc((var(--p, 1) - 0.7) * 8), 1) * 0.6);
+  transition: opacity 120ms, scale 120ms;
 }

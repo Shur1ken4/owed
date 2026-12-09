@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeaderShell } from "./HeaderShell";
 import { Logo } from "./Logo";
 import { StatusPill } from "./ui";
 import { WalletButton } from "./WalletButton";
@@ -11,7 +12,7 @@ const nav = [
 
 export function TopBar() {
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
+    <HeaderShell>
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center gap-6 px-4 sm:px-6">
         <Link href="/" className="focus-visible:outline-2 focus-visible:outline-violet" aria-label="Owed home">
           <Logo />
@@ -28,7 +29,7 @@ export function TopBar() {
           <WalletButton />
         </div>
       </div>
-    </header>
+    </HeaderShell>
   );
 }
 

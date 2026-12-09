@@ -16,7 +16,7 @@ export function WalletButton({ big = false }: { big?: boolean }) {
 
   const installed = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   const cls = big
-    ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-ink px-6 font-semibold text-white hover:bg-ink/85"
+    ? "inline-flex h-12 w-full items-center justify-center rounded-full bg-ink px-6 font-semibold text-paper hover:bg-ink/85"
     : "inline-flex h-10 items-center rounded-full border border-ink/15 bg-surface/60 px-4 text-sm font-semibold text-text hover:bg-surface";
 
   if (publicKey) {

@@ -6,6 +6,11 @@
 > hero with live data cards floating around the headline (inspired by Steep via refero.design, plus Mercury/Coinbase/Cohere discipline).
 > Colour **meanings** below still hold (mint = received, coral = lost, amber = estimate, violet = verification/PQ, PAID stamp);
 > only the values changed to deep inks that read on paper. Tokens live in `app/globals.css`.
+> **Landing story (Dec 9): night → dawn → day.** The visitor just lost money, so the landing opens in the dark (`.night` token
+> scope: same tokens, night values; red alarm glow, live loss numbers, incident tape). Scrolling ("See the way out") passes
+> through a sunrise band ("There's a way out.") where a light rises and the PAID stamp lands on the sample claim, then the
+> page settles into paper/daylight for how it works, incidents and trust. The header follows (dark over dark areas).
+> References: Apple's black-stage hero, Brex's dark/light bookends, Steep's paper. Reduced motion: static, fully lit.
 
 
 > For Claude Code. Read with `CLAUDE.md`. Build the UI exactly to this spec; if something here conflicts with

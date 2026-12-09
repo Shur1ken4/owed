@@ -3,7 +3,7 @@
  * Small motion helpers (DESIGN.md §4). No animation library: CSS + a few lines of JS.
  * Everything degrades to static under prefers-reduced-motion.
  */
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -73,5 +73,41 @@ export function Reveal({ children, className = "", delay = 0 }: { children: Reac
     <div ref={ref} className={`owed-reveal ${className}`} style={delay ? { transitionDelay: `${delay}ms` } : undefined}>
       {children}
     </div>
+  );
+}
+
+/** Dawn band: exposes scroll progress through it as the CSS variable --p (0 → 1). Static (p = 1) with reduced motion. */
+export function Dawn({ children, className = "", id }: { children: ReactNode; className?: string; id?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.setProperty("--p", "1");
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const p = Math.min(1, Math.max(0, (vh - r.top) / (r.height * 0.85)));
+        el.style.setProperty("--p", p.toFixed(3));
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return (
+    <section ref={ref} id={id} className={`owed-dawn relative overflow-hidden ${className}`} style={{ "--p": 0 } as CSSProperties}>
+      {children}
+    </section>
   );
 }

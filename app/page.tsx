@@ -2,7 +2,7 @@ import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { Ticket } from "@/components/Ticket";
-import { Reveal, TiltCard } from "@/components/motion";
+import { Dawn, Reveal, TiltCard } from "@/components/motion";
 import { Arrow, ButtonLink, Card, ChainChip, CoinGeckoAttribution, ExtLink, Legend, RecoveryBar, StatusPill } from "@/components/ui";
 import { claimsSupported, HACKS } from "@/lib/hacks";
 import { PAST_LOSSES, PAST_LOSSES_SOURCE } from "@/lib/hacks/pastLosses";
@@ -128,7 +128,7 @@ function IncidentTape() {
     </ul>
   );
   return (
-    <section aria-label="Incidents tracked" className="owed-tape relative -mx-4 overflow-hidden border-y border-dashed border-line bg-surface/60 py-3 sm:-mx-6">
+    <section aria-label="Incidents tracked" className="owed-tape relative overflow-hidden border-y border-dashed border-line bg-surface/60 py-3">
       <div className="owed-tape-track flex w-max">
         {row(false)}
         {row(true)}
@@ -277,40 +277,59 @@ async function HeroArtifacts() {
 export default function Home() {
   const totalTracked = HACKS.reduce((a, h) => a + h.total_loss_usd.value, 0);
   return (
-    <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-      {/* Hero: centred serif headline, live data artifacts floating around it, the IOU ticket as the product */}
-      <section className="relative pt-16 pb-12 text-center md:pt-24">
-        <div className="owed-wash pointer-events-none absolute inset-x-[-10%] top-0 -z-10 h-[620px]" aria-hidden />
-        <Suspense fallback={null}>
-          <HeroArtifacts />
-        </Suspense>
-        <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-text-muted backdrop-blur">
-          <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden /> Hack claims → USDC, on Solana
-        </span>
-        <h1 className="mx-auto mt-8 max-w-3xl t-display">
-          Hacked?
-          <br />
-          <em className="text-mint">Get paid today.</em>
-        </h1>
-        <p className="mx-auto mt-6 max-w-md text-lg text-text-muted">Sell your hack claim in about a minute. Every number priced by CoinGecko.</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/claim/new">
-            Check my claim <Arrow />
-          </ButtonLink>
-          <ButtonLink href="/board" variant="ghost">
-            Buy claims
-          </ButtonLink>
-        </div>
-        <p className="mt-6 text-xs text-text-faint">Devnet demo · test USDC · not financial advice</p>
-        <div className="mx-auto mt-16 w-full max-w-md text-left">
-          <Suspense fallback={<SampleTicketFallback />}>
-            <SampleTicket />
+    <>
+      {/* 1. Night: the moment of loss. Dark hero, live loss data, the incident tape. */}
+      <section data-night className="night relative overflow-hidden bg-paper text-text">
+        <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1200px] flex-col items-center justify-center px-4 pt-16 pb-10 text-center sm:px-6">
+          <div className="owed-wash pointer-events-none absolute inset-x-[-10%] top-0 h-[620px]" aria-hidden />
+          <Suspense fallback={null}>
+            <HeroArtifacts />
           </Suspense>
+          <span className="relative inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-text-muted backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden /> {usd(totalTracked, { compact: true })} lost in the hacks we track
+          </span>
+          <h1 className="relative mx-auto mt-8 max-w-3xl t-display">
+            Hacked?
+            <br />
+            <em className="text-mint">Get paid today.</em>
+          </h1>
+          <p className="relative mx-auto mt-6 max-w-md text-lg text-text-muted">Sell your hack claim for USDC in about a minute. Every number priced by CoinGecko.</p>
+          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/claim/new">
+              Check my claim <Arrow />
+            </ButtonLink>
+            <ButtonLink href="/board" variant="ghost">
+              Buy claims
+            </ButtonLink>
+          </div>
+          <p className="relative mt-6 text-xs text-text-faint">Devnet demo · test USDC · not financial advice</p>
+          <a href="#dawn" className="relative mt-14 inline-flex flex-col items-center gap-2 text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-violet">
+            See the way out
+            <svg viewBox="0 0 20 20" className="owed-nudge h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden><path d="M5 8l5 5 5-5" /></svg>
+          </a>
         </div>
+        <IncidentTape />
       </section>
 
-      <IncidentTape />
+      {/* 2. Dawn: scrolling out of the night, a light rises and the claim gets paid. */}
+      <Dawn id="dawn" className="scroll-mt-16">
+        <div data-night className="pointer-events-none absolute inset-x-0 top-0 h-[42%]" aria-hidden />
+        <div className="owed-sun" aria-hidden />
+        <div className="relative mx-auto flex w-full max-w-[1200px] flex-col items-center px-4 pt-32 pb-24 text-center sm:px-6 md:pt-44">
+          <div className="owed-dawn-in">
+            <p className="t-eyebrow !text-white/60">Your claim still has value</p>
+            <h2 className="mt-4 t-h1 text-white">There&apos;s a way out.</h2>
+          </div>
+          <div className="mx-auto mt-[22rem] w-full max-w-md text-left md:mt-[26rem]">
+            <Suspense fallback={<SampleTicketFallback />}>
+              <SampleTicket />
+            </Suspense>
+          </div>
+        </div>
+      </Dawn>
 
+      {/* 3. Day: how it works, incidents, trust, track record. */}
+      <main className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
       {/* Numbers */}
       <section aria-label="Owed in numbers" className="grid grid-cols-3 divide-x divide-line border-b border-line py-16 text-center md:py-24">
         {[
@@ -386,6 +405,7 @@ export default function Home() {
       </section>
 
       <PastLosses />
-    </main>
+      </main>
+    </>
   );
 }

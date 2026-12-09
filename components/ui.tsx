@@ -15,7 +15,7 @@ const btn = (v: Variant, full?: boolean) =>
     "inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-base font-semibold transition-colors duration-150",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet",
     "aria-disabled:pointer-events-none aria-disabled:opacity-40 disabled:opacity-40",
-    v === "primary" && "bg-ink text-white hover:bg-ink/85",
+    v === "primary" && "bg-ink text-paper hover:bg-ink/85",
     v === "secondary" && "bg-violet text-white hover:bg-violet/90",
     v === "ghost" && "border border-ink/15 bg-surface/60 text-text hover:bg-surface",
     full && "w-full",

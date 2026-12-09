@@ -62,7 +62,7 @@ function Stepper({ step }: { step: number }) {
       <ol className="hidden gap-2 sm:flex">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i + 1 === step ? "step" : undefined} className={`flex flex-1 items-center gap-2 rounded-full border px-4 py-2 text-sm ${i + 1 === step ? "border-ink bg-surface text-text" : i + 1 < step ? "border-line text-mint" : "border-line text-text-faint"}`}>
-            <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-xs font-bold ${i + 1 < step ? "bg-mint text-white" : i + 1 === step ? "bg-ink text-white" : "bg-surface-2"}`}>{i + 1 < step ? "✓" : i + 1}</span> {s}
+            <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-xs font-bold ${i + 1 < step ? "bg-mint text-white" : i + 1 === step ? "bg-ink text-paper" : "bg-surface-2"}`}>{i + 1 < step ? "✓" : i + 1}</span> {s}
           </li>
         ))}
       </ol>
