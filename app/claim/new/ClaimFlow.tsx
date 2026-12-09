@@ -71,7 +71,7 @@ function Stepper({ step }: { step: number }) {
 }
 
 function ErrorBox({ msg }: { msg: string }) {
-  return <p role="alert" className="mt-4 rounded-[14px] border border-coral/50 bg-surface-2 p-4 text-sm text-coral">{msg}</p>;
+  return <p role="alert" className="mt-4 rounded-xl border border-coral/50 bg-surface-2 p-4 text-sm text-coral">{msg}</p>;
 }
 
 function CountUp({ value }: { value: number }) {
@@ -237,7 +237,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
   const header = (
     <div className="mb-6 pt-10">
       <Link href={`/hack/${hack.id}`} className="text-sm text-violet hover:underline">← {hack.name} recovery outlook</Link>
-      <h1 className="mt-2 font-display text-[32px] font-bold sm:text-[44px]">Sell your {hack.name} claim</h1>
+      <h1 className="mt-2 t-h1">Sell your {hack.name} claim</h1>
     </div>
   );
 
@@ -245,18 +245,18 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
     <div className="pb-10">
       {header}
       <Stepper step={step} />
-      <div aria-live="polite">{busy && <p className="mb-4 rounded-[14px] bg-surface-2 p-4 text-sm text-text-muted" role="status">{busy}</p>}</div>
+      <div aria-live="polite">{busy && <p className="mb-4 rounded-xl bg-surface-2 p-4 text-sm text-text-muted" role="status">{busy}</p>}</div>
 
       {step === 1 && (
         <Card>
-          <h2 className="font-display text-xl font-bold">Connect your wallet</h2>
+          <h2 className="t-h3">Connect your wallet</h2>
           <p className="mt-1 text-sm text-text-muted">It receives your claim and payout. Signing only proves it&apos;s yours.</p>
           <div className="mt-5 max-w-xs">
             <WalletButton big />
           </div>
           <fieldset className="mt-6 space-y-3">
             <legend className="mb-2 text-sm font-semibold">Whose loss?</legend>
-            <label className="flex cursor-pointer gap-3 rounded-[14px] border border-line bg-surface-2 p-4 has-[:checked]:border-violet">
+            <label className="flex cursor-pointer gap-3 rounded-xl border border-line bg-surface-2 p-4 has-[:checked]:border-violet">
               <input type="radio" name="mode" checked={mode === "own"} onChange={() => setMode("own")} className="mt-1 accent-[var(--violet)]" />
               <span>
                 <span className="font-semibold">My wallet was hit</span>
@@ -268,13 +268,13 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
               </span>
             </label>
             {demos.length > 0 && (
-              <label className="flex cursor-pointer gap-3 rounded-[14px] border border-line bg-surface-2 p-4 has-[:checked]:border-violet">
+              <label className="flex cursor-pointer gap-3 rounded-xl border border-line bg-surface-2 p-4 has-[:checked]:border-violet">
                 <input type="radio" name="mode" checked={mode === "demo"} onChange={() => setMode("demo")} className="mt-1 accent-[var(--violet)]" />
                 <span className="min-w-0">
                   <span className="font-semibold">Try a real victim&apos;s public loss</span> <StatusPill kind="estimate">Demo</StatusPill>
                   <span className="block text-sm text-text-muted">No hacked wallet? Your claim is labelled DEMO.</span>
                   {mode === "demo" && (
-                    <select value={demoWallet} onChange={(e) => setDemoWallet(e.target.value)} aria-label="Demo victim wallet" className="mt-3 w-full rounded-[14px] border border-line bg-surface px-3 py-2 text-sm">
+                    <select value={demoWallet} onChange={(e) => setDemoWallet(e.target.value)} aria-label="Demo victim wallet" className="mt-3 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm">
                       {demos.map((d) => (
                         <option key={d.wallet} value={d.wallet}>{d.label} · {d.wallet.slice(0, 4)}…{d.wallet.slice(-4)}</option>
                       ))}
@@ -298,11 +298,11 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
         <div className="space-y-6">
           <Ticket hackName={`${hack.name} hack`} date={hack.date} chain={hack.chain} claimId={demo ? "DEMO · not yet minted" : "Not yet minted"} loss={usd(loss.totalUsd === null ? null : Number(loss.totalUsd))} offer="Next step" offerLabel="Owed's offer" caption={demo ? "Demo — a real public victim's loss" : "Your Claim Passport"} />
           <Card>
-            <h2 className="font-display text-xl font-bold">Your verified loss</h2>
+            <h2 className="t-h3">Your verified loss</h2>
             <p className="mt-1 text-sm text-text-muted">
               Wallet <AddressMono address={loss.wallet} href={`https://solscan.io/account/${loss.wallet}`} /> {demo && <StatusPill kind="estimate">Demo victim</StatusPill>}
             </p>
-            <div className="mt-4 overflow-x-auto rounded-[14px] border border-line">
+            <div className="mt-4 overflow-x-auto rounded-xl border border-line">
               <table className="w-full min-w-[620px] text-left text-sm tabular-nums">
                 <thead className="bg-surface-2 text-xs text-text-muted">
                   <tr>
@@ -329,7 +329,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
             </div>
             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-sm text-text-muted">Verified loss</span>
-              <span className="font-display text-[32px] font-bold tabular-nums text-coral">{loss.totalUsd === null ? "Unavailable" : usd(Number(loss.totalUsd))}</span>
+              <span className="t-figure text-coral">{loss.totalUsd === null ? "Unavailable" : usd(Number(loss.totalUsd))}</span>
             </div>
             <ul className="mt-3 space-y-1 text-sm">
               {loss.sourceTxs.map((t) => (
@@ -337,7 +337,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
               ))}
             </ul>
             {loss.warnings.length > 0 && (
-              <div className="mt-4 rounded-[14px] border border-amber/50 bg-surface-2 p-4 text-sm text-amber">
+              <div className="mt-4 rounded-xl border border-amber/50 bg-surface-2 p-4 text-sm text-amber">
                 <ul className="list-disc space-y-1 pl-4">{loss.warnings.map((w) => <li key={w}>{w}</li>)}</ul>
               </div>
             )}
@@ -355,30 +355,30 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
       {step === 3 && offer && (
         <div className="space-y-6">
           <Card>
-            <h2 className="font-display text-xl font-bold">Your offer</h2>
+            <h2 className="t-h3">Your offer</h2>
             <p className="mt-1 text-sm text-text-muted">For a claim of <strong className="text-text">{usd(offer.claimUsd)}</strong>.{offer.heldNote && <span className="text-amber"> {offer.heldNote}</span>}</p>
             {!offer.quote ? (
               <ErrorBox msg="No sellable claim left for this wallet." />
             ) : (
               <>
                 <div className="mt-5 grid gap-4 md:grid-cols-3">
-                  <div className="rounded-[20px] border border-mint/60 bg-surface-2 p-5">
+                  <div className="rounded-2xl border border-mint/60 bg-surface-2 p-5">
                     <div className="text-sm text-text-muted">Owed pays you now</div>
-                    <div className="font-display text-[40px] font-bold tabular-nums text-mint">{usd(offer.quote.owed.bidUsd)}</div>
+                    <div className="t-figure-lg text-mint">{usd(offer.quote.owed.bidUsd)}</div>
                     <p className="text-sm text-text-muted">In one Solana transaction, about 60 seconds. You give up future recoveries on this claim.</p>
                   </div>
-                  <div className="rounded-[20px] border border-line bg-surface p-5">
+                  <div className="rounded-2xl border border-line bg-surface p-5">
                     <div className="flex items-center gap-2 text-sm text-text-muted">Selling on DEX gets about <StatusPill kind="estimate" /></div>
-                    <div className="font-display text-[32px] font-bold tabular-nums">{offer.quote.dex ? usd(offer.quote.dex.proceedsUsd) : "Unavailable"}</div>
+                    <div className="t-figure">{offer.quote.dex ? usd(offer.quote.dex.proceedsUsd) : "Unavailable"}</div>
                     <p className="text-sm text-text-muted">{offer.quote.dex ? `${offer.quote.dex.priceImpactPct.toFixed(1)}% lost to slippage on thin pools.` : hack.recoveryToken ? "No active pools to sell into." : "No recovery token trades for this incident — Owed is the only exit."}</p>
                   </div>
-                  <div className="rounded-[20px] border border-line bg-surface p-5">
+                  <div className="rounded-2xl border border-line bg-surface p-5">
                     <div className="flex items-center gap-2 text-sm text-text-muted">If you wait (scenarios) <StatusPill kind="assumption" /></div>
-                    <div className="font-display text-[28px] font-bold tabular-nums">{usd(offer.quote.hold.lowUsd)} – {usd(offer.quote.hold.highUsd)}</div>
+                    <div className="t-figure">{usd(offer.quote.hold.lowUsd)} – {usd(offer.quote.hold.highUsd)}</div>
                     <p className="text-sm text-text-muted">From &ldquo;nothing more is recovered&rdquo; to &ldquo;everything is&rdquo;. Could take years.{offer.quote.redeemNowUsd !== null && <> Redeeming today: {usd(offer.quote.redeemNowUsd)}.</>}</p>
                   </div>
                 </div>
-                <details className="mt-5 rounded-[14px] border border-line p-4 text-sm">
+                <details className="mt-5 rounded-xl border border-line p-4 text-sm">
                   <summary className="cursor-pointer font-semibold">How we priced this</summary>
                   <ul className="mt-3 space-y-1 text-text-muted">
                     <li>Expected recovery (recovered + pledged + frozen + stolen funds still visible, weighted by Owed&apos;s assumptions): <strong className="text-text">{pct(offer.quote.owed.expectedRate * 100, false)}</strong></li>
@@ -413,8 +413,8 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
         <div className="space-y-6">
           <Ticket hackName={`${hack.name} hack`} date={hack.date} chain={hack.chain} claimId={claim.id} loss={usd(claim.verifiedLossUsd)} offer={usd(claim.bidUsd)} offerLabel="Owed paid you" caption={claim.demo ? "Demo claim" : "Your claim"} pqSigned={claim.pqSigned} paid />
           <Card>
-            <h2 className="font-display text-2xl font-bold">Paid. The waiting is our problem now.</h2>
-            <p className="mt-3 font-display text-[40px] font-bold tabular-nums text-mint">+<CountUp value={claim.bidUsd} /> <span className="text-xl">test USDC</span></p>
+            <h2 className="t-h2">Paid. The waiting is our problem now.</h2>
+            <p className="mt-3 t-figure-lg text-mint">+<CountUp value={claim.bidUsd} /> <span className="text-xl">test USDC</span></p>
             <ul className="mt-4 space-y-1 text-sm text-text-muted">
               {sale && <li>Sale (claim token → Owed, USDC → you, one transaction): <ExtLink href={sale.explorer}>View tx</ExtLink></li>}
               {claim.mintExplorer && <li>Claim token minted: <ExtLink href={claim.mintExplorer}>View tx</ExtLink></li>}

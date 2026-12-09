@@ -41,7 +41,7 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
       <div className="space-y-6">
         <div>
           <Link href="/board" className="text-sm text-violet hover:underline">← Claims board</Link>
-          <h1 className="mt-2 font-display text-[32px] font-bold sm:text-[40px]">{p.hackName} hack claim</h1>
+          <h1 className="mt-2 t-h1">{p.hackName} hack claim</h1>
           <div className="mt-2 flex flex-wrap gap-2">
             <StatusPill kind={p.status === "listed" ? "verified" : "neutral"}>{STATUS[p.status]}</StatusPill>
             {p.demo && <StatusPill kind="unverified">Demo claim (real public victim&apos;s loss)</StatusPill>}
@@ -72,8 +72,8 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
         <Card>
           <CardTitle>The numbers</CardTitle>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
-            <dt className="text-text-muted">Verified claim</dt><dd className="font-display text-lg font-bold text-coral">{usd(p.claimUsd)}</dd>
-            {p.askUsd !== null && (<><dt className="text-text-muted">Asking price</dt><dd className="font-display text-lg font-bold text-mint">{usd(p.askUsd)}</dd></>)}
+            <dt className="text-text-muted">Verified claim</dt><dd className="t-h3 text-coral">{usd(p.claimUsd)}</dd>
+            {p.askUsd !== null && (<><dt className="text-text-muted">Asking price</dt><dd className="t-h3 text-mint">{usd(p.askUsd)}</dd></>)}
             <dt className="text-text-muted">Owed&apos;s fair value <StatusPill kind="estimate" /></dt>
             <dd>{usd(p.fairValueUsd)}{p.discountPct !== null && <span className="text-text-muted"> · ask is {p.discountPct >= 0 ? `${p.discountPct.toFixed(1)}% below` : `${Math.abs(p.discountPct).toFixed(1)}% above`} it</span>}</dd>
             <dt className="text-text-muted">Owed&apos;s instant offer</dt><dd>{usd(p.owedBidUsd)}</dd>

@@ -11,10 +11,10 @@ export function VoidTicket({ code, title, children, primary = { href: "/", label
 }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center py-24 text-center">
-      <article className="relative w-full max-w-sm -rotate-2 rounded-[20px] border border-line bg-surface text-left" aria-label={`Voided ticket: ${title}`}>
+      <article className="relative w-full max-w-sm -rotate-2 rounded-2xl border border-line bg-surface text-left" aria-label={`Voided ticket: ${title}`}>
         <div className="p-6 pb-5">
           <div className="mb-2 text-xs uppercase tracking-wider text-text-faint">IOU · not found</div>
-          <h1 className="pr-28 font-display text-xl font-bold">{title}</h1>
+          <h1 className="pr-28 t-h3">{title}</h1>
           <div className="mt-3 break-all font-mono text-sm text-text-muted">{code}</div>
         </div>
         <div className="relative h-0" aria-hidden>

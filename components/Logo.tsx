@@ -22,7 +22,7 @@ export function LogoMark({ className = "h-5 w-auto" }: { className?: string }) {
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 font-display text-xl font-bold lowercase tracking-tight text-text ${className}`}>
+    <span className={`inline-flex items-center gap-2 t-h3 lowercase tracking-tight text-text ${className}`}>
       <LogoMark className="h-7 w-7 text-mint" />
       owed
     </span>

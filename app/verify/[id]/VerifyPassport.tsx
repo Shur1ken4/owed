@@ -175,7 +175,7 @@ export function VerifyPassport({ record, keyInfo }: { record: PassportRecord; ke
             <dt className="text-text-muted">Incident</dt><dd className="font-mono">{body.hack_id}</dd>
             <dt className="text-text-muted">Wallet</dt><dd className="font-mono break-all">{body.claimant_wallet}</dd>
             <dt className="text-text-muted">Evidence</dt><dd>{body.evidence_tier === "protocol_verified" ? "Protocol-verified (recovery token issued)" : "Traced on-chain"}</dd>
-            <dt className="text-text-muted">Verified loss</dt><dd className={`font-display text-xl font-bold ${tampered ? "text-coral" : "text-text"}`}>{usd(Number(body.total_usd))}</dd>
+            <dt className="text-text-muted">Verified loss</dt><dd className={`t-h3 ${tampered ? "text-coral" : "text-text"}`}>{usd(Number(body.total_usd))}</dd>
             <dt className="text-text-muted">Created</dt><dd>{utcDate(body.created_at)} {utcTime(body.created_at)}</dd>
           </dl>
           <div className="mt-5 overflow-x-auto"><table className="w-full min-w-[440px] text-sm">
@@ -195,7 +195,7 @@ export function VerifyPassport({ record, keyInfo }: { record: PassportRecord; ke
           <p className="mt-3 text-xs text-text-muted">{body.source_txs.length} source transaction{body.source_txs.length === 1 ? "" : "s"} on {body.source_txs[0]?.network ?? "chain"}. Prices at the hack time:</p>
           <CoinGeckoAttribution className="mt-1" />
         </Card>
-        <details className="rounded-[20px] border border-line bg-surface p-6">
+        <details className="rounded-2xl border border-line bg-surface p-6">
           <summary className="cursor-pointer font-medium">Exact bytes that were hashed (canonical JSON)</summary>
           <pre className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap break-all font-mono text-xs text-text-muted">{canonical}</pre>
         </details>
@@ -212,7 +212,7 @@ function VerdictBadge({ state }: { state: State }) {
     checking: ["Checking…", "text-text-muted border-line"],
   } as const;
   const [label, cls] = map[state];
-  return <span className={`rounded-full border-2 px-4 py-1 font-display text-2xl font-bold ${cls}`}>{label}</span>;
+  return <span className={`rounded-full border-2 px-4 py-1 t-h2 ${cls}`}>{label}</span>;
 }
 
 function Mark({ state }: { state: State }) {

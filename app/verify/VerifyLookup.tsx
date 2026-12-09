@@ -24,7 +24,7 @@ export function VerifyLookup() {
         placeholder="PP-d019a4e8665d9cf6"
         spellCheck={false}
         autoComplete="off"
-        className="h-12 flex-1 rounded-[14px] border border-line bg-surface px-4 font-mono text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-violet"
+        className="h-12 flex-1 rounded-xl border border-line bg-surface px-4 font-mono text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-violet"
         aria-invalid={id !== "" && !valid}
         aria-describedby="pp-help"
       />

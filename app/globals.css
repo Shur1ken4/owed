@@ -139,3 +139,73 @@ body {
   background-size: 22px 22px;
   mask-image: radial-gradient(ellipse at 70% 40%, #000 10%, transparent 65%);
 }
+
+/* ---------- Type scale (Cohere-style discipline: few sizes, tight display tracking, 8px rhythm) ----------
+   display 48→80 · h1 36→56 · h2 28→40 · h3 20 · figures 28→32 / 32→48 / 40→72 · eyebrow 12 mono caps.
+   Every heading and big number in the app uses one of these; no one-off pixel sizes. */
+@utility t-display {
+  font-family: var(--font-space-grotesk);
+  font-weight: 700;
+  font-size: 48px;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  @media (width >= 40rem) { font-size: 80px; }
+}
+@utility t-h1 {
+  font-family: var(--font-space-grotesk);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  @media (width >= 40rem) { font-size: 56px; }
+}
+@utility t-h2 {
+  font-family: var(--font-space-grotesk);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  @media (width >= 40rem) { font-size: 40px; }
+}
+@utility t-h3 {
+  font-family: var(--font-space-grotesk);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+@utility t-figure {
+  font-family: var(--font-space-grotesk);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 40rem) { font-size: 32px; }
+}
+@utility t-figure-lg {
+  font-family: var(--font-space-grotesk);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 40rem) { font-size: 48px; }
+}
+@utility t-figure-xl {
+  font-family: var(--font-space-grotesk);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  @media (width >= 40rem) { font-size: 72px; }
+}
+@utility t-eyebrow {
+  font-family: var(--font-jetbrains-mono);
+  font-size: 12px;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+}

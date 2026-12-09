@@ -124,7 +124,7 @@ export function ClaimActions({ claim, blinkUrl, actionUrl }: { claim: ClaimView;
 
       {wallet && isSeller && claim.status === "open" && (
         <form
-          className={`rounded-[14px] border p-4 ${wantList ? "border-violet" : "border-line"}`}
+          className={`rounded-xl border p-4 ${wantList ? "border-violet" : "border-line"}`}
           onSubmit={(e) => {
             e.preventDefault();
             if (askOk) void list();
@@ -136,7 +136,7 @@ export function ClaimActions({ claim, blinkUrl, actionUrl }: { claim: ClaimView;
           </p>
           <div className="mt-3 flex flex-col gap-3 sm:flex-row">
             <input id="ask" inputMode="decimal" value={ask} onChange={(e) => setAsk(e.target.value)} aria-invalid={!askOk}
-              className="h-12 rounded-[14px] border border-line bg-surface px-4 font-mono text-text focus-visible:outline-2 focus-visible:outline-violet sm:w-48" />
+              className="h-12 rounded-xl border border-line bg-surface px-4 font-mono text-text focus-visible:outline-2 focus-visible:outline-violet sm:w-48" />
             <Button type="submit" variant="secondary" disabled={!askOk || Boolean(busy)}>List for {askOk ? usd(askNum) : "…"}</Button>
           </div>
           <p className="mt-2 text-xs text-text-faint">Your claim token moves into Owed&apos;s escrow until it sells or you take it off the board. Not financial advice.</p>
@@ -146,7 +146,7 @@ export function ClaimActions({ claim, blinkUrl, actionUrl }: { claim: ClaimView;
       {wallet && isSeller && listed && <Button variant="ghost" onClick={delist} disabled={Boolean(busy)}>Take it off the board</Button>}
 
       {listed && (
-        <div className="rounded-[14px] border border-line p-4">
+        <div className="rounded-xl border border-line p-4">
           <div className="font-medium">Share as a Blink</div>
           <p className="mt-1 text-sm text-text-muted">Anyone can buy this claim straight from the link (Solana Actions, devnet).</p>
           <div className="mt-3 flex flex-wrap gap-3">
@@ -157,9 +157,9 @@ export function ClaimActions({ claim, blinkUrl, actionUrl }: { claim: ClaimView;
       )}
 
       <div aria-live="polite">
-        {busy && <p role="status" className="rounded-[14px] bg-surface-2 p-4 text-sm text-text-muted">{busy}</p>}
+        {busy && <p role="status" className="rounded-xl bg-surface-2 p-4 text-sm text-text-muted">{busy}</p>}
         {msg && (
-          <p role={msg.ok ? "status" : "alert"} className={`rounded-[14px] border p-4 text-sm ${msg.ok ? "border-mint/50 text-mint" : "border-coral/50 text-coral"}`}>
+          <p role={msg.ok ? "status" : "alert"} className={`rounded-xl border p-4 text-sm ${msg.ok ? "border-mint/50 text-mint" : "border-coral/50 text-coral"}`}>
             {msg.text} {msg.link && <ExtLink href={msg.link}>View tx</ExtLink>}
           </p>
         )}

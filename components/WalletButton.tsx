@@ -16,8 +16,8 @@ export function WalletButton({ big = false }: { big?: boolean }) {
 
   const installed = wallets.filter((w) => w.readyState === WalletReadyState.Installed || w.readyState === WalletReadyState.Loadable);
   const cls = big
-    ? "inline-flex h-12 w-full items-center justify-center rounded-[14px] bg-mint px-5 font-semibold text-ink hover:bg-[#62f5b3]"
-    : "inline-flex h-10 items-center rounded-[14px] border border-line px-4 text-sm font-semibold text-text hover:bg-surface-2";
+    ? "inline-flex h-12 w-full items-center justify-center rounded-xl bg-mint px-5 font-semibold text-ink hover:bg-[#62f5b3]"
+    : "inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm font-semibold text-text hover:bg-surface-2";
 
   if (publicKey) {
     return (
@@ -33,12 +33,12 @@ export function WalletButton({ big = false }: { big?: boolean }) {
       <button type="button" onClick={() => { setError(null); setOpen(true); ref.current?.showModal(); }} className={`${cls} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet`}>
         {connecting ? "Connecting…" : "Connect wallet"}
       </button>
-      <dialog ref={ref} onClose={() => setOpen(false)} className="m-auto w-[min(92vw,420px)] rounded-[20px] border border-line bg-surface p-6 text-text backdrop:bg-ink/80" aria-labelledby="wallet-title">
-        <h2 id="wallet-title" className="font-display text-xl font-bold">Connect a Solana wallet</h2>
+      <dialog ref={ref} onClose={() => setOpen(false)} className="m-auto w-[min(92vw,420px)] rounded-2xl border border-line bg-surface p-6 text-text backdrop:bg-ink/80" aria-labelledby="wallet-title">
+        <h2 id="wallet-title" className="t-h3">Connect a Solana wallet</h2>
         <p className="mt-1 text-sm text-text-muted">Owed runs on devnet. Signing proves you own the wallet — it can&apos;t move your funds.</p>
         {open && <ul className="mt-5 space-y-2">
           {installed.every((w) => w.adapter.name.startsWith("Devnet test wallet")) && (
-            <li className="rounded-[14px] bg-surface-2 p-4 text-sm text-text-muted">
+            <li className="rounded-xl bg-surface-2 p-4 text-sm text-text-muted">
               No browser wallet found. Use the devnet test wallet below, or install{" "}
               <a className="text-violet underline" href="https://phantom.com/download" target="_blank" rel="noopener noreferrer">Phantom</a> or{" "}
               <a className="text-violet underline" href="https://solflare.com/download" target="_blank" rel="noopener noreferrer">Solflare</a>, then reload.
@@ -49,7 +49,7 @@ export function WalletButton({ big = false }: { big?: boolean }) {
               <button
                 type="button"
                 onClick={() => { setError(null); select(w.adapter.name); }}
-                className="flex w-full items-center gap-3 rounded-[14px] border border-line bg-surface-2 px-4 py-3 text-left font-semibold hover:border-violet focus-visible:outline-2 focus-visible:outline-violet"
+                className="flex w-full items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-left font-semibold hover:border-violet focus-visible:outline-2 focus-visible:outline-violet"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- icon is a data: URL supplied by the wallet */}
                 <img src={w.adapter.icon} alt="" width={28} height={28} className="rounded-md" />

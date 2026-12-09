@@ -11,18 +11,19 @@ async function Flow({ searchParams }: { searchParams: Promise<{ hack?: string | 
   if (!hack || !claimsSupported(hack)) {
     const options = HACKS.filter(claimsSupported);
     return (
-      <div className="py-10">
-        <h1 className="font-display text-[32px] font-bold sm:text-[44px]">Which incident hit you?</h1>
+      <div className="py-16">
+        <p className="t-eyebrow">Sell a claim</p>
+        <h1 className="mt-4 t-h1">Which incident hit you?</h1>
         {hack && <p className="mt-3 text-amber">Owed can&apos;t verify losses for {hack.name} yet — its outlook is still live.</p>}
         <ul className="mt-8 grid gap-3 sm:grid-cols-2">
           {options.map((h) => (
             <li key={h.id}>
-              <Link href={`/claim/new?hack=${h.id}`} className="flex items-center justify-between gap-4 rounded-[20px] border border-line bg-surface p-5 transition-colors hover:border-violet focus-visible:outline-2 focus-visible:outline-violet">
+              <Link href={`/claim/new?hack=${h.id}`} className="flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5 transition-colors hover:border-violet focus-visible:outline-2 focus-visible:outline-violet">
                 <span>
-                  <span className="block font-display text-xl font-bold">{h.name}</span>
+                  <span className="block t-h3">{h.name}</span>
                   <span className="text-sm text-text-muted">{utcDate(h.date_utc.value)} · {h.chain}</span>
                 </span>
-                <span className="font-display text-2xl font-bold tabular-nums text-coral">−{usd(h.total_loss_usd.value, { compact: true })}</span>
+                <span className="t-h2 tabular-nums text-coral">−{usd(h.total_loss_usd.value, { compact: true })}</span>
               </Link>
             </li>
           ))}

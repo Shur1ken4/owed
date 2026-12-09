@@ -27,7 +27,7 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <p className="font-mono text-sm text-text-muted">{rec.id}</p>
-      <h1 className="mt-1 font-display text-[32px] font-bold sm:text-[44px]">Verify this Claim Passport</h1>
+      <h1 className="mt-1 t-h1">Verify this Claim Passport</h1>
       <p className="mt-2 mb-8 max-w-2xl text-text-muted">Every check below runs in your browser, against Owed&apos;s published key and the Solana devnet ledger.</p>
       <VerifyPassport record={rec} keyInfo={keyInfo} />
     </>

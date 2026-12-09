@@ -40,7 +40,7 @@ function Header({ h }: { h: Hack }) {
           {h.date_utc.verified ? "" : " (date verified; time of day approximate)"}
         </span>
       </div>
-      <h1 className="mt-3 font-display text-[32px] font-bold leading-tight sm:text-[44px]">{h.name}</h1>
+      <h1 className="mt-3 t-h1">{h.name}</h1>
       <p className="mt-3 max-w-3xl text-text-muted">{h.summary}</p>
       <div className="mt-6">
         <BigNumber label="Total lost" value={usd(h.total_loss_usd.value)} tone="coral" />
@@ -103,7 +103,7 @@ function StolenFundsCard({ o }: { o: Outlook }) {
     <Card>
       <CardTitle aside={f.coverage !== "all_tokens" && <StatusPill kind="estimate">{f.coverage === "unavailable" ? "Unavailable" : "Partial: native coins only"}</StatusPill>}>Where the stolen funds are now</CardTitle>
       <BigNumber label="Stolen funds still visible in published attacker wallets" value={usd(f.totalUsd)} size="md" tone="coral" />
-      <div className="mt-5 overflow-x-auto rounded-[14px] border border-line">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] text-left text-sm tabular-nums">
           <thead className="bg-surface-2 text-xs text-text-muted">
             <tr>
@@ -156,7 +156,7 @@ function ProtocolTokenCard({ o }: { o: Outlook }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- CoinGecko-hosted icon URL from the API */}
           {t.image && <img src={t.image} alt="" width={36} height={36} className="rounded-full" />}
           <div>
-            <div className="font-display text-xl font-bold">{t.symbol}</div>
+            <div className="t-h3">{t.symbol}</div>
             <div className="text-sm text-text-muted">Protocol token</div>
           </div>
         </div>
@@ -170,7 +170,7 @@ function ProtocolTokenCard({ o }: { o: Outlook }) {
         </div>
         <div>
           <div className="text-sm text-text-muted">Market cap</div>
-          <div className="font-display text-xl font-bold tabular-nums">{usd(t.marketCapUsd)}</div>
+          <div className="t-h3 tabular-nums">{usd(t.marketCapUsd)}</div>
         </div>
         <div>
           <div className="text-sm text-text-muted">7 days</div>
@@ -207,12 +207,12 @@ function RecoveryTokenCard({ o, h }: { o: Outlook; h: Hack }) {
         </p>
       )}
       {big && (
-        <div className="mt-5 rounded-[14px] border border-amber/40 bg-surface-2 p-4 text-sm">
+        <div className="mt-5 rounded-xl border border-amber/40 bg-surface-2 p-4 text-sm">
           <StatusPill kind="estimate" /> <span className="ml-2">Selling {Math.round(big.tokens).toLocaleString("en-US")} {rt.symbol} ($100,000 of claims) on these pools would get about <strong className="tabular-nums">{usd(big.proceedsUsd)}</strong> — <strong className="text-coral tabular-nums">{big.priceImpactPct.toFixed(1)}%</strong> lost to slippage.</span>
           <p className="mt-1 text-xs text-text-faint">{big.model}</p>
         </div>
       )}
-      <div className="mt-5 overflow-x-auto rounded-[14px] border border-line">
+      <div className="mt-5 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] text-left text-sm tabular-nums">
           <thead className="bg-surface-2 text-xs text-text-muted">
             <tr>
@@ -257,7 +257,7 @@ function ClaimCta({ h, o }: { h: Hack; o?: Outlook }) {
   }
   return (
     <Card raised className="lg:sticky lg:top-24">
-      <h2 className="font-display text-xl font-bold">Were you affected?</h2>
+      <h2 className="t-h3">Were you affected?</h2>
       {supported ? (
         <>
           <p className="mt-2 text-sm text-text-muted">

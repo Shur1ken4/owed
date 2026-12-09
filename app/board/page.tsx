@@ -43,29 +43,29 @@ async function Listings({ searchParams }: { searchParams: SP }) {
         {chip(filterLink({ pq: pqOnly ? "" : "1" }), pqOnly, "PQ-signed only")}
       </nav>
       {rows.length === 0 ? (
-        <div className="mt-8 rounded-[20px] border border-dashed border-line p-10 text-center">
-          <p className="font-display text-xl font-bold">No claims for sale{hack || pqOnly ? " with these filters" : " right now"}.</p>
+        <div className="mt-8 rounded-2xl border border-dashed border-line p-10 text-center">
+          <p className="t-h3">No claims for sale{hack || pqOnly ? " with these filters" : " right now"}.</p>
           <p className="mt-2 text-text-muted">Hack victims list claims here from the <Link className="text-violet hover:underline" href="/claim/new">claim flow</Link> (&ldquo;List it instead&rdquo;).</p>
         </div>
       ) : (
         <ul className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-col gap-3">
-              <Link href={`/claim/${r.id}`} className="block rounded-[20px] focus-visible:outline-2 focus-visible:outline-violet">
+              <Link href={`/claim/${r.id}`} className="block rounded-2xl focus-visible:outline-2 focus-visible:outline-violet">
                 <Ticket hackName={`${r.hackName} hack`} date={utcDate(r.hackDate)} chain={r.chain} claimId={r.id} loss={usd(r.claimUsd)} offerLabel="Asking price" offer={usd(r.askUsd)} pqSigned={r.pqSigned} caption={r.demo ? "Demo claim" : "Claim"} />
               </Link>
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-text-muted">
                 <span>Owed fair value {usd(r.fairValueUsd)} <StatusPill kind="estimate" /></span>
                 {r.discountPct !== null && <span className={r.discountPct >= 0 ? "text-mint" : "text-amber"}>{r.discountPct >= 0 ? `${r.discountPct.toFixed(1)}% below` : `${Math.abs(r.discountPct).toFixed(1)}% above`} fair value</span>}
               </div>
-              <Link href={`/claim/${r.id}`} className="inline-flex h-12 items-center justify-center rounded-[14px] bg-violet px-5 font-semibold text-ink hover:bg-[#b9a2fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">Buy claim</Link>
+              <Link href={`/claim/${r.id}`} className="inline-flex h-12 items-center justify-center rounded-xl bg-violet px-5 font-semibold text-ink hover:bg-[#b9a2fb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">Buy claim</Link>
             </li>
           ))}
         </ul>
       )}
       {recent.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-xl font-bold">Recently bought</h2>
+          <h2 className="t-h3">Recently bought</h2>
           <ul className="mt-3 space-y-1 text-sm text-text-muted">
             {recent.map((r) => (
               <li key={r.id}><Link className="text-violet hover:underline" href={`/claim/${r.id}`}>{r.id}</Link> · {r.hackName} · verified {usd(r.claimUsd)}</li>
@@ -79,11 +79,12 @@ async function Listings({ searchParams }: { searchParams: SP }) {
 
 export default function Page({ searchParams }: PageProps<"/board">) {
   return (
-    <main id="main" className="mx-auto w-full max-w-[1200px] px-4 py-10 sm:px-6">
-      <h1 className="font-display text-[32px] font-bold sm:text-[44px]">Claims board</h1>
+    <main id="main" className="mx-auto w-full max-w-[1200px] px-4 py-16 sm:px-6">
+      <p className="t-eyebrow">Marketplace</p>
+      <h1 className="mt-4 t-h1">Claims board</h1>
       <p className="mt-3 max-w-2xl text-text-muted">
-        Hack victims selling their claims. Each loss is verified on-chain and priced at the moment of the hack with CoinGecko data; buy one and
-        the payment and the claim token move in a single Solana transaction. Devnet demo: test USDC only. Not financial advice.
+        Verified hack claims, priced by CoinGecko. Pay and receive the claim in one Solana transaction.
+        <span className="block text-sm text-text-faint">Devnet demo · test USDC · not financial advice</span>
       </p>
       <CoinGeckoAttribution className="mt-2" />
       <Suspense fallback={<p className="mt-8 text-text-muted">Loading listings…</p>}>

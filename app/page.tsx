@@ -75,12 +75,12 @@ function IncidentCard({ h }: { h: Hack }) {
         <ChainChip chain={h.chain} />
         {h.recovery_token && <StatusPill kind="neutral">Recovery token: {h.recovery_token.symbol}</StatusPill>}
       </div>
-      <h3 className="mt-4 font-display text-[22px] font-bold">{h.name}</h3>
+      <h3 className="mt-4 t-h3">{h.name}</h3>
       <p className="text-sm text-text-muted">{utcDate(h.date_utc.value)}</p>
       <p className="mt-3 line-clamp-2 text-sm text-text-muted">{h.summary}</p>
       <div className="mt-5" role="group" aria-label={`Total lost: ${usd(total)}`}>
         <div className="text-sm text-text-muted">Total lost</div>
-        <div className="font-display text-[32px] font-bold tabular-nums text-coral">{usd(total, { compact: true })}</div>
+        <div className="t-figure text-coral">{usd(total, { compact: true })}</div>
       </div>
       <div className="mt-4 space-y-2">
         <RecoveryBar total={total} recovered={recovered} pledged={pledged} frozen={frozen} />
@@ -177,15 +177,16 @@ function PastLosses() {
   const month = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
   return (
     <section aria-labelledby="past" className="py-16 md:py-24">
-      <h2 id="past" className="font-display text-[32px] font-bold leading-tight sm:text-[48px]">
+      <p className="t-eyebrow">04 — Track record</p>
+        <h2 id="past" className="mt-4 t-h1">
         Hacks happen.<br />
         <span className="text-text-muted">Claims stay.</span>
       </h2>
-      <ol className="mt-10 divide-y divide-line border-y border-line">
+      <ol className="mt-12 divide-y divide-line border-y border-line">
         {rows.map((l, i) => {
           const body = (
             <>
-              <span className="font-display text-[40px] font-bold leading-none tabular-nums text-coral sm:text-[72px]">{usd(l.usd, { compact: true })}</span>
+              <span className="t-figure-xl text-coral">{usd(l.usd, { compact: true })}</span>
               <span className="flex min-w-0 flex-col items-end gap-1 text-right">
                 <span className="font-display text-lg font-bold sm:text-2xl">{l.name}</span>
                 <span className="flex items-center gap-2 text-sm text-text-faint">
@@ -235,7 +236,7 @@ export default function Home() {
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-text-muted">
             <span className="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden /> Hack claims → USDC, on Solana
           </span>
-          <h1 className="mt-6 font-display text-[48px] font-bold leading-[1.02] tracking-[-0.03em] sm:text-[76px]">
+          <h1 className="mt-6 t-display">
             Hacked?<br />
             <span className="text-mint">Get paid today.</span>
           </h1>
@@ -260,23 +261,24 @@ export default function Home() {
       <IncidentTape />
 
       {/* Numbers */}
-      <section aria-label="Owed in numbers" className="grid grid-cols-3 gap-4 py-12 text-center md:py-16">
+      <section aria-label="Owed in numbers" className="grid grid-cols-3 divide-x divide-line border-b border-line py-16 text-center md:py-24">
         {[
           [usd(totalTracked, { compact: true }), "losses tracked"],
           ["~60s", "claim to cash"],
           ["1 tx", "atomic on Solana"],
         ].map(([v, l]) => (
           <div key={l}>
-            <div className="font-display text-[32px] font-bold tabular-nums sm:text-[56px]">{v}</div>
-            <div className="text-xs text-text-muted sm:text-sm">{l}</div>
+            <div className="t-figure-lg">{v}</div>
+            <div className="t-eyebrow mt-2">{l}</div>
           </div>
         ))}
       </section>
 
       {/* How it works */}
-      <section id="how" className="scroll-mt-24 py-12 md:py-16">
-        <h2 className="font-display text-[28px] font-bold sm:text-[40px]">Three steps. One minute.</h2>
-        <ol className="mt-8 grid gap-4 md:grid-cols-3">
+      <section id="how" className="scroll-mt-24 py-16 md:py-24">
+        <p className="t-eyebrow">01 — How it works</p>
+        <h2 className="mt-4 t-h2">Three steps. One minute.</h2>
+        <ol className="mt-12 grid gap-4 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.t}>
               <Reveal delay={i * 120} className="h-full">
@@ -285,7 +287,7 @@ export default function Home() {
                     <Icon d={s.icon} />
                     <span className="font-display text-5xl font-bold text-line" aria-hidden>{i + 1}</span>
                   </div>
-                  <h3 className="mt-5 font-display text-xl font-bold">{s.t}</h3>
+                  <h3 className="mt-5 t-h3">{s.t}</h3>
                   <p className="mt-1 text-text-muted">{s.d}</p>
                 </Card>
               </Reveal>
@@ -295,10 +297,11 @@ export default function Home() {
       </section>
 
       {/* Incidents */}
-      <section id="incidents" className="scroll-mt-24 py-12 md:py-16">
-        <h2 className="font-display text-[28px] font-bold sm:text-[40px]">Pick your incident</h2>
-        <p className="mt-2 text-text-muted">Every figure links to its source.</p>
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <section id="incidents" className="scroll-mt-24 py-16 md:py-24">
+        <p className="t-eyebrow">02 — Incidents</p>
+        <h2 className="mt-4 t-h2">Pick your incident</h2>
+        <p className="mt-4 text-text-muted">Every figure links to its source.</p>
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {HACKS.map((h, i) => (
             <Reveal key={h.id} delay={i * 120} className="flex">
               <IncidentCard h={h} />
@@ -308,15 +311,16 @@ export default function Home() {
       </section>
 
       {/* Trust */}
-      <section id="trust" className="scroll-mt-24 py-12 md:py-16">
-        <h2 className="font-display text-[28px] font-bold sm:text-[40px]">Numbers you can check</h2>
-        <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <section id="trust" className="scroll-mt-24 py-16 md:py-24">
+        <p className="t-eyebrow">03 — Trust</p>
+        <h2 className="mt-4 t-h2">Numbers you can check</h2>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
           {TRUST.map((s, i) => (
             <Reveal key={s.t} delay={i * 120} className="h-full">
               <Card className="flex h-full items-start gap-4">
                 <Icon d={s.icon} />
                 <div>
-                  <h3 className="font-display text-lg font-bold">{s.t}</h3>
+                  <h3 className="t-h3">{s.t}</h3>
                   <p className="mt-1 text-sm text-text-muted">{s.d}</p>
                 </div>
               </Card>

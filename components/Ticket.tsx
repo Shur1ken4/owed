@@ -23,11 +23,11 @@ export interface TicketProps {
 
 export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified loss", loss, offerLabel = "Owed pays you now", offer, pqSigned, paid, stampDelay, caption, className = "" }: TicketProps) {
   return (
-    <article className={`relative rounded-[20px] border border-line bg-surface ${className}`} aria-label={`Claim ticket ${claimId}: ${lossLabel} ${loss}, ${offerLabel} ${offer}${paid ? ", paid" : ""}`}>
+    <article className={`relative rounded-2xl border border-line bg-surface ${className}`} aria-label={`Claim ticket ${claimId}: ${lossLabel} ${loss}, ${offerLabel} ${offer}${paid ? ", paid" : ""}`}>
       <div className="flex items-start justify-between gap-4 p-6 pb-5">
         <div className="min-w-0">
           {caption && <div className="mb-2 text-xs uppercase tracking-wider text-text-faint">{caption}</div>}
-          <div className="font-display text-xl font-bold">{hackName}</div>
+          <div className="t-h3">{hackName}</div>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-text-muted">
             <span>{date}</span>
             <ChainChip chain={chain} />
@@ -56,11 +56,11 @@ export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified l
       <div className="grid grid-cols-2 gap-4 p-6 pt-5">
         <div>
           <div className="text-sm text-text-muted">{lossLabel}</div>
-          <div className="font-display text-[28px] font-bold tabular-nums text-coral sm:text-[32px]">{loss}</div>
+          <div className="t-figure text-coral">{loss}</div>
         </div>
         <div>
           <div className="text-sm text-text-muted">{offerLabel}</div>
-          <div className="font-display text-[28px] font-bold tabular-nums text-mint sm:text-[32px]">{offer}</div>
+          <div className="t-figure text-mint">{offer}</div>
         </div>
       </div>
 

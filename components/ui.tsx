@@ -12,7 +12,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 type Variant = "primary" | "secondary" | "ghost";
 const btn = (v: Variant, full?: boolean) =>
   cx(
-    "inline-flex h-12 items-center justify-center gap-2 rounded-[14px] px-5 text-base font-semibold transition-colors duration-150",
+    "inline-flex h-12 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors duration-150",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet",
     "aria-disabled:pointer-events-none aria-disabled:opacity-40 disabled:opacity-40",
     v === "primary" && "bg-mint text-ink hover:bg-[#62f5b3]",
@@ -31,13 +31,13 @@ export function Button({ variant = "primary", full, className, ...p }: Component
 
 /* ---------- Card ---------- */
 export function Card({ className, raised, ...p }: ComponentProps<"section"> & { raised?: boolean }) {
-  return <section {...p} className={cx("rounded-[20px] border border-line p-6", raised ? "bg-surface-2" : "bg-surface", className)} />;
+  return <section {...p} className={cx("rounded-2xl border border-line p-6", raised ? "bg-surface-2" : "bg-surface", className)} />;
 }
 
 export function CardTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-      <h2 className="font-display text-xl font-bold sm:text-[22px]">{children}</h2>
+      <h2 className="t-h3">{children}</h2>
       {aside}
     </div>
   );
@@ -101,7 +101,7 @@ export function BigNumber({ label, value, tone = "text", size = "lg", hint }: { 
   return (
     <div role="group" aria-label={`${label}: ${value}`}>
       <div className="text-sm text-text-muted">{label}</div>
-      <div className={cx("font-display font-bold tabular-nums leading-tight", size === "lg" ? "text-[40px] sm:text-[56px]" : "text-[28px] sm:text-[32px]", toneCls[tone])}>{value}</div>
+      <div className={cx(size === "lg" ? "t-figure-lg" : "t-figure", toneCls[tone])}>{value}</div>
       {hint && <div className="mt-1 text-sm text-text-muted">{hint}</div>}
     </div>
   );
