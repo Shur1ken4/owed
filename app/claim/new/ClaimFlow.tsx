@@ -378,6 +378,13 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
                     <p className="text-sm text-text-muted">From &ldquo;nothing more is recovered&rdquo; to &ldquo;everything is&rdquo;. Could take years.{offer.quote.redeemNowUsd !== null && <> Redeeming today: {usd(offer.quote.redeemNowUsd)}.</>}</p>
                   </div>
                 </div>
+                {offer.quote.dex && offer.quote.dex.proceedsUsd > offer.quote.owed.bidUsd && (
+                  <p className="mt-4 rounded-xl border border-amber/40 bg-amber/10 p-4 text-sm text-text">
+                    <strong>Honest tip:</strong> at your size, selling your {hack.recoveryToken?.symbol ?? "recovery"} tokens on the DEX pays about{" "}
+                    {usd(offer.quote.dex.proceedsUsd - offer.quote.owed.bidUsd)} more than Owed right now. Owed&apos;s offer wins on large claims that the
+                    thin pools can&apos;t absorb, and on incidents with no recovery token. You can also list your claim at your own price.
+                  </p>
+                )}
                 <details className="mt-5 rounded-xl border border-line p-4 text-sm">
                   <summary className="cursor-pointer font-semibold">How we priced this</summary>
                   <ul className="mt-3 space-y-1 text-text-muted">

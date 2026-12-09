@@ -18,9 +18,32 @@ the chain and **priced at the moment of the hack with CoinGecko data**, and ever
 
 ---
 
+## The finding: when does a fast sale beat the DEX?
+
+A victim holding a recovery token can already sell it on a DEX. So is an instant bid ever better? With live
+CoinGecko/GeckoTerminal data for Drift's DFX (data at 2026-12-09 23:39 UTC, about 1.9¢ per $1 of claim, ~$35k of active
+pool liquidity; reproduce with `npx tsx scripts/finding.ts`):
+
+| Verified claim | Owed instant bid | Selling DFX on DEX | DEX price impact | Better |
+|---|---|---|---|---|
+| $6,192 | $107.04 | $118.73 | 1.5% | DEX |
+| $69,644 | $1,203.98 | $1,246.93 | 8.0% | DEX |
+| $250,000 | $4,321.91 | $3,779.14 | 22.3% | **Owed** |
+| $1,000,000 | $17,287.66 | $9,178.37 | 52.8% | **Owed** |
+| $5,000,000 | $86,438.32 | $14,832.89 | 84.8% | **Owed** |
+
+**Small claims should just sell on the DEX, and Owed says so on screen.** Above roughly $100k of claim, the thin pools
+eat the seller, and Owed's bid wins by up to ~6×. For incidents with **no recovery token at all** (most hacks; Slope
+and Cetus here), there is no DEX exit, and Owed's bid and the claims board are the only market. Numbers move with the
+market; every figure on screen carries its source and timestamp.
+
+**Business model** ([docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md)): sellers pay nothing; buyers on the board pay a 2%
+fee inside the same atomic transaction; Owed's pool earns the spread on claims it buys.
+**Two-sided onboarding and go-to-market:** [docs/GO_TO_MARKET.md](docs/GO_TO_MARKET.md).
+
 ## Try it in 3 minutes (no wallet needed)
 
-1. Open the live app → **Drift Protocol** → *Get paid for your claim*.
+1. Open the live app → **Sell a claim** → pick an incident (Drift is the one with a public demo victim).
 2. Connect → choose **Devnet test wallet (this browser)** (a throwaway devnet key in your browser; or use Phantom on devnet).
 3. Pick **"Try the demo with a real victim's public loss"** → *Check the loss* → *See my offer*.
    You see the loss priced at the hack minute (CoinGecko), Owed's instant bid vs. selling the recovery token on the DEX.
