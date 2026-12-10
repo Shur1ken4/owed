@@ -8,7 +8,14 @@
 
 ## 1. What we are building
 
-**Owed — get paid today for money you lost in a hack.**
+**Owed — hack claims, priced and traded on Solana.**
+
+> **Pitch is trader-first (decided Dec 10, 2026, to fit the Trading track brief: "tools that help traders, LPs and
+> treasuries find, size, execute and manage positions on Solana"; lens: "are the numbers right, and is the risk handled?").**
+> Owed is a market for distressed hack claims. **Buy side (the track's user):** find (claims board), size (risk panel on
+> every claim: live market value, model value, scenarios, break-even, DEX exit depth), execute (atomic buy, Blink, instant
+> sale), manage (`/positions`: your book + Owed pool's treasury book, marked to the CoinGecko market). **Sell side:** hack
+> victims, who prove and sell their loss (the flow below). Judge every feature by the track criteria first.
 
 When a crypto protocol is hacked, victims are left holding a *claim*: a right to maybe get some money back, someday. Recovery can take years and pay pennies (Drift's April 2026 hack victims could redeem about 1 cent per dollar at launch of its recovery token; Bitfinex's 2016 recovery tokens were still being paid out a decade later). Most victims want money now. Investors are willing to buy claims at a discount and take the recovery risk. That market exists in traditional finance (bankruptcy claims trading: Xclaim, Figure Markets for FTX claims) but barely exists in DeFi.
 

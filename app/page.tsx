@@ -294,20 +294,20 @@ export default function Home() {
             <HeroArtifacts />
           </Suspense>
           <span className="relative inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-text-muted backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden /> {usd(totalTracked, { compact: true })} lost in the hacks we track
+            <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden /> {usd(totalTracked, { compact: true })} of hack claims we price live
           </span>
           <h1 className="relative mx-auto mt-8 max-w-3xl t-display">
-            Hacked?
+            Hack claims,
             <br />
-            <em className="text-mint">Get your money today.</em>
+            <em className="text-mint">priced and traded.</em>
           </h1>
-          <p className="relative mx-auto mt-6 max-w-md text-lg text-text-muted">Sell your hack claim for USDC in about a minute. Every number priced by CoinGecko.</p>
+          <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Buy distressed crypto claims below their recovery value, with the risk on screen. Victims sell for cash today. Every price from CoinGecko, every trade one Solana transaction.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/claim/new">
-              Check my claim <Arrow />
+            <ButtonLink href="/board">
+              Browse claims <Arrow />
             </ButtonLink>
-            <ButtonLink href="/board" variant="ghost">
-              Buy claims
+            <ButtonLink href="/claim/new" variant="ghost">
+              I was hacked: sell my claim
             </ButtonLink>
           </div>
           <p className="relative mt-6 text-xs text-text-faint">Devnet demo · test USDC · not financial advice</p>

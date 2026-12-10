@@ -18,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Owed — get paid today for money you lost in a hack",
+  title: "Owed — hack claims, priced and traded on Solana",
   description:
-    "Owed turns a hack, drain or exploit claim into cash now. Every loss verified and priced with CoinGecko data, settled on Solana (devnet).",
+    "A market for crypto hack claims: buy distressed claims with the risk visible, or sell yours for cash today. Every loss verified and priced with CoinGecko data, every trade one Solana transaction (devnet).",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

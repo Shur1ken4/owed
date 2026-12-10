@@ -1,12 +1,16 @@
-# Owed — get paid today for money you lost in a hack
+# Owed — hack claims, priced and traded on Solana
 
 [![CI](https://github.com/Shur1ken4/owed/actions/workflows/ci.yml/badge.svg)](https://github.com/Shur1ken4/owed/actions/workflows/ci.yml)
 
-When a crypto protocol is hacked, victims are left holding a **claim**: a right to maybe get some money back, someday.
-Recovery can take years and pay cents on the dollar. **Owed lets victims prove their loss, see what the claim is worth,
-and sell it in about a minute** — to Owed's instant bid, or to anyone via a shared **Blink**. Every loss is rebuilt from
-the chain and **priced at the moment of the hack with CoinGecko data**, and every Claim Passport is
-**post-quantum signed** and recorded on Solana so the proof outlives today's cryptography.
+When a crypto protocol is hacked, victims are left holding a **claim**: a right to some money back, someday. Those claims
+are distressed assets. Traditional finance trades them (FTX claims went from ~13¢ to over 100¢ per $1), but on-chain
+there's no place to **find, size, buy and manage** them. **Owed is that market, on Solana.**
+
+- **For traders and treasuries:** browse verified hack claims, see each one's **risk on screen** (live market value,
+  Owed's model value, recovery scenarios, break-even, DEX exit depth), buy it in **one atomic Solana transaction** (or
+  from a **Blink**), and track your book on **Positions**, marked to the live market.
+- **For the supply side (victims):** prove the loss, priced **at the minute of the hack with CoinGecko data**, then sell
+  instantly to Owed's pool or list at your own price. Every Claim Passport is **post-quantum signed** and recorded on Solana.
 
 > **Devnet demo.** Payouts are in Owed's own *test USDC* (worthless). Not financial advice. Not a legal transfer of claims.
 
@@ -45,23 +49,30 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 
 ## Try it in 3 minutes (no wallet needed)
 
-1. Open the live app → **Sell a claim** → pick an incident (Drift is the one with a public demo victim).
-2. Connect → choose **Devnet test wallet (this browser)** (a throwaway devnet key in your browser; or use Phantom on devnet).
-3. Pick **"Try the demo with a real victim's public loss"** → *Check the loss* → *See my offer*.
-   You see the loss priced at the hack minute (CoinGecko), Owed's instant bid vs. selling the recovery token on the DEX.
-4. **Accept** → one Solana transaction: the claim NFT goes to Owed, test USDC comes to you. Explorer links are shown.
-5. Or **List it instead** → set a price → share the **Blink**. On the [claims board](/board), any wallet can tap
-   *Get 1,000 test USDC (free)* and **buy** a listed claim in one transaction.
-6. Open **Verify a passport** → watch the Falcon-512 signature and the on-chain memo verify in your browser →
-   **Try to tamper** and watch it fail.
+**As a trader (the buy side):**
+1. Open the live app → **Buy claims**. Each listing shows its price in ¢ per $1 of verified loss.
+2. Open a claim → **Size this position**: your cost (ask + 2% fee), break-even recovery, live market value (recovery
+   token on DEX, CoinGecko/GeckoTerminal), Owed's model value, recovery scenarios and DEX exit depth.
+3. Connect → **Devnet test wallet (this browser)** (or Phantom on devnet) → *Get 1,000 test USDC (free)* → **Buy**:
+   one transaction moves the USDC to the seller, the 2% fee to Owed and the claim NFT to you.
+4. Open **Positions** → your book marked to market and model, with P&L. *Owed pool's book* is the treasury view of every
+   claim Owed's pool bought.
+
+**As a victim (the sell side):**
+5. **Sell a claim** → pick Drift → *Just trying it out* (a real victim's public loss, labelled DEMO) → *Continue*.
+   The loss is priced at the hack minute; the offer shows Owed's bid next to selling the recovery token on DEX and waiting.
+6. Take the instant offer (one transaction: claim NFT → Owed, test USDC → you), or **list it at your own price** and share the **Blink**.
+7. **Verify** → the Falcon-512 signature and on-chain memo verify in your browser; **Try to tamper** and watch it fail.
 
 ### Judging criteria → where to see it
 
 | Criterion | Where in Owed |
 |---|---|
-| Usefulness | Hack victims get paid now instead of waiting years; Recovery Outlook shows what a claim is really worth (`/hack/drift`) |
+| Usefulness | A market for a real, proven asset class (distressed claims) that has no on-chain venue: traders get priced, risk-scored claims; victims get cash now |
+| Track: find · size · execute · manage | **Find:** claims board. **Size:** risk panel on every claim. **Execute:** atomic buy / instant sale / Blink. **Manage:** Positions (yours and Owed pool's treasury book) |
+| Track lens: numbers right, risk visible | Every number carries its CoinGecko source and timestamp; estimates and assumptions are labelled; the offer screen says when the DEX pays more than Owed; [the finding](#the-finding-when-does-a-fast-sale-beat-the-dex) is reproducible |
 | CoinGecko data at work | Loss priced at the exact hack minute; stolen funds valued live in attacker wallets; recovery-token DEX liquidity and slippage drive the bid ([table below](#how-the-coingecko-api-is-used)) |
-| Execution | Runs end to end on devnet; 110+ unit tests; scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
+| Execution | Runs end to end on devnet; 130+ unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
 | Solana integration | Claim NFTs (Metaplex Core), atomic two-signer sale, escrowed P2P purchase, SPL Memo anchors, Solana Actions/Blinks |
 | Design & demo | IOU-ticket UI with a PAID stamp, a receipt-tape ticker of real incidents and subtle motion (off under "reduce motion"); every number shows its source; mobile-friendly. Self-review: [docs/JUDGE_REVIEW.md](docs/JUDGE_REVIEW.md) |
 
