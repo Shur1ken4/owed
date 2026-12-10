@@ -2,12 +2,14 @@ import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AddressMono } from "@/components/AddressMono";
+import { RiskPanel } from "@/components/RiskPanel";
 import { Ticket } from "@/components/Ticket";
 import { VoidTicket } from "@/components/VoidTicket";
 import { Card, CardTitle, CoinGeckoAttribution, ExtLink, StatusPill } from "@/components/ui";
 import { publicClaim } from "@/lib/claims/public";
 import { getClaim } from "@/lib/claims/store";
 import { usd, utcDate } from "@/lib/format";
+import { buyerTotalUsd } from "@/lib/pricing/fee";
 import { appUrl, blinkUrl } from "@/lib/http/actions";
 import { reconcileListing } from "@/lib/solana/market";
 import { ClaimActions } from "./ClaimActions";
@@ -69,6 +71,19 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
         </Suspense>
       </div>
       <div className="space-y-6">
+        <Card>
+          <CardTitle aside={<span className="text-xs text-text-muted">Live</span>}>Size this position</CardTitle>
+          <p className="-mt-2 mb-4 text-sm text-text-muted">
+            {p.status === "listed" ? "If you buy at the asking price:" : p.status === "sold" ? "Owed's position (what Owed paid):" : p.status === "bought" ? "The buyer's position (ask + 2% fee):" : "This claim is not listed, so there is no cost yet."}
+          </p>
+          <Suspense fallback={<p className="text-sm text-text-muted">Pricing with CoinGecko…</p>}>
+            <RiskPanel
+              hackId={p.hackId}
+              claimUsd={p.claimUsd}
+              costUsd={(p.status === "listed" || p.status === "bought") && p.askUsd !== null ? buyerTotalUsd(p.askUsd) : p.status === "sold" ? p.owedBidUsd : null}
+            />
+          </Suspense>
+        </Card>
         <Card>
           <CardTitle>The numbers</CardTitle>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
