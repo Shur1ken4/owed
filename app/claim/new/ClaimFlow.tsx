@@ -273,6 +273,13 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
     }
   }
 
+  // Offer framing (step 3): price per $1 next to the market, and lead with listing when selling the token pays more.
+  const q3 = offer?.quote ?? null;
+  const cents = (rate: number) => `${(rate * 100).toFixed(rate < 0.1 ? 1 : 0)}¢`;
+  const tokenSym = hack.recoveryToken?.symbol ?? "recovery token";
+  const dexBetter = Boolean(q3?.dex && q3.dex.proceedsUsd > q3.owed.bidUsd);
+  const lowMarket = q3?.owed.marketRate != null && q3.owed.marketRate < 0.1;
+
   const header = (
     <div className="mb-4 pt-8 text-center">
       <h1 className="text-sm font-medium text-text-muted">Sell your {hack.name} claim · <Link href={`/hack/${hack.id}`} className="text-violet hover:underline">about this hack</Link></h1>
@@ -379,13 +386,22 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
       {step === 3 && offer && (
         <div className="space-y-6">
           <section>
-            <Question title="Owed can pay you today." hint={<>For your {usd(offer.claimUsd)} claim. Here&apos;s how it compares.{offer.heldNote && <span className="text-amber"> {offer.heldNote}</span>}</>} />
+            <Question title={dexBetter ? "Here are your options." : "Owed can pay you today."} hint={<>For your {usd(offer.claimUsd)} claim. Here&apos;s how it compares.{offer.heldNote && <span className="text-amber"> {offer.heldNote}</span>}</>} />
             {!offer.quote ? (
               <ErrorBox msg="No sellable claim left for this wallet." />
             ) : (
               <>
                 <div className="border-t-2 border-ink">
-                  <LedgerRow strong label="Owed pays you now" figure={usd(offer.quote.owed.bidUsd)} note="One Solana transaction, about 60 seconds. You give up future recoveries on this claim." />
+                  <LedgerRow
+                    strong={!dexBetter}
+                    label="Owed pays you now"
+                    figure={usd(offer.quote.owed.bidUsd)}
+                    note={<>
+                      <strong className="text-text">{cents(offer.quote.owed.bidRate)} per $1</strong> of your claim
+                      {offer.quote.owed.marketRate !== null ? <>, just under the {tokenSym} market price ({cents(offer.quote.owed.marketRate)}).</> : "."}{" "}
+                      Paid in one Solana transaction; you give up any future recovery.
+                    </>}
+                  />
                   <LedgerRow
                     label={<span className="inline-flex items-center gap-2">Sell on the DEX yourself <StatusPill kind="estimate" /></span>}
                     figure={offer.quote.dex ? usd(offer.quote.dex.proceedsUsd) : "—"}
@@ -397,12 +413,21 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
                     note={<>From &ldquo;nothing more is recovered&rdquo; to &ldquo;everything is&rdquo;. Could take years.{offer.quote.redeemNowUsd !== null && <> Redeeming today: {usd(offer.quote.redeemNowUsd)}.</>}</>}
                   />
                 </div>
-                {offer.quote.dex && offer.quote.dex.proceedsUsd > offer.quote.owed.bidUsd && (
-                  <p className="mt-6 border-l-2 border-amber py-1 pl-4 text-sm text-text">
-                    <strong>Honest tip:</strong> at your size, selling your {hack.recoveryToken?.symbol ?? "recovery"} tokens on the DEX pays about{" "}
-                    {usd(offer.quote.dex.proceedsUsd - offer.quote.owed.bidUsd)} more than Owed right now. Owed&apos;s offer wins on large claims that the
-                    thin pools can&apos;t absorb, and on incidents with no recovery token. You can also list your claim at your own price.
-                  </p>
+                {(lowMarket || dexBetter) && (
+                  <div className="mt-6 space-y-2 border-l-2 border-amber py-1 pl-4 text-sm text-text">
+                    {lowMarket && offer.quote.owed.marketRate !== null && (
+                      <p>
+                        <strong>What the market expects:</strong> {tokenSym} trades at {cents(offer.quote.owed.marketRate)} per $1 of loss, so buyers expect
+                        very little to be recovered. If you think more will come back, keeping your claim or listing it at your own price is better than selling now.
+                      </p>
+                    )}
+                    {dexBetter && offer.quote.dex && (
+                      <p>
+                        <strong>Honest tip:</strong> at your size, selling your {tokenSym} on the DEX pays about {usd(offer.quote.dex.proceedsUsd - offer.quote.owed.bidUsd)} more
+                        than Owed. Owed&apos;s instant offer is built for large claims the pools can&apos;t absorb, and for hacks with no recovery token.
+                      </p>
+                    )}
+                  </div>
                 )}
                 <details className="mt-6 border-b border-ink/10 pb-4 text-sm">
                   <summary className="cursor-pointer font-semibold">How we priced this</summary>
@@ -420,11 +445,17 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
                 {hack.recoveryToken && <GeckoTerminalAttribution time={offer.generatedAt} />}
                 {claim && <p className="mt-4 text-sm">Your claim <span className="font-mono">{claim.id}</span> is minted with a locked offer of <strong className="text-mint">{usd(claim.bidUsd)}</strong>. {claim.mintExplorer && <ExtLink href={claim.mintExplorer}>View mint tx</ExtLink>}</p>}
                 {error && <ErrorBox msg={error} />}
-                <Button onClick={accept} disabled={Boolean(busy)} className="mt-8 w-full">
-                  Get {usd(claim?.bidUsd ?? offer.quote.owed.bidUsd)} now
-                </Button>
+                {dexBetter ? (
+                  <Button onClick={listInstead} disabled={Boolean(busy)} className="mt-8 w-full">Set your own price and list it</Button>
+                ) : (
+                  <Button onClick={accept} disabled={Boolean(busy)} className="mt-8 w-full">Get {usd(claim?.bidUsd ?? offer.quote.owed.bidUsd)} now</Button>
+                )}
                 <div className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-                  <button type="button" onClick={listInstead} disabled={Boolean(busy)} className="text-text hover:underline">Or set your own price and list it</button>
+                  {dexBetter ? (
+                    <button type="button" onClick={accept} disabled={Boolean(busy)} className="text-text hover:underline">Or take {usd(claim?.bidUsd ?? offer.quote.owed.bidUsd)} now</button>
+                  ) : (
+                    <button type="button" onClick={listInstead} disabled={Boolean(busy)} className="text-text hover:underline">Or set your own price and list it</button>
+                  )}
                   <button type="button" onClick={() => { setStep(2); setError(null); }} className="text-text-muted hover:text-text">← Back</button>
                 </div>
                 <p className="mt-6 text-center text-xs text-text-faint">Not financial advice · test USDC on devnet · not a legal transfer of claims · offer locks when your claim is minted.</p>
