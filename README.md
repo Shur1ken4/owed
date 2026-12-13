@@ -26,9 +26,13 @@ there's no place to **find, size, buy and manage** them. **Owed is that market, 
 > and are first in line for an offer once the list of affected deposits is confirmed. See it at
 > [owed-ivory.vercel.app/hack/hylo](https://owed-ivory.vercel.app/hack/hylo); every fact is sourced in [`hylo.json`](lib/hacks/data/hylo.json).
 
-| Recovery Outlook | Sell or list a claim | Verify a passport |
-|---|---|---|
-| ![Recovery outlook](docs/screenshots/outlook.jpg) | ![Claims board](docs/screenshots/board.jpg) | ![Verify](docs/screenshots/verify.jpg) |
+| Find: one market per hack (Drift) | Order book and recent trades |
+|---|---|
+| ![Markets: Drift claim price chart, where the money is now](docs/screenshots/board.jpg) | ![Order book: Owed pool bids vs victims' asks, devnet trades](docs/screenshots/orderbook.jpg) |
+| **Size: the risk panel on every claim** | **A live incident: Hylo's recovery outlook** |
+| ![Risk panel](docs/screenshots/claim.jpg) | ![Hylo recovery outlook](docs/screenshots/outlook.jpg) |
+
+Also: [verifying a Claim Passport in the browser](docs/screenshots/verify.jpg). Screenshots from the production build, Dec 13, 2026.
 
 ---
 
