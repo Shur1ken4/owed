@@ -252,7 +252,7 @@ export default function Home() {
           <h1 className="relative mx-auto max-w-5xl text-balance t-display">
             Hacked?
             <br />
-            <em className="block text-balance text-mint">Your claim has a market.</em>
+            <em className="block text-balance not-italic text-mint">Your claim has a market.</em>
           </h1>
           <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Don&apos;t wait years for a refund. Turn your hack loss into cash today: sell your claim to a buyer who takes the wait.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
