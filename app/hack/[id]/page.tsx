@@ -121,7 +121,12 @@ function StolenFundsCard({ o }: { o: Outlook }) {
   return (
     <Card>
       <CardTitle aside={f.coverage !== "all_tokens" && <StatusPill kind="estimate">{f.coverage === "unavailable" ? "Unavailable" : "Partial: native coins only"}</StatusPill>}>Where the stolen funds are now</CardTitle>
-      <BigNumber label="Stolen funds still visible in published attacker wallets" value={usd(f.totalUsd)} size="md" tone="coral" />
+      <BigNumber label={o.stolenCap ? "Held now in published attacker wallets" : "Stolen funds still visible in published attacker wallets"} value={usd(f.totalUsd)} size="md" tone="coral" />
+      {o.stolenCap && (
+        <p className="mt-2 max-w-2xl text-xs text-text-muted">
+          That&apos;s more than the attacker reportedly kept ({usd(o.stolenCap.takeUsd)}, <ExtLink href={o.stolenCap.source}>{host(o.stolenCap.source)}</ExtLink>): these wallets also hold the attacker&apos;s own money. Owed&apos;s model counts at most {usd(o.stolenCap.takeUsd)} as recoverable stolen funds.
+        </p>
+      )}
       <div className="mt-5 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] text-left text-sm tabular-nums">
           <thead className="bg-surface-2 text-xs text-text-muted">
@@ -232,7 +237,7 @@ function RecoveryTokenCard({ o, h }: { o: Outlook; h: Hack }) {
         </div>
       )}
       {(() => {
-        const b = impliedRecovery({ marketRate: rt.marketRate, totalLossUsd: o.hack.totalLossUsd, recoveredUsd: o.recovery.recoveredUsd, pledgedUsd: o.recovery.pledgedUsd, frozenUsd: o.recovery.frozenUsd, stolenNowUsd: o.stolenFunds.totalUsd ?? 0 });
+        const b = impliedRecovery({ marketRate: rt.marketRate, totalLossUsd: o.hack.totalLossUsd, recoveredUsd: o.recovery.recoveredUsd, pledgedUsd: o.recovery.pledgedUsd, frozenUsd: o.recovery.frozenUsd, stolenNowUsd: o.stolenCountedUsd ?? 0 });
         if (!b || b.marketShare === null) return null;
         const p = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
         return (

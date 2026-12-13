@@ -34,6 +34,8 @@ export const Hack = z.object({
   chain: z.string(),
   date_utc: sourced(z.string().datetime()),
   total_loss_usd: sourced(z.number().positive()),
+  /** What the attacker kept, when reported. Caps the stolen funds the model counts (attacker wallets can also hold the attacker's own money). */
+  attacker_take_usd: sourced(z.number().positive()).nullable().default(null),
   hack_window_end_utc: sourced(z.string().datetime()).nullable(),
   /**
    * How Owed proves a wallet's loss automatically:

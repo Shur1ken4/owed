@@ -25,6 +25,10 @@ export interface Src {
 export interface Outlook {
   hack: { id: string; name: string; dateUtc: string; totalLossUsd: number; sources: string[] };
   stolenFunds: StolenFunds;
+  /** Stolen funds the model counts: wallet value, capped at the reported attacker take (if any). */
+  stolenCountedUsd: number | null;
+  /** Set when the wallets hold more than the attacker reportedly kept. */
+  stolenCap: null | { takeUsd: number; source: string; note?: string };
   recovery: {
     recoveredUsd: number;
     pledgedUsd: number;
@@ -167,6 +171,11 @@ export async function buildOutlook(hack: Hack): Promise<Outlook> {
   return {
     hack: { id: hack.id, name: hack.name, dateUtc: hack.date_utc.value, totalLossUsd: hack.total_loss_usd.value, sources: hack.total_loss_usd.sources },
     stolenFunds: funds,
+    stolenCountedUsd: funds.totalUsd === null ? null : hack.attacker_take_usd ? Math.min(funds.totalUsd, hack.attacker_take_usd.value) : funds.totalUsd,
+    stolenCap:
+      hack.attacker_take_usd && funds.totalUsd !== null && funds.totalUsd > hack.attacker_take_usd.value
+        ? { takeUsd: hack.attacker_take_usd.value, source: hack.attacker_take_usd.sources[0], note: hack.attacker_take_usd.note }
+        : null,
     recovery: {
       recoveredUsd: hack.recovery_progress.recovered_so_far_usd?.value ?? sum("recovered"),
       pledgedUsd: hack.recovery_progress.pledged_not_paid_usd?.value ?? sum("pledged"),
@@ -212,7 +221,7 @@ export function quote(o: Outlook, claimUsd: number, capUsd: number, a: BidAssump
       recoveredUsd: o.recovery.recoveredUsd,
       pledgedUsd: o.recovery.pledgedUsd,
       frozenUsd: o.recovery.frozenUsd,
-      stolenFundsNowUsd: o.stolenFunds.totalUsd,
+      stolenFundsNowUsd: o.stolenCountedUsd,
       marketRate: rt?.marketRate ?? null,
       capUsd,
     },

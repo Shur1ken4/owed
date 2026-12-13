@@ -32,6 +32,15 @@
     "verified": true,
     "note": "Hylo: 9,863,670 hyUSD burned from the Earn Pool, valued at hyUSD's ~$1.00 pre-attack price (CoinDesk: $9.9M). Hylo's preliminary split: attacker net ~$5.19M, protocol fees $2.68M, $1.61M to hyloSOL holders, $0.38M costs."
   },
+  "attacker_take_usd": {
+    "value": 5190000,
+    "sources": [
+      "https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits",
+      "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033"
+    ],
+    "verified": true,
+    "note": "Hylo's preliminary estimate of the attacker's net proceeds. The first attacker wallet also supplied the attack's starting capital (about $875k bridged from Ethereum hours before), so its balance includes the attacker's own funds."
+  },
   "loss_mode": "not_supported",
   "snapshot": null,
   "protocol_token": {

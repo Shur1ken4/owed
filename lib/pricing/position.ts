@@ -98,7 +98,7 @@ export function riskFromOutlook(o: Outlook, claimUsd: number, costUsd: number | 
       recoveredUsd: o.recovery.recoveredUsd,
       pledgedUsd: o.recovery.pledgedUsd,
       frozenUsd: o.recovery.frozenUsd,
-      stolenNowUsd: o.stolenFunds.totalUsd ?? 0,
+      stolenNowUsd: o.stolenCountedUsd ?? 0,
     }),
   });
 }
