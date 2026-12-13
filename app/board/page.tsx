@@ -8,11 +8,15 @@ import { listClaims } from "@/lib/claims/store";
 import { usd, utcDate } from "@/lib/format";
 import { HACKS } from "@/lib/hacks";
 import { MARKET_FEE_PCT, buyerTotalUsd } from "@/lib/pricing/fee";
+import { getOutlook } from "@/lib/pricing/outlook";
+import { riskFromOutlook, type ClaimRisk } from "@/lib/pricing/position";
 import { reconcileListing } from "@/lib/solana/market";
 
 export const metadata = { title: "Claims board · Owed" };
 
-type SP = Promise<{ hack?: string | string[]; pq?: string | string[] }>;
+type SP = Promise<{ hack?: string | string[]; pq?: string | string[]; sort?: string | string[] }>;
+
+const cents = (r: number) => `${(r * 100).toFixed(r < 0.1 ? 2 : 1)}¢`;
 
 async function Listings({ searchParams }: { searchParams: SP }) {
   await io();
@@ -24,7 +28,23 @@ async function Listings({ searchParams }: { searchParams: SP }) {
   let rows: PublicClaim[] = await Promise.all(active.filter((c) => c.status === "listed").map(publicClaim));
   if (hack) rows = rows.filter((r) => r.hackId === hack);
   if (pqOnly) rows = rows.filter((r) => r.pqSigned);
-  rows.sort((a, b) => (b.listedAt ?? "").localeCompare(a.listedAt ?? ""));
+  const sortNew = sp.sort === "new";
+
+  // Live risk per listing (same maths as each claim's risk panel): cost incl. fee vs live market and Owed's model.
+  const outlooks = new Map(await Promise.all([...new Set(rows.map((r) => r.hackId))].map(async (id) => [id, await getOutlook(id)?.catch(() => null)] as const)));
+  const risk = new Map<string, ClaimRisk>();
+  for (const r of rows) {
+    const o = outlooks.get(r.hackId);
+    if (o && r.askUsd !== null && r.claimUsd > 0) risk.set(r.id, riskFromOutlook(o, r.claimUsd, buyerTotalUsd(r.askUsd)));
+  }
+  // "Best value first": cheapest against the live market (or against the model when no market exists).
+  const value = (id: string) => {
+    const k = risk.get(id);
+    if (!k || k.costUsd === null) return Infinity;
+    return k.costUsd / (k.markUsd ?? k.modelUsd ?? Infinity);
+  };
+  rows.sort((a, b) => (sortNew ? (b.listedAt ?? "").localeCompare(a.listedAt ?? "") : value(a.id) - value(b.id)));
+  const generatedAt = [...outlooks.values()].find(Boolean)?.generatedAt;
   const recent = (await Promise.all(all.filter((c) => c.status === "bought").map(publicClaim))).slice(-3).reverse();
 
   const filterLink = (q: Record<string, string>) => {
@@ -42,6 +62,9 @@ async function Listings({ searchParams }: { searchParams: SP }) {
         {chip(filterLink({ hack: "" }), !hack, "All incidents")}
         {HACKS.map((h) => chip(filterLink({ hack: h.id }), hack === h.id, h.name))}
         {chip(filterLink({ pq: pqOnly ? "" : "1" }), pqOnly, "PQ-signed only")}
+        <span className="mx-1 hidden w-px bg-line sm:block" aria-hidden />
+        {chip(filterLink({ sort: "" }), !sortNew, "Best value vs market")}
+        {chip(filterLink({ sort: "new" }), sortNew, "Newest")}
       </nav>
       {rows.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-dashed border-line p-10 text-center">
@@ -57,21 +80,47 @@ async function Listings({ searchParams }: { searchParams: SP }) {
               </Link>
               {r.askUsd !== null && r.claimUsd > 0 && (
                 <div className="flex items-baseline justify-between gap-2 px-1">
-                  <span className="t-figure">{((r.askUsd / r.claimUsd) * 100).toFixed(1)}¢<span className="ml-1 text-sm font-sans text-text-muted">per $1 of loss</span></span>
-                  {r.fairValueUsd !== null && r.askUsd > 0 && (
-                    <span className="text-sm text-text-muted">Upside at fair value <span className={r.fairValueUsd >= buyerTotalUsd(r.askUsd) ? "text-mint" : "text-coral"}>{r.fairValueUsd >= buyerTotalUsd(r.askUsd) ? "+" : ""}{((r.fairValueUsd / buyerTotalUsd(r.askUsd) - 1) * 100).toFixed(0)}%</span></span>
-                  )}
+                  <span className="t-figure">{cents(r.askUsd / r.claimUsd)}<span className="ml-1 text-sm font-sans text-text-muted">per $1 of loss</span></span>
+                  {(() => {
+                    const k = risk.get(r.id);
+                    if (!k || k.costUsd === null) return null;
+                    if (k.marketRate === null) return <span className="text-sm text-text-muted">No market price</span>;
+                    const vs = (k.costUsd / (k.markUsd ?? 1) - 1) * 100;
+                    return (
+                      <span className="text-sm text-text-muted">
+                        Market {cents(k.marketRate)} ·{" "}
+                        <span className={vs <= 0 ? "text-mint" : "text-coral"}>
+                          {Math.abs(vs).toFixed(0)}% {vs <= 0 ? "below" : "above"}
+                        </span>
+                      </span>
+                    );
+                  })()}
                 </div>
               )}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-sm text-text-muted">
-                <span>Owed fair value {usd(r.fairValueUsd)} <StatusPill kind="estimate" /></span>
-                {r.discountPct !== null && <span className={r.discountPct >= 0 ? "text-mint" : "text-amber"}>{r.discountPct >= 0 ? `${r.discountPct.toFixed(1)}% below` : `${Math.abs(r.discountPct).toFixed(1)}% above`} fair value</span>}
-              </div>
+              {(() => {
+                const k = risk.get(r.id);
+                if (!k) return null;
+                return (
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1 px-1 text-sm">
+                    <dt className="text-text-muted">You pay (incl. {MARKET_FEE_PCT}% fee)</dt>
+                    <dd className="text-right tabular-nums">{usd(k.costUsd)}</dd>
+                    <dt className="text-text-muted">P&amp;L at live market</dt>
+                    <dd className={`text-right tabular-nums ${k.pnlAtMarketUsd === null ? "text-text-faint" : k.pnlAtMarketUsd >= 0 ? "text-mint" : "text-coral"}`}>
+                      {k.pnlAtMarketUsd === null ? "No market" : `${k.pnlAtMarketUsd >= 0 ? "+" : "−"}${usd(Math.abs(k.pnlAtMarketUsd))}`}
+                    </dd>
+                    <dt className="inline-flex items-center gap-1 text-text-muted">Owed model value <StatusPill kind="estimate" /></dt>
+                    <dd className="text-right tabular-nums">{usd(k.modelUsd)}</dd>
+                    <dt className="text-text-muted">Break-even recovery</dt>
+                    <dd className="text-right tabular-nums">{k.breakEvenRate === null ? "—" : cents(k.breakEvenRate)}</dd>
+                  </dl>
+                );
+              })()}
               <Link href={`/claim/${r.id}`} className="inline-flex h-12 items-center justify-center rounded-full bg-ink px-6 font-semibold text-paper hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet">Buy claim</Link>
             </li>
           ))}
         </ul>
       )}
+      {rows.length > 0 && <CoinGeckoAttribution time={generatedAt} className="mt-6" />}
       {recent.length > 0 && (
         <section className="mt-12">
           <h2 className="t-h3">Recently bought</h2>
