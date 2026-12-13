@@ -85,17 +85,15 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
           </Suspense>
         </Card>
         <Card>
-          <CardTitle>The numbers</CardTitle>
+          <CardTitle>Claim record</CardTitle>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-sm">
             <dt className="text-text-muted">Verified claim</dt><dd className="t-h3 text-coral">{usd(p.claimUsd)}</dd>
             {p.askUsd !== null && (<><dt className="text-text-muted">Asking price</dt><dd className="t-h3 text-mint">{usd(p.askUsd)}</dd></>)}
-            <dt className="text-text-muted">Owed&apos;s fair value <StatusPill kind="estimate" /></dt>
-            <dd>{usd(p.fairValueUsd)}{p.discountPct !== null && <span className="text-text-muted"> · ask is {p.discountPct >= 0 ? `${p.discountPct.toFixed(1)}% below` : `${Math.abs(p.discountPct).toFixed(1)}% above`} it</span>}</dd>
-            <dt className="text-text-muted">Owed&apos;s instant offer</dt><dd>{usd(p.owedBidUsd)}</dd>
+            <dt className="text-text-muted">Owed&apos;s instant offer at mint</dt><dd>{usd(p.owedBidUsd)}</dd>
             <dt className="text-text-muted">Seller</dt><dd><AddressMono address={p.seller} /></dd>
             {p.buyer && (<><dt className="text-text-muted">Buyer</dt><dd><AddressMono address={p.buyer} /></dd></>)}
           </dl>
-          <p className="mt-4 text-xs text-text-muted">Fair value = verified claim × Owed&apos;s expected recovery rate when the claim was minted (an estimate built from CoinGecko prices and the incident&apos;s recovery data, not a promise). Not financial advice.</p>
+          <p className="mt-4 text-xs text-text-muted">What was recorded when the claim was created. The live market value, Owed&apos;s model value and the risks are in <em>Size this position</em>. Not financial advice.</p>
           <CoinGeckoAttribution className="mt-2" />
         </Card>
         <Card>

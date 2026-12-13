@@ -93,32 +93,34 @@ export function RegisterLoss({ hackId, hackName }: { hackId: string; hackName: s
     );
   }
 
+  // Not connected: no <form> here, because the wallet picker is a <dialog> with its own form (forms can't nest).
+  if (!wallet)
+    return (
+      <div id="register" className="mt-4 space-y-3">
+        <WalletButton big />
+        <p className="text-xs text-text-faint">Connect the wallet that had money in {hackName}.</p>
+        {error && <p className="text-sm text-coral">{error}</p>}
+        {count}
+      </div>
+    );
+
   return (
     <form id="register" onSubmit={submit} className="mt-4 space-y-3">
-      {!wallet ? (
-        <>
-          <WalletButton big />
-          <p className="text-xs text-text-faint">Connect the wallet that had money in {hackName}.</p>
-        </>
-      ) : (
-        <>
-          <p className="text-sm text-text-muted">
-            Wallet <span className="font-mono">{shortAddr(wallet)}</span>
-          </p>
-          <label className="block text-sm font-medium">
-            Roughly how much did you lose? <span className="font-normal text-text-faint">(optional, US$)</span>
-            <input className={input} inputMode="decimal" placeholder="e.g. 2,500" value={loss} onChange={(e) => setLoss(e.target.value)} maxLength={16} />
-          </label>
-          <label className="block text-sm font-medium">
-            X or Telegram handle <span className="font-normal text-text-faint">(optional, so we can reach you)</span>
-            <input className={input} placeholder="@yourname" value={contact} onChange={(e) => setContact(e.target.value)} maxLength={33} autoComplete="off" />
-          </label>
-          <Button type="submit" full disabled={busy}>
-            {busy ? "Check your wallet…" : "Register my loss"}
-          </Button>
-          <p className="text-xs text-text-faint">You sign a message to prove the wallet is yours. No transaction, nothing leaves your wallet.</p>
-        </>
-      )}
+      <p className="text-sm text-text-muted">
+        Wallet <span className="font-mono">{shortAddr(wallet)}</span>
+      </p>
+      <label className="block text-sm font-medium">
+        Roughly how much did you lose? <span className="font-normal text-text-faint">(optional, US$)</span>
+        <input className={input} inputMode="decimal" placeholder="e.g. 2,500" value={loss} onChange={(e) => setLoss(e.target.value)} maxLength={16} />
+      </label>
+      <label className="block text-sm font-medium">
+        X or Telegram handle <span className="font-normal text-text-faint">(optional, so we can reach you)</span>
+        <input className={input} placeholder="@yourname" value={contact} onChange={(e) => setContact(e.target.value)} maxLength={33} autoComplete="off" />
+      </label>
+      <Button type="submit" full disabled={busy}>
+        {busy ? "Check your wallet…" : "Register my loss"}
+      </Button>
+      <p className="text-xs text-text-faint">You sign a message to prove the wallet is yours. No transaction, nothing leaves your wallet.</p>
       {error && <p className="text-sm text-coral">{error}</p>}
       {count}
     </form>

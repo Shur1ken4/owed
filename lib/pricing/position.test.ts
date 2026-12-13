@@ -41,7 +41,13 @@ describe("claim risk (buyer side)", () => {
     expect(claimRisk({ ...base, priceImpactPct: 25 }).exitDepth).toBe("thin");
     expect(claimRisk({ ...base, costUsd: 5000 }).verdict).toMatch(/more than even a full recovery/);
     expect(claimRisk({ ...base, costUsd: 2000 }).verdict).toMatch(/model value/);
-    expect(claimRisk({ ...base, costUsd: 150 }).verdict).toMatch(/at or below the market/);
+    expect(claimRisk({ ...base, costUsd: 150 }).verdict).toMatch(/at or below the market, and the DEX could absorb it/);
+  });
+  it("never says 'exit near cost' when the DEX would return less than the cost (thin pools)", () => {
+    const v = claimRisk({ ...base, costUsd: 190, dexExitUsd: 180 }).verdict; // below the $200 mark, but DEX pays $180
+    expect(v).toMatch(/would return \$180\.00, less than your \$190\.00 cost/);
+    expect(v).toMatch(/hold for the recovery, not to flip/);
+    expect(v).not.toMatch(/exit near cost/);
   });
   it("unpriced claim has no P&L", () => {
     const r = claimRisk({ ...base, costUsd: null });

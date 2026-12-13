@@ -48,6 +48,7 @@ export interface ClaimRisk extends RiskInputs {
 }
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
+const usdPlain = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function claimRisk(i: RiskInputs): ClaimRisk {
   const markUsd = i.marketRate === null ? null : r2(i.claimUsd * i.marketRate);
@@ -59,7 +60,11 @@ export function claimRisk(i: RiskInputs): ClaimRisk {
   const exitDepth = i.dexExitUsd === null ? "none" : (i.priceImpactPct ?? 100) > 10 ? "thin" : "ok";
   let verdict: string;
   if (cost === null) verdict = "Not priced.";
-  else if (markUsd !== null && cost <= markUsd) verdict = "Priced at or below the market: you could exit near cost today, if the pools are deep enough.";
+  else if (markUsd !== null && cost <= markUsd)
+    verdict =
+      i.dexExitUsd !== null && i.dexExitUsd < cost
+        ? `Priced below the market mark, but the pools are thin: selling on DEX today would return ${usdPlain(i.dexExitUsd)}, less than your ${usdPlain(cost)} cost. A position to hold for the recovery, not to flip.`
+        : "Priced at or below the market, and the DEX could absorb it: you could exit near cost today.";
   else if (cost > highUsd) verdict = "Costs more than even a full recovery would pay back.";
   else if (cost > modelUsd) verdict = "Costs more than Owed's model value: you need an above-model recovery to profit.";
   else verdict = `Profits if recovery beats ${((breakEvenRate ?? 0) * 100).toFixed(1)}¢ per $1. The market says ${i.marketRate === null ? "nothing (no market)" : `${(i.marketRate * 100).toFixed(1)}¢`}.`;
