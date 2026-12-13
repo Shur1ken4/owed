@@ -82,3 +82,24 @@ CoinGecko client functions (`topHolders`, `poolTrades`) defined but unused; "1 d
 Known, not fixed: Owed's model value (≈15¢ per $1 for Drift) is ~10× the DFX market. It's labelled an estimate and shown
 with low/high scenarios, and the bid is capped by the market, but it rests on the stated assumption about stolen funds
 still visible in attacker wallets. Victims can't list a claim when Owed's own bid rounds to $0 (tiny losses).
+
+## Fourth pass (Dec 13): combined rubric (hackathon criteria + technical rubric + startup lens)
+
+Rubric sources: the Long Tail listing (5 criteria + track lens); hackathon rubrics (working end to end, code quality and
+architecture, documentation, originality "does a similar tool already exist?", impact); startup/VC frameworks (problem,
+market, why now, traction, business model, GTM, moat, team); Colosseum guidance (evidence of real demand, simple and clear).
+
+| Area | Score | Evidence | What would raise it |
+|---|---|---|---|
+| Track fit (find · size · execute · manage) | 9.5 | Screener vs live market; risk panel; atomic buy/Blink; Positions incl. treasury book | — |
+| Numbers right, risk visible | 9.5 | Market vs model (market implies 0.6% of the outstanding money comes back for Drift; model 35%); concentration; 24h flow; stolen funds capped at the reported attacker take | — |
+| CoinGecko data at work | 9 | 13 endpoints incl. Analyst-only wallet balances/transfers and top holders; historical price at the hack minute | — |
+| Solana integration | 8.5 | Core NFTs, two-signer atomic sale, escrow, Actions/Blinks, Memo anchors, signed actions | Program-owned escrow (post-hackathon) |
+| Code quality | 8.5 | TS with 0 `any`/0 ts-ignore, zod on every write route, 138 unit tests, CI, secret scan, attack scripts, architecture in README | Split the two ~480-line page files; shared client fetch helper |
+| Design / accessibility | 8.5 | Consistent paper design, mobile checked, WCAG AA contrast on all light surfaces (fixed today), reduced-motion | — |
+| Execution (live) | 4 → 9 | Local: works end to end; build passes. Live: needs keys + storage | Configure Vercel, live e2e, Blink on dial.to |
+| Originality | 8.5 | No on-chain market for hack claims priced from live data (docs/COMPETITORS.md) | — |
+| Market & why now | 8 | $3.4B stolen in 2025; FTX claims traded 8–13¢ → 57–73¢; recovery tokens now on Solana DEXes | — |
+| Traction / demand | 3 | Mechanism live (wallet-signed loss registration), no real users yet | 3–5 real Hylo/Drift victims registering, or quotes |
+| Business model / GTM | 7 | 2% buyer fee, pool spread; GTM doc | — |
+| Team | 6 | Solo founder, crypto investor, Superteam Ireland | Founder's own "why" in one line (from the founder) |

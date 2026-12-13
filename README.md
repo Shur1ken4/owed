@@ -99,7 +99,7 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 | Track example ideas | *"Fees and slippage next to every result"* → Owed bid vs DEX exit with price impact on every offer ([the finding](#the-finding-when-does-a-fast-sale-beat-the-dex)). *"Risk dashboards"* → risk panel + Positions. *"Execution-quality"* → the board shows how far each ask is from the live market before you buy |
 | Track lens: numbers right, risk visible | Every number carries its CoinGecko source and timestamp; estimates and assumptions are labelled; the offer screen says when the DEX pays more than Owed; [the finding](#the-finding-when-does-a-fast-sale-beat-the-dex) is reproducible |
 | CoinGecko data at work | Loss priced at the exact hack minute; stolen funds valued live in attacker wallets; recovery-token DEX liquidity and slippage drive the bid ([table below](#how-the-coingecko-api-is-used)) |
-| Execution | Runs end to end on devnet; 136 unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
+| Execution | Runs end to end on devnet; 138 unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
 | Solana integration | Claim NFTs (Metaplex Core), atomic two-signer sale, escrowed P2P purchase, SPL Memo anchors, Solana Actions/Blinks |
 | Design & demo | IOU-ticket UI with a PAID stamp, a receipt-tape ticker of real incidents and subtle motion (off under "reduce motion"); every number shows its source; mobile-friendly. Self-review: [docs/JUDGE_REVIEW.md](docs/JUDGE_REVIEW.md) |
 
@@ -140,6 +140,23 @@ Probabilities are visible **assumptions**, not facts.
 - **Passport anchors:** every Claim Passport fingerprint is written on-chain as an SPL Memo `owed:passport:v1:<sha256>`.
 - **Loss proof:** victims' transactions are read from Solana RPC; Drift claims are verified against the official DFX recovery-token distribution.
 - **Devnet only:** a hard guard (RPC URL **and** genesis hash) refuses any write off devnet.
+
+## Architecture
+
+```
+Browser (Next.js App Router, wallet adapter)            Blink clients (dial.to, X)
+        │  zod-validated JSON, rate-limited                     │  Solana Actions (GET/POST)
+        ▼                                                       ▼
+app/api/*  ── server only: CoinGecko key, treasury key, wallet-signed proofs (single-use, 2-min expiry)
+   │
+   ├── lib/coingecko.ts   one client: input validation, cache (historical forever), 429 backoff, call counting
+   ├── lib/hacks/data     one sourced JSON per incident (every number has a URL; unverified is labelled)
+   ├── lib/loss           loss proof: protocol snapshot (Drift DFX claims) or on-chain drain tracing (Slope)
+   ├── lib/pricing        pure, unit-tested: outlook, bid, DEX exit, risk panel, market-implied recovery
+   ├── lib/passport       canonical JSON → SHA-256 → Falcon-512 → SPL Memo anchor
+   ├── lib/solana         devnet guard (RPC + genesis hash), tx allow-lists, simulate-before-sign, escrow, Actions
+   └── lib/storage/kv.ts  Upstash Redis when hosted (locks, single-use keys), JSON files locally
+```
 
 ## Post-quantum signed Claim Passports
 
