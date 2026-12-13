@@ -77,8 +77,11 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 ## Try it in 3 minutes (no wallet needed)
 
 **As a trader (the buy side):**
-1. Open the live app → **Buy claims**. Each listing on the board shows ¢ per $1, the live market price,
-   how far above/below market it is, your all-in cost, P&L at market and break-even, sorted **best value first**.
+1. Open the live app → **Markets**. One row per hack (CoinGecko logo, market price, best ask, Owed's bid, stolen funds
+   still in attacker wallets). Open **Drift**: a 60-day price chart of a claim (DFX daily close per $1 of claim, with the
+   best ask and Owed's bid drawn on it), where the $295M is now, the **order book** (bids = Owed pool's firm instant bid
+   by claim size; asks = victims' listings) and **recent trades** (devnet transactions, linked). Below, each listing
+   shows ¢ per $1, how far above/below market it is, your all-in cost, P&L at market and break-even, **best value first**.
 2. Open a claim → **Size this position**: your cost (ask + 2% fee), break-even recovery, live market value (recovery
    token on DEX, CoinGecko/GeckoTerminal), Owed's model value, recovery scenarios, DEX exit depth, **holder
    concentration** (top 10 wallets hold ~70% of DFX) and **last-24h buy/sell flow** on the deepest pool.
@@ -98,11 +101,11 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 | Criterion | Where in Owed |
 |---|---|
 | Usefulness | A market for a real, proven asset class (distressed claims) that has no on-chain venue: traders get priced, risk-scored claims; victims get cash now |
-| Track: find · size · execute · manage | **Find:** claims board ranked against the live market. **Size:** risk panel on every claim. **Execute:** atomic buy / instant sale / Blink. **Manage:** Positions (yours and Owed pool's treasury book) |
+| Track: find · size · execute · manage | **Find:** Markets, one per hack: price chart, order book (Owed pool bids vs victims' asks), recent trades; listings ranked against the live market. **Size:** risk panel on every claim. **Execute:** atomic buy / instant sale / Blink. **Manage:** Positions (yours and Owed pool's treasury book) |
 | Track example ideas | *"Fees and slippage next to every result"* → Owed bid vs DEX exit with price impact on every offer ([the finding](#the-finding-when-does-a-fast-sale-beat-the-dex)). *"Risk dashboards"* → risk panel + Positions. *"Execution-quality"* → the board shows how far each ask is from the live market before you buy |
 | Track lens: numbers right, risk visible | Every number carries its CoinGecko source and timestamp; estimates and assumptions are labelled; the offer screen says when the DEX pays more than Owed; [the finding](#the-finding-when-does-a-fast-sale-beat-the-dex) is reproducible |
 | CoinGecko data at work | Loss priced at the exact hack minute; stolen funds valued live in attacker wallets; recovery-token DEX liquidity and slippage drive the bid ([table below](#how-the-coingecko-api-is-used)) |
-| Execution | Runs end to end on devnet; 141 unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
+| Execution | Runs end to end on devnet; 150 unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
 | Solana integration | Claim NFTs (Metaplex Core), atomic two-signer sale, escrowed P2P purchase, SPL Memo anchors, Solana Actions/Blinks |
 | Evidence | Every claim → the file that implements it → a devnet transaction or test you can check: [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | Design & demo | IOU-ticket UI with a PAID stamp, a receipt-tape ticker of real incidents and subtle motion (off under "reduce motion"); every number shows its source; mobile-friendly. Self-review: [docs/JUDGE_REVIEW.md](docs/JUDGE_REVIEW.md) |
@@ -127,10 +130,19 @@ and is labelled "Data provided by CoinGecko" / "On-chain data provided by GeckoT
 | `/onchain/networks/solana/tokens/{address}/top_holders` | Holder concentration of the recovery token (top-10 share, largest wallet) → exit-risk rating | Recovery Outlook, risk panel |
 | `/onchain/networks/solana/pools/{pool}/trades` | Last-24h buys vs sells on the deepest active pool (direction from token addresses, anomalous trades excluded) | Recovery Outlook, risk panel |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | Price of long-tail Solana tokens (no CoinGecko coin id) at the hack minute | Loss check (wallet drains) |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/day` | 60 days of daily closes of the recovery token on its deepest active pool, ÷ $ of claim per token = the price of a claim over time | Markets → price chart |
+| `/coins/markets` (`image`, `sparkline`) | Protocol logos on every market, ticket and incident page; 7-day protocol-token line (e.g. hyUSD's depeg) when a hack has no claim token | Markets, incident pages |
 
 All calls go through one server-side client (`lib/coingecko.ts`): input validation, exponential backoff on 429,
 call counting, and a cache (historical prices are cached forever once settled; live data for minutes).
 The API key never reaches the browser.
+
+**A data check we caught (Dec 13).** CoinGecko's wallet-balances response for one of Drift's four published ETH
+holding wallets (`0x0FE3…B674`) listed only dust tokens and **no ETH row**, so the wallet showed $0.11. Ethereum RPC says
+it holds about 56,600 ETH (≈ $83M). Owed now checks every wallet response for its native coin; when it's missing, it
+reads the native balance from the chain, prices it with CoinGecko `/simple/price`, and names both sources on screen
+(`addNative` in [`lib/pricing/stolenFunds.ts`](lib/pricing/stolenFunds.ts), unit-tested). Without this, Drift's
+"stolen funds now" would have been about 150× too low.
 
 **Instant-bid model** (`lib/pricing`, unit-tested, every input shown on screen):
 `fair value = verified loss × blend(expected recovery rate, market-implied rate)`; `bid = fair value × (1 − risk discount)`,

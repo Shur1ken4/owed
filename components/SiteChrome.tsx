@@ -5,7 +5,7 @@ import { StatusPill } from "./ui";
 import { WalletButton } from "./WalletButton";
 
 const nav = [
-  { href: "/board", label: "Buy claims" },
+  { href: "/board", label: "Markets" },
   { href: "/positions", label: "Positions" },
   { href: "/claim/new", label: "Sell a claim" },
   { href: "/verify", label: "Verify" },

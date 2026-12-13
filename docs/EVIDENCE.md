@@ -21,12 +21,14 @@ Owed's devnet treasury: [`HXecB8D7kwYnvuH42kc11aAqR1erqGexrLqWrF7qbNHk`](https:/
 |---|---|---|
 | Each lost asset is priced at the **minute of the hack** with CoinGecko | `lib/coingecko.ts` (`marketChartRange`, `closestPoint`), `lib/loss/driftSnapshot.ts`, `lib/loss/walletDrain.ts` (on-chain OHLCV for long-tail tokens) | `npm test` (driftSnapshot, walletDrain tests); Claim Passport shows price, source and timestamp per asset |
 | Stolen funds are valued **live** in the published attacker wallets | `lib/pricing/stolenFunds.ts` (wallet balances + transfers endpoints), sources in `lib/hacks/data/*.json` | `/hack/hylo`, `/hack/drift` → "Where the stolen funds are now" |
+| A wallet's native coin is never silently missing: when CoinGecko's wallet response has no ETH/SOL row, the on-chain balance (priced by CoinGecko) is added and both sources are named | `lib/pricing/stolenFunds.ts` (`parseBalances().hasNative`, `addNative`) | `lib/pricing/stolenFundsNote.test.ts`; `/hack/drift` → wallet `0x0FE3…B674` data source line |
 | The model never counts more stolen money than the attacker kept | `lib/pricing/outlook.ts` (`stolenCountedUsd`, `attacker_take_usd`) | `/hack/hylo`: wallets hold more than the reported take; the page says what the model counts |
 | Instant bid: blend of expected recovery and market price, risk discount, never above the market | `lib/pricing/bid.ts` | `lib/pricing/pricing.test.ts` |
 | DEX exit value from live pool depth (price impact) | `lib/pricing/dexExit.ts` | `npx tsx scripts/finding.ts` (README table) |
 | Risk panel: mark-to-market, model value, scenarios, break-even, exit depth, market-vs-model | `lib/pricing/position.ts`, `components/RiskPanel.tsx` | `lib/pricing/position.test.ts`; any claim page → "Size this position" |
 | Holder concentration and 24h buy/sell flow | `lib/pricing/marketRisk.ts`, `components/MarketRisk.tsx` | `lib/pricing/marketRisk.test.ts` |
-| Claims board ranks listings against the live market | `app/board/page.tsx` | `/board` (sort "Best value vs market") |
+| One market per hack: price history of a claim, order book (Owed pool's firm bid by size vs victims' asks), recent trades with on-chain times | `lib/market/book.ts` (`buildBook`, `fillsFrom`, `lossBreakdown`), `lib/market/data.ts` (bid ladder = the real offer model and cap; pool OHLCV; `getTransaction` block times) | `lib/market/book.test.ts`; `/board?hack=drift` |
+| Listings ranked against the live market | `app/board/page.tsx` | `/board` (sort "Best value vs market") |
 | Positions: your book and Owed pool's book, marked to market | `app/positions/`, `app/api/positions/route.ts` | `/positions` |
 | Atomic sale: exact instruction allow-list, simulate before the treasury signs | `lib/solana/verifySaleTx.ts`, `lib/solana/atomicSale.ts` | `verifySaleTx.test.ts`, `atomicSale.test.ts`; transaction above |
 | Escrowed P2P purchase + Solana Actions/Blinks | `lib/solana/market.ts`, `app/api/actions/claim/[id]/route.ts`, `public/actions.json` | `verifyBuyTx.test.ts`; `npm run test:market` (devnet end-to-end) |
@@ -42,5 +44,5 @@ Owed's devnet treasury: [`HXecB8D7kwYnvuH42kc11aAqR1erqGexrLqWrF7qbNHk`](https:/
 - **Fresh clone, no keys at all:** `npm install` (8 s) → `npm run dev` → every page returns 200 with live CoinGecko data
   from the free public API (`/`, `/hack/drift`, `/hack/hylo`, `/board`, `/positions`, `/claim/new`, `/verify`, APIs).
   Selling and buying additionally need `npm run setup:devnet` and `npm run setup:pq` (README → Quick start).
-- **Tests:** `npm test` → 141 unit tests pass; the same run on every push in [CI](../.github/workflows/ci.yml).
+- **Tests:** `npm test` → 150 unit tests pass; the same run on every push in [CI](../.github/workflows/ci.yml).
 - **Production build:** `npm run build` passes (Next.js 16, Partial Prerendering).

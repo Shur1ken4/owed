@@ -47,8 +47,8 @@ const NATIVE: Record<string, { coinId: string; symbol: string; decimals: number 
 
 const n = (v: unknown) => (v === null || v === undefined ? null : Number.isFinite(Number(v)) ? Number(v) : null);
 
-/** Pure: CoinGecko balances response → WalletValue fields. */
-export function parseBalances(attrs: Record<string, unknown>): { valueUsd: number | null; holdings: Holding[] } {
+/** Pure: CoinGecko balances response → WalletValue fields (+ whether it included the native coin at all). */
+export function parseBalances(attrs: Record<string, unknown>): { valueUsd: number | null; holdings: Holding[]; hasNative: boolean } {
   const rows = (Array.isArray(attrs.balances) ? attrs.balances : []) as Record<string, unknown>[];
   const holdings = rows
     .map((b) => ({
@@ -59,7 +59,20 @@ export function parseBalances(attrs: Record<string, unknown>): { valueUsd: numbe
     }))
     .sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1))
     .slice(0, 5);
-  return { valueUsd: n(attrs.total_value_usd), holdings };
+  return { valueUsd: n(attrs.total_value_usd), holdings, hasNative: rows.some((b) => b.token_type === "native") };
+}
+
+/**
+ * Pure: CoinGecko's wallet endpoint sometimes returns a wallet's tokens without its native coin (seen Dec 13, 2026:
+ * a Drift holding wallet with ~56,600 ETH came back as $0.11 of dust). When that happens, the native balance read
+ * from the chain (priced by CoinGecko) is added, so the total is never silently 99% short.
+ */
+export function addNative(p: { valueUsd: number | null; holdings: Holding[] }, native: Holding | null): { valueUsd: number | null; holdings: Holding[] } {
+  if (!native || native.valueUsd === null || !(native.valueUsd > 0)) return p;
+  return {
+    valueUsd: (p.valueUsd ?? 0) + native.valueUsd,
+    holdings: [native, ...p.holdings].sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1)).slice(0, 5),
+  };
 }
 
 async function lastMovement(w: AttackerWallet): Promise<string | null> {
@@ -83,27 +96,44 @@ async function lastMovement(w: AttackerWallet): Promise<string | null> {
 async function valueWallet(w: AttackerWallet, nativePrices: Record<string, number>): Promise<WalletValue> {
   const base = { address: w.address, network: w.network, role: w.role, sourceUrl: w.source_url };
   const last = await lastMovement(w);
+  const nat = NATIVE[w.network];
+  const price = nat ? nativePrices[nat.coinId] : undefined;
+  const readNative = async (): Promise<Holding | null> => {
+    if (!nat || price === undefined) return null;
+    const raw = w.network === "solana" ? BigInt((await rpc<{ value: number }>("getBalance", [w.address])).value) : await ethBalanceWei(w.address);
+    const amount = Number(raw) / 10 ** nat.decimals;
+    return { symbol: nat.symbol, amount: String(amount), priceUsd: price, valueUsd: amount * price };
+  };
+  const rpcName = w.network === "solana" ? "Solana RPC getBalance" : "Ethereum RPC eth_getBalance";
   if (hasProKey()) {
     try {
       const r = await walletBalances(w.address, [w.network]);
-      return { ...base, ...parseBalances(r.data.data.attributes), coverage: "all_tokens", lastMovementUtc: last, dataSource: `CoinGecko ${r.endpoint}` };
+      const { hasNative, ...parsed } = parseBalances(r.data.data.attributes);
+      if (hasNative) return { ...base, ...parsed, coverage: "all_tokens", lastMovementUtc: last, dataSource: `CoinGecko ${r.endpoint}` };
+      const native = await readNative().catch(() => null);
+      const merged = addNative(parsed, native);
+      const added = merged !== parsed;
+      return {
+        ...base,
+        ...merged,
+        coverage: "all_tokens",
+        lastMovementUtc: last,
+        dataSource: `CoinGecko ${r.endpoint}${added ? ` + ${nat!.symbol} from ${rpcName} × CoinGecko /simple/price (CoinGecko's wallet data had no ${nat!.symbol} row)` : ""}`,
+      };
     } catch {
       /* fall back to native-only below */
     }
   }
-  const nat = NATIVE[w.network];
-  const price = nat ? nativePrices[nat.coinId] : undefined;
   if (!nat || price === undefined) return { ...base, valueUsd: null, coverage: "unavailable", holdings: [], lastMovementUtc: last, dataSource: "—", error: hasProKey() ? `No live balance source for ${w.network} wallets yet.` : "No data source for this network without the CoinGecko Analyst key." };
   try {
-    const raw = w.network === "solana" ? BigInt((await rpc<{ value: number }>("getBalance", [w.address])).value) : await ethBalanceWei(w.address);
-    const amount = Number(raw) / 10 ** nat.decimals;
+    const h = (await readNative())!;
     return {
       ...base,
-      valueUsd: amount * price,
+      valueUsd: h.valueUsd,
       coverage: "native_only",
-      holdings: [{ symbol: nat.symbol, amount: String(amount), priceUsd: price, valueUsd: amount * price }],
+      holdings: [h],
       lastMovementUtc: last,
-      dataSource: `${w.network === "solana" ? "Solana RPC getBalance" : "Ethereum RPC eth_getBalance"} × CoinGecko /simple/price (${nat.coinId})`,
+      dataSource: `${rpcName} × CoinGecko /simple/price (${nat.coinId})`,
     };
   } catch (e) {
     return { ...base, valueUsd: null, coverage: "unavailable", holdings: [], lastMovementUtc: last, dataSource: "—", error: (e as Error).message.slice(0, 120) };

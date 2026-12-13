@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -27,6 +28,7 @@ import { getOutlook, quote, type Outlook } from "@/lib/pricing/outlook";
 import { impliedRecovery } from "@/lib/pricing/position";
 import { LIMITS } from "@/lib/solana/config";
 import { RegisterLoss } from "./RegisterLoss";
+import { IncidentLogo } from "@/components/IncidentLogo";
 
 export function generateStaticParams() {
   return HACKS.map((h) => ({ id: h.id }));
@@ -44,8 +46,16 @@ function Header({ h }: { h: Hack }) {
           {h.date_utc.verified ? "" : " (date verified; time of day approximate)"}
         </span>
       </div>
-      <h1 className="mt-3 t-h1">{h.name}</h1>
+      <div className="mt-3 flex items-center gap-4">
+        <IncidentLogo hackId={h.id} name={h.name} size={56} />
+        <h1 className="t-h1">{h.name}</h1>
+      </div>
       <p className="mt-3 max-w-3xl text-text-muted">{h.summary}</p>
+      <p className="mt-3">
+        <Link href={`/board?hack=${h.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
+          {h.name} claim market: price chart, order book, trades <Arrow />
+        </Link>
+      </p>
       {(h.deadline || (!claimsSupported(h) && h.chain === "Solana")) && (
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
           {!claimsSupported(h) && h.chain === "Solana" && (

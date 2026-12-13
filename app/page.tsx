@@ -11,6 +11,7 @@ import { PAST_LOSSES, PAST_LOSSES_SOURCE } from "@/lib/hacks/pastLosses";
 import type { Hack } from "@/lib/hacks/schema";
 import { usd, utcDate } from "@/lib/format";
 import { getOutlook, quote } from "@/lib/pricing/outlook";
+import { IncidentLogo } from "@/components/IncidentLogo";
 import { LIMITS } from "@/lib/solana/config";
 
 const KIND: Record<Hack["kind"], string> = {
@@ -77,7 +78,10 @@ function IncidentCard({ h }: { h: Hack }) {
         <ChainChip chain={h.chain} />
         {h.recovery_token && <StatusPill kind="neutral">Recovery token: {h.recovery_token.symbol}</StatusPill>}
       </div>
-      <h3 className="mt-4 t-h3">{h.name}</h3>
+      <div className="mt-4 flex items-center gap-3">
+        <IncidentLogo hackId={h.id} name={h.name} size={40} />
+        <h3 className="t-h3">{h.name}</h3>
+      </div>
       <p className="text-sm text-text-muted">{utcDate(h.date_utc.value)}</p>
       <p className="mt-3 line-clamp-2 text-sm text-text-muted">{h.summary}</p>
       <div className="mt-5" role="group" aria-label={`Total lost: ${usd(total)}`}>
@@ -102,6 +106,9 @@ function IncidentCard({ h }: { h: Hack }) {
         )}
         <Link href={`/hack/${h.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
           Recovery outlook <Arrow />
+        </Link>
+        <Link href={`/board?hack=${h.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
+          Claim market <Arrow />
         </Link>
         {!claimsSupported(h) && h.chain === "Solana" && (
           <ButtonLink href={`/hack/${h.id}#register`}>

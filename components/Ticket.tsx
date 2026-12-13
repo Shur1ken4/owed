@@ -18,16 +18,17 @@ export interface TicketProps {
   paid?: boolean;
   stampDelay?: boolean; // hero: stamp lands a beat after the page
   caption?: ReactNode; // e.g. "Sample claim"
+  logo?: ReactNode; // incident logo (CoinGecko token image or initials)
   className?: string;
 }
 
-export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified loss", loss, offerLabel = "Owed pays you now", offer, pqSigned, paid, stampDelay, caption, className = "" }: TicketProps) {
+export function Ticket({ hackName, date, chain, claimId, lossLabel = "Verified loss", loss, offerLabel = "Owed pays you now", offer, pqSigned, paid, stampDelay, caption, logo, className = "" }: TicketProps) {
   return (
     <article className={`relative rounded-3xl border border-line bg-surface ${className}`} aria-label={`Claim ticket ${claimId}: ${lossLabel} ${loss}, ${offerLabel} ${offer}${paid ? ", paid" : ""}`}>
       <div className="flex items-start justify-between gap-4 p-6 pb-5">
         <div className="min-w-0">
           {caption && <div className="mb-2 text-xs uppercase tracking-wider text-text-faint">{caption}</div>}
-          <div className="t-h3">{hackName}</div>
+          <div className="flex items-center gap-2.5">{logo}<div className="t-h3">{hackName}</div></div>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-text-muted">
             <span>{date}</span>
             <ChainChip chain={chain} />
