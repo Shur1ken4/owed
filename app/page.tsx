@@ -12,6 +12,7 @@ import type { Hack } from "@/lib/hacks/schema";
 import { usd, utcDate } from "@/lib/format";
 import { getOutlook, quote } from "@/lib/pricing/outlook";
 import { IncidentLogo } from "@/components/IncidentLogo";
+import { ClaimCalculator, type CalcHack } from "@/components/ClaimCalculator";
 import { LIMITS } from "@/lib/solana/config";
 
 const KIND: Record<Hack["kind"], string> = {
@@ -238,6 +239,48 @@ function PastLosses() {
   );
 }
 
+/** Hero calculator inputs: each incident's live bid-model inputs (same as the real offer), computed on the server. */
+async function HeroCalculator() {
+  await io(); // live CoinGecko data: per request, never baked into the static shell
+  const hacks: CalcHack[] = await Promise.all(
+    HACKS.map(async (h) => {
+      try {
+        const o = await getOutlook(h.id)!;
+        return {
+          id: h.id,
+          name: h.name.replace(/ (Protocol|wallet drain)$/i, ""),
+          logo: o.protocolToken?.image ?? null,
+          supported: claimsSupported(h),
+          inputs: {
+            totalHackLossUsd: o.hack.totalLossUsd,
+            recoveredUsd: o.recovery.recoveredUsd,
+            pledgedUsd: o.recovery.pledgedUsd,
+            frozenUsd: o.recovery.frozenUsd,
+            stolenFundsNowUsd: o.stolenCountedUsd,
+            marketRate: o.recoveryToken?.marketRate ?? null,
+          },
+          capUsd: LIMITS.maxBidUsdc,
+          fetchedAt: o.generatedAt,
+        };
+      } catch {
+        return { id: h.id, name: h.name, logo: null, supported: claimsSupported(h), inputs: null, capUsd: LIMITS.maxBidUsdc, fetchedAt: null };
+      }
+    }),
+  );
+  return <ClaimCalculator hacks={hacks} initialId={SAMPLE_HACK} />;
+}
+
+/** While live prices load: the plain call to action, so the first paint is never empty. */
+function HeroCtaFallback() {
+  return (
+    <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+      <ButtonLink href="/claim/new">
+        Get cash for my claim <Arrow />
+      </ButtonLink>
+    </div>
+  );
+}
+
 export default function Home() {
   const totalTracked = HACKS.reduce((a, h) => a + h.total_loss_usd.value, 0);
   return (
@@ -255,14 +298,12 @@ export default function Home() {
             <em className="block text-balance not-italic text-mint">Your claim has a market.</em>
           </h1>
           <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Don&apos;t wait years for a refund. Turn your hack loss into cash today: sell your claim to a buyer who takes the wait.</p>
-          <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/claim/new">
-              Get cash for my claim <Arrow />
-            </ButtonLink>
-            <ButtonLink href="/board" variant="ghost">
-              Buying claims? See the markets
-            </ButtonLink>
-          </div>
+          <Suspense fallback={<HeroCtaFallback />}>
+            <HeroCalculator />
+          </Suspense>
+          <Link href="/board" className="relative mt-6 text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-violet">
+            Buying claims? See the markets →
+          </Link>
           <p className="relative mt-6 text-xs text-text-faint">Prices from CoinGecko · one Solana transaction per trade · devnet demo, test USDC · not financial advice</p>
           <a href="#dawn" className="relative mt-14 inline-flex flex-col items-center gap-2 text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-violet">
             See the way out

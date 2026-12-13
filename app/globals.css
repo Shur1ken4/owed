@@ -289,3 +289,12 @@ body {
   scale: calc(1.6 - clamp(0, calc((var(--p, 1) - 0.7) * 8), 1) * 0.6);
   transition: opacity 120ms, scale 120ms;
 }
+
+/* Hero calculator slider (components/ClaimCalculator.tsx): mint thumb on a hairline track. */
+.owed-range { appearance: none; height: 1.5rem; background: transparent; cursor: pointer; }
+.owed-range::-webkit-slider-runnable-track { height: 4px; border-radius: 999px; background: var(--color-line); }
+.owed-range::-moz-range-track { height: 4px; border-radius: 999px; background: var(--color-line); }
+.owed-range::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 999px; background: var(--color-mint); box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-mint) 18%, transparent); transition: transform .15s; }
+.owed-range::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 999px; background: var(--color-mint); box-shadow: 0 0 0 6px color-mix(in oklab, var(--color-mint) 18%, transparent); }
+.owed-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+.owed-range:focus-visible { outline: 2px solid var(--color-violet); outline-offset: 4px; border-radius: 999px; }
