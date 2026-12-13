@@ -9,9 +9,10 @@
  */
 import { getHack } from "../hacks";
 import type { Hack } from "../hacks/schema";
-import { coinMarkets, hasProKey, historicalPrice, tokenInfo, tokenPools } from "../coingecko";
+import { coinMarkets, hasProKey, historicalPrice, poolTrades, tokenInfo, tokenPools, topHolders } from "../coingecko";
 import { computeBid, DEFAULT_ASSUMPTIONS, type Bid, type BidAssumptions } from "./bid";
 import { dexExit, marketPrice, parsePools, type DexExit, type PoolDepth } from "./dexExit";
+import { concentration, flow, type Concentration, type Flow } from "./marketRisk";
 import { stolenFunds, type StolenFunds } from "./stolenFunds";
 
 export interface Src {
@@ -53,6 +54,10 @@ export interface Outlook {
     pools: PoolDepth[];
     holders: number | null;
     gtScore: number | null;
+    /** Share of supply held by the biggest wallets (CoinGecko top_holders). */
+    concentration: Concentration | null;
+    /** Last-24h buys vs sells on the deepest active pool (CoinGecko pool trades). */
+    flow: (Flow & { pool: string; poolName: string }) | null;
     error?: string;
   };
   sources: Src[];
@@ -110,6 +115,8 @@ export async function buildOutlook(hack: Hack): Promise<Outlook> {
         pools: [],
         holders: null,
         gtScore: null,
+        concentration: null,
+        flow: null,
       };
       if (rt.redemption_per_token) sources.push({ label: `${rt.symbol} redemption value`, url: rt.redemption_per_token.sources[0] });
       try {
@@ -133,6 +140,22 @@ export async function buildOutlook(hack: Hack): Promise<Outlook> {
         sources.push({ label: `${rt.symbol} holders, GT Score`, endpoint: i.endpoint, fetchedAt: i.fetchedAt });
       } catch {
         /* optional */
+      }
+      // Market-risk signals (optional: shown when CoinGecko returns them, never estimated).
+      const deepest = out.pools.find((x) => x.active);
+      const [h, t] = await Promise.allSettled([
+        topHolders(rt.network, rt.mint, 10),
+        deepest ? poolTrades(rt.network, deepest.pool) : Promise.reject(new Error("no active pool")),
+      ]);
+      if (h.status === "fulfilled") {
+        const a = h.value.data.data.attributes;
+        out.concentration = concentration(a.holders ?? [], a.last_updated_at ?? null);
+        if (out.concentration) sources.push({ label: `${rt.symbol} top holders (concentration)`, endpoint: h.value.endpoint, fetchedAt: h.value.fetchedAt });
+      }
+      if (t.status === "fulfilled" && deepest) {
+        const f = flow(t.value.data.data.map((x) => x.attributes), rt.mint);
+        out.flow = f && { ...f, pool: deepest.pool, poolName: deepest.name };
+        if (f) sources.push({ label: `${rt.symbol} last-24h trades on ${deepest.name}`, endpoint: t.value.endpoint, fetchedAt: t.value.fetchedAt });
       }
       return out;
     })(),

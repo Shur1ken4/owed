@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddressMono } from "@/components/AddressMono";
+import { MarketRiskBlock } from "@/components/MarketRisk";
 import {
   Arrow,
   BigNumber,
@@ -213,6 +214,7 @@ function RecoveryTokenCard({ o, h }: { o: Outlook; h: Hack }) {
           <p className="mt-1 text-xs text-text-faint">{big.model}</p>
         </div>
       )}
+      <MarketRiskBlock rt={rt} />
       <div className="mt-5 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] text-left text-sm tabular-nums">
           <thead className="bg-surface-2 text-xs text-text-muted">

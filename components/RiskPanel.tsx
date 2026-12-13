@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { usd } from "@/lib/format";
 import { getOutlook } from "@/lib/pricing/outlook";
 import { riskFromOutlook, type ClaimRisk } from "@/lib/pricing/position";
+import { concentrationText, flowText } from "./MarketRisk";
 import { CoinGeckoAttribution, GeckoTerminalAttribution, StatusPill } from "./ui";
 
 const c = (rate: number | null) => (rate === null ? "—" : `${(rate * 100).toFixed(rate < 0.1 ? 1 : 0)}¢`);
@@ -24,7 +25,7 @@ function Row({ label, value, note, tone }: { label: ReactNode; value: ReactNode;
   );
 }
 
-export function RiskRows({ r, owned }: { r: ClaimRisk; owned?: boolean }) {
+export function RiskRows({ r, owned, extra }: { r: ClaimRisk; owned?: boolean; extra?: ReactNode }) {
   const pnl = (n: number | null) => (n === null ? undefined : n >= 0 ? "mint" : "coral");
   return (
     <div className="border-t-2 border-ink">
@@ -52,6 +53,7 @@ export function RiskRows({ r, owned }: { r: ClaimRisk; owned?: boolean }) {
         note={r.dexExitUsd === null ? "Only the claims board or Owed's pool can take this claim." : `${(r.priceImpactPct ?? 0).toFixed(1)}% price impact selling the claim's recovery tokens; active pool liquidity ${usd(r.liquidityUsd ?? 0)}.${r.exitDepth === "thin" ? " Thin: large positions can't exit at the screen price." : ""}`}
         tone={r.exitDepth === "thin" ? "amber" : undefined}
       />
+      {extra}
       <p className="mt-3 text-sm text-text">{r.verdict}</p>
     </div>
   );
@@ -64,7 +66,32 @@ export async function RiskPanel({ hackId, claimUsd, costUsd, owned }: { hackId: 
   const r = riskFromOutlook(o, claimUsd, costUsd);
   return (
     <div>
-      <RiskRows r={r} owned={owned} />
+      <RiskRows
+        r={r}
+        owned={owned}
+        extra={
+          o.recoveryToken && (
+            <>
+              {o.recoveryToken.concentration && (
+                <Row
+                  label="Holder concentration"
+                  value={`${o.recoveryToken.concentration.top10Pct.toFixed(0)}% in top ${o.recoveryToken.concentration.holdersCounted}`}
+                  note={concentrationText(o.recoveryToken)}
+                  tone={o.recoveryToken.concentration.level === "high" ? "coral" : o.recoveryToken.concentration.level === "medium" ? "amber" : undefined}
+                />
+              )}
+              {o.recoveryToken.flow && (
+                <Row
+                  label="Last-24h flow"
+                  value={signed(o.recoveryToken.flow.netUsd)}
+                  note={flowText(o.recoveryToken)}
+                  tone={o.recoveryToken.flow.netUsd < 0 ? "coral" : "mint"}
+                />
+              )}
+            </>
+          )
+        }
+      />
       <CoinGeckoAttribution time={o.generatedAt} className="mt-3" />
       {o.recoveryToken && <GeckoTerminalAttribution time={o.generatedAt} />}
       <p className="mt-1 text-xs text-text-faint">Estimates and scenarios are not financial advice.</p>
