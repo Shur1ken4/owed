@@ -37,7 +37,9 @@
   "protocol_token": {
     "coingecko_id": "hylo-usd",
     "symbol": "HYUSD",
-    "sources": ["https://www.coingecko.com/en/coins/hylo-usd"]
+    "sources": [
+      "https://www.coingecko.com/en/coins/hylo-usd"
+    ]
   },
   "recovery_token": null,
   "recovery_progress": {
@@ -69,6 +71,15 @@
       "verified": true
     }
   ],
+  "deadline": {
+    "label": "Hylo's bounty offer to the attacker expires",
+    "at_utc": "2026-12-14T03:39:00Z",
+    "sources": [
+      "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033",
+      "https://x.com/hylo_so/status/2131594786154881122"
+    ],
+    "note": "Offer sent on-chain at 10:39 p.m. ET on Dec 11 (03:39 UTC Dec 12): return 90% within 48 hours, keep 10% as a bounty."
+  },
   "sources": [
     "https://x.com/hylo_so/status/2131576253475946896",
     "https://x.com/hylo_so/status/2131576259733868987",

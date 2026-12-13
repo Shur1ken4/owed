@@ -77,6 +77,11 @@ export const Hack = z.object({
     ),
   }),
   attacker_wallets: z.array(AttackerWallet),
+  /** A dated, sourced milestone worth a countdown (e.g. a bounty offer expiring). */
+  deadline: z
+    .object({ label: z.string(), at_utc: z.string().datetime(), sources: z.array(url).min(1), note: z.string().optional() })
+    .nullable()
+    .default(null),
   sources: z.array(url).min(1),
   last_reviewed: z.string(), // YYYY-MM-DD
 });

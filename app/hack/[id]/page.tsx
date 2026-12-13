@@ -2,6 +2,7 @@ import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AddressMono } from "@/components/AddressMono";
+import { Countdown } from "@/components/Countdown";
 import { MarketRiskBlock } from "@/components/MarketRisk";
 import {
   Arrow,
@@ -44,6 +45,21 @@ function Header({ h }: { h: Hack }) {
       </div>
       <h1 className="mt-3 t-h1">{h.name}</h1>
       <p className="mt-3 max-w-3xl text-text-muted">{h.summary}</p>
+      {(h.deadline || (!claimsSupported(h) && h.chain === "Solana")) && (
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+          {!claimsSupported(h) && h.chain === "Solana" && (
+            <ButtonLink href="#register">
+              {h.name} victim? Register your loss <Arrow />
+            </ButtonLink>
+          )}
+          {h.deadline && (
+            <p className="text-sm text-text-muted">
+              <Countdown at={h.deadline.at_utc} label={h.deadline.label} /> · <ExtLink href={h.deadline.sources[0]}>{host(h.deadline.sources[0])}</ExtLink>
+              {h.deadline.note && <span className="block text-xs text-text-faint">{h.deadline.note}</span>}
+            </p>
+          )}
+        </div>
+      )}
       <div className="mt-6">
         <BigNumber label="Total lost" value={usd(h.total_loss_usd.value)} tone="coral" />
         <p className="mt-2 text-xs text-text-faint">

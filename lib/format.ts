@@ -43,7 +43,10 @@ export function ago(iso: string | null, now = Date.now()): string {
   const day = 86_400_000;
   if (d < 3_600_000) return `${Math.max(1, Math.round(d / 60_000))} min ago`;
   if (d < day) return `${Math.round(d / 3_600_000)} h ago`;
-  if (d < 60 * day) return `${Math.round(d / day)} days ago`;
+  if (d < 60 * day) {
+    const n = Math.round(d / day);
+    return `${n} ${n === 1 ? "day" : "days"} ago`;
+  }
   return `${Math.round(d / (30 * day))} months ago`;
 }
 

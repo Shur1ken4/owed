@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { Suspense } from "react";
 import { Ticket } from "@/components/Ticket";
 import { LogoMark } from "@/components/Logo";
+import { LiveIncidentStrip } from "@/components/LiveIncident";
 import { Dawn, Reveal, TiltCard } from "@/components/motion";
 import { Arrow, ButtonLink, Card, ChainChip, CoinGeckoAttribution, ExtLink, Legend, RecoveryBar, StatusPill } from "@/components/ui";
 import { claimsSupported, HACKS } from "@/lib/hacks";
@@ -297,6 +298,9 @@ export default function Home() {
           <div className="owed-wash pointer-events-none absolute inset-x-[-10%] top-0 h-[620px]" aria-hidden />
           <Suspense fallback={null}>
             <HeroArtifacts />
+          </Suspense>
+          <Suspense fallback={null}>
+            <LiveIncidentStrip />
           </Suspense>
           <span className="relative inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-text-muted backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden /> {usd(totalTracked, { compact: true })} of hack claims we price live

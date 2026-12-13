@@ -17,7 +17,18 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
+/** Absolute base for share-card URLs: the deployed site (NEXT_PUBLIC_APP_URL), else Vercel's production host, else localhost. */
+function siteUrl(): URL {
+  const raw = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "");
+  try {
+    return new URL(raw);
+  } catch {
+    return new URL("http://localhost:3000");
+  }
+}
+
 export const metadata: Metadata = {
+  metadataBase: siteUrl(),
   title: "Owed — hack claims, priced and traded on Solana",
   description:
     "A market for crypto hack claims: buy distressed claims with the risk visible, or sell yours for cash today. Every loss verified and priced with CoinGecko data, every trade one Solana transaction (devnet).",
