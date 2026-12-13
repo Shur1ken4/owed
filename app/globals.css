@@ -12,10 +12,10 @@
   --ink: #16151a;        /* primary text + primary button */
   --text: #16151a;
   --text-muted: #5b5764;
-  --text-faint: #736e7b;
-  --mint: #0b7a4b;       /* money in: deep green ink */
+  --text-faint: #67626f; /* AA: ≥4.5:1 on paper, surface and surface-2 */
+  --mint: #0a7346;       /* money in: deep green ink (AA on all light surfaces) */
   --violet: #5a44d6;     /* verification / PQ */
-  --amber: #96600a;      /* estimates */
+  --amber: #8a5808;      /* estimates (AA on all light surfaces) */
   --coral: #b3362d;      /* money lost: oxblood */
   --stamp: #0b7a4b;      /* PAID rubber stamp */
   --blush: #f7e2d3;      /* the one warm accent surface (used sparingly) */

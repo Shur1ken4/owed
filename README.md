@@ -50,6 +50,23 @@ eat the seller, and Owed's bid wins by up to ~6×. For incidents with **no recov
 and Cetus here), there is no DEX exit, and Owed's bid and the claims board are the only market. Numbers move with the
 market; every figure on screen carries its source and timestamp.
 
+## Why this market, why now
+
+- **Supply keeps coming.** About **$3.4B** was stolen from crypto users and protocols in 2025, the most since 2022
+  ([Chainalysis via The Block](https://www.theblock.co/post/382477/crypto-hack-2025-chainalysis)). Every hack leaves victims
+  holding a claim, and most wait years. Hylo (Solana, Dec 11 2026) is the newest one on the board.
+- **The trade already exists off-chain.** FTX claims went from 8–13¢ per $1
+  ([The Block, 2023](https://www.theblock.co/post/202029/ftxs-5-billion-haul-fails-to-boost-price-of-bankruptcy-claims-xclaim-says))
+  to 57–73¢ ([BNN Bloomberg, Dec 2023](https://www.bnnbloomberg.ca/crypto-market-bonanza-helps-drive-rally-in-ftx-claim-prices-1.2013973)),
+  with $439M of claims traded on one platform by March 2024
+  ([Fortune](https://fortune.com/crypto/2024/03/29/sbf-sam-bankman-fried-bankruptcy-fraud-claims-trading)). Brokers paid most
+  for well-documented claims. Owed's Claim Passport is that documentation, signed and anchored on-chain.
+- **Why now:** recovery tokens now trade on Solana DEXes (Drift's DFX since Oct 2026), so for the first time a claim has
+  a live market price; CoinGecko's on-chain and wallet endpoints make it possible to mark it, size it and see where
+  the stolen money is, live. Before that, claims could only be priced by brokers over email.
+- **Edge vs a DEX:** size. A $1M claim sold on DFX's thin pools loses half its value to slippage
+  ([the finding](#the-finding-when-does-a-fast-sale-beat-the-dex)); Owed's pool and board absorb it in one transaction.
+
 **Business model** ([docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md)): sellers pay nothing; buyers on the board pay a 2%
 fee inside the same atomic transaction; Owed's pool earns the spread on claims it buys.
 **Two-sided onboarding and go-to-market:** [docs/GO_TO_MARKET.md](docs/GO_TO_MARKET.md).
@@ -176,6 +193,11 @@ Checks: `npm test` (unit tests) · `npm run test:market` (devnet end-to-end: lis
   Outlook; Sui wallets coming soon). Adding an incident is one sourced JSON file in `lib/hacks/data/`.
 - Demo claims use the losses of real, public victim wallets and are labelled DEMO.
 - Without a CoinGecko key, historical prices older than 365 days are unavailable and shown as such (never invented).
+
+## Team
+
+Built solo by **Aleksandr ("Shurik")**: six years investing in crypto, in the Solana ecosystem, Superteam Ireland
+Student Rep. Built with Claude Code as the engineering pair.
 
 ## Built during the hackathon
 
