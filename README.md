@@ -104,6 +104,7 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 | CoinGecko data at work | Loss priced at the exact hack minute; stolen funds valued live in attacker wallets; recovery-token DEX liquidity and slippage drive the bid ([table below](#how-the-coingecko-api-is-used)) |
 | Execution | Runs end to end on devnet; 140 unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
 | Solana integration | Claim NFTs (Metaplex Core), atomic two-signer sale, escrowed P2P purchase, SPL Memo anchors, Solana Actions/Blinks |
+| Evidence | Every claim → the file that implements it → a devnet transaction or test you can check: [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | Design & demo | IOU-ticket UI with a PAID stamp, a receipt-tape ticker of real incidents and subtle motion (off under "reduce motion"); every number shows its source; mobile-friendly. Self-review: [docs/JUDGE_REVIEW.md](docs/JUDGE_REVIEW.md) |
 
 ---
@@ -186,6 +187,12 @@ CR296zLZL/Ag9vfSoBNoJEjP2p9ssT700te61AYVypPirxIuLn7eMevnLQHymggCYmOQvVKDRR4cGr3G
 ## Quick start (run it yourself)
 
 Requirements: Node 20+, npm. Everything runs on Solana **devnet**; nothing costs money.
+
+**Fastest look (1 minute, no keys):** `npm install && npm run dev`, then open http://localhost:3000. Every page works with
+live data from CoinGecko's free public API (checked from a fresh clone on Dec 13). Selling and buying need the two setup
+steps below.
+
+Full setup:
 
 ```bash
 git clone https://github.com/Shur1ken4/owed.git && cd owed
