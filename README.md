@@ -3,7 +3,8 @@
 [![CI](https://github.com/Shur1ken4/owed/actions/workflows/ci.yml/badge.svg)](https://github.com/Shur1ken4/owed/actions/workflows/ci.yml)
 
 When a crypto protocol is hacked, victims are left holding a **claim**: a right to some money back, someday. Those claims
-are distressed assets. Traditional finance trades them (FTX claims went from ~13¢ to over 100¢ per $1), but on-chain
+are distressed assets. Traditional finance trades them (FTX claims went from ~13¢ to over 100¢ per $1:
+[The Block](https://www.theblock.co/news/business/2024-05-08-ftx-creditors-could-recover-118-of-their-money-in-bankruptcy-plan-293188)), but on-chain
 there's no place to **find, size, buy and manage** them. **Owed is that market, on Solana.**
 
 - **For traders and treasuries:** screen verified hack claims **against the live market** (best value first), see each
@@ -34,21 +35,22 @@ there's no place to **find, size, buy and manage** them. **Owed is that market, 
 ## The finding: when does a fast sale beat the DEX?
 
 A victim holding a recovery token can already sell it on a DEX. So is an instant bid ever better? With live
-CoinGecko/GeckoTerminal data for Drift's DFX (data at 2026-12-09 23:39 UTC, about 1.9¢ per $1 of claim, ~$35k of active
-pool liquidity; reproduce with `npx tsx scripts/finding.ts`):
+CoinGecko/GeckoTerminal data for Drift's DFX (data at 2026-12-13 02:13 UTC, about 1.54¢ per $1 of claim, ~$15.7k of
+active pool liquidity; reproduce with `npx tsx scripts/finding.ts`):
 
 | Verified claim | Owed instant bid | Selling DFX on DEX | DEX price impact | Better |
 |---|---|---|---|---|
-| $6,192 | $107.04 | $118.73 | 1.5% | DEX |
-| $69,644 | $1,203.98 | $1,246.93 | 8.0% | DEX |
-| $250,000 | $4,321.91 | $3,779.14 | 22.3% | **Owed** |
-| $1,000,000 | $17,287.66 | $9,178.37 | 52.8% | **Owed** |
-| $5,000,000 | $86,438.32 | $14,832.89 | 84.8% | **Owed** |
+| $6,192 | $86.07 | $94.21 | 1.5% | DEX |
+| $69,644 | $968.16 | $943.39 | 12.3% | **Owed** |
+| $250,000 | $3,475.39 | $2,581.72 | 33.1% | **Owed** |
+| $1,000,000 | $13,901.59 | $5,195.07 | 66.4% | **Owed** |
+| $5,000,000 | $69,507.95 | $7,118.44 | 90.8% | **Owed** |
 
-**Small claims should just sell on the DEX, and Owed says so on screen.** Above roughly $100k of claim, the thin pools
-eat the seller, and Owed's bid wins by up to ~6×. For incidents with **no recovery token at all** (most hacks; Slope
-and Cetus here), there is no DEX exit, and Owed's bid and the claims board are the only market. Numbers move with the
-market; every figure on screen carries its source and timestamp.
+**Small claims should just sell on the DEX, and Owed says so on screen.** From a few tens of thousands of dollars of
+claim, the thin pools eat the seller: at $1M Owed's bid pays 2.7× the DEX, at $5M almost 10×. The pools got thinner
+this week (liquidity ~$35k on Dec 9, ~$15.7k on Dec 13), which moved the break-even down from ~$100k. For incidents
+with **no recovery token at all** (most hacks; Slope, Cetus and Hylo here), there is no DEX exit, and Owed's bid and
+the claims board are the only market. Numbers move with the market; every figure on screen carries its source and timestamp.
 
 ## Why this market, why now
 
@@ -57,14 +59,15 @@ market; every figure on screen carries its source and timestamp.
   holding a claim, and most wait years. Hylo (Solana, Dec 11 2026) is the newest one on the board.
 - **The trade already exists off-chain.** FTX claims went from 8–13¢ per $1
   ([The Block, 2023](https://www.theblock.co/post/202029/ftxs-5-billion-haul-fails-to-boost-price-of-bankruptcy-claims-xclaim-says))
-  to 57–73¢ ([BNN Bloomberg, Dec 2023](https://www.bnnbloomberg.ca/crypto-market-bonanza-helps-drive-rally-in-ftx-claim-prices-1.2013973)),
+  to 57–73¢ ([BNN Bloomberg, Dec 2023](https://www.bnnbloomberg.ca/crypto-market-bonanza-helps-drive-rally-in-ftx-claim-prices-1.2013973))
+  and up to 112¢ by May 2024 ([The Block](https://www.theblock.co/news/business/2024-05-08-ftx-creditors-could-recover-118-of-their-money-in-bankruptcy-plan-293188)),
   with $439M of claims traded on one platform by March 2024
   ([Fortune](https://fortune.com/crypto/2024/03/29/sbf-sam-bankman-fried-bankruptcy-fraud-claims-trading)). Brokers paid most
   for well-documented claims. Owed's Claim Passport is that documentation, signed and anchored on-chain.
 - **Why now:** recovery tokens now trade on Solana DEXes (Drift's DFX since Oct 2026), so for the first time a claim has
   a live market price; CoinGecko's on-chain and wallet endpoints make it possible to mark it, size it and see where
   the stolen money is, live. Before that, claims could only be priced by brokers over email.
-- **Edge vs a DEX:** size. A $1M claim sold on DFX's thin pools loses half its value to slippage
+- **Edge vs a DEX:** size. A $1M claim sold on DFX's thin pools today loses two-thirds of its value to price impact
   ([the finding](#the-finding-when-does-a-fast-sale-beat-the-dex)); Owed's pool and board absorb it in one transaction.
 
 **Business model** ([docs/BUSINESS_MODEL.md](docs/BUSINESS_MODEL.md)): sellers pay nothing; buyers on the board pay a 2%
@@ -107,8 +110,9 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 
 ## How the CoinGecko API is used
 
-Every USD number in Owed comes from CoinGecko (Analyst plan; the keyless public API works with limits) and is labelled
-"Data provided by CoinGecko" / "On-chain data provided by GeckoTerminal" where it is shown.
+Every market price and live value in Owed comes from CoinGecko (Analyst plan; the keyless public API works with limits)
+and is labelled "Data provided by CoinGecko" / "On-chain data provided by GeckoTerminal" where it is shown. Incident facts
+(total loss, amounts recovered or pledged) come from the sources linked in each `lib/hacks/data/*.json` file.
 
 | Endpoint | What it powers | Where in the UI |
 |---|---|---|
@@ -134,8 +138,8 @@ Probabilities are visible **assumptions**, not facts.
 
 ## How Solana is used
 
-- **Claim token:** one Metaplex Core NFT per claim, in the "Owed Claims" collection (Owed is update authority, so a holder can't edit their loss).
-- **Atomic sale:** one transaction, two signers — the victim sends the claim NFT to Owed, Owed's treasury sends test USDC. The server checks the exact instruction list against an allow-list and simulates it before the treasury signs.
+- **Claim token:** one Metaplex Core NFT per claim, in the "Owed Claims" collection. The collection (controlled by Owed) is each claim's update authority, so a holder can't edit their loss; the server refuses any NFT outside it (`lib/solana/atomicSale.ts`).
+- **Atomic sale:** one transaction, two signers — the victim sends the claim NFT to Owed, Owed's treasury sends test USDC. The server checks the exact instruction list against an allow-list (`lib/solana/verifySaleTx.ts`) and simulates it before the treasury signs.
 - **Listings + Blinks:** listing moves the NFT into Owed's escrow; a buyer's single transaction pays the seller and receives the NFT. Exposed as **Solana Actions** (`/api/actions/claim/{id}`, `public/actions.json`) so a claim can be bought straight from a Blink, with action chaining to confirm the purchase.
 - **Passport anchors:** every Claim Passport fingerprint is written on-chain as an SPL Memo `owed:passport:v1:<sha256>`.
 - **Loss proof:** victims' transactions are read from Solana RPC; Drift claims are verified against the official DFX recovery-token distribution.
@@ -207,7 +211,7 @@ Checks: `npm test` (unit tests) · `npm run test:market` (devnet end-to-end: lis
 - The bid model's recovery probabilities are Owed's stated assumptions, shown on screen.
 - Incidents: Drift (protocol snapshot proof via DFX), Slope wallet drain (on-chain tracing), **Hylo** (Dec 11 2026: live
   stolen-funds tracking and wallet-signed loss registration while Hylo confirms affected deposits), Cetus (Recovery
-  Outlook; Sui wallets coming soon). Adding an incident is one sourced JSON file in `lib/hacks/data/`.
+  Outlook; Sui wallets coming soon). Adding an incident is one sourced JSON file in `lib/hacks/data/` plus one line in `lib/hacks/index.ts`.
 - Demo claims use the losses of real, public victim wallets and are labelled DEMO.
 - Without a CoinGecko key, historical prices older than 365 days are unavailable and shown as such (never invented).
 

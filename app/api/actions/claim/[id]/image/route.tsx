@@ -3,11 +3,13 @@ import { publicClaim } from "@/lib/claims/public";
 import { getClaim } from "@/lib/claims/store";
 import { usd, utcDate } from "@/lib/format";
 import { CLAIM_ID } from "@/lib/http/respond";
+import { clientIp, rateLimit } from "@/lib/http/rateLimit";
 
 const C = { ink: "#0E0C15", surface: "#17141F", line: "#2A2537", text: "#F4F1FA", muted: "#A39DB3", mint: "#3DF2A0", coral: "#FF6B8A", violet: "#A78BFA", amber: "#FFB547" };
 
 /** GET /api/actions/claim/:id/image — 1200×630 Blink card (DESIGN.md §6.7), rendered server-side. */
-export async function GET(_req: Request, ctx: RouteContext<"/api/actions/claim/[id]/image">) {
+export async function GET(req: Request, ctx: RouteContext<"/api/actions/claim/[id]/image">) {
+  if (!(await rateLimit(`blinkimg:ip:${clientIp(req)}`, 240, 60_000))) return new Response("Too many requests.", { status: 429 });
   const { id } = await ctx.params;
   const claim = CLAIM_ID.test(id) ? await getClaim(id) : undefined;
   if (!claim) return new Response("Not found", { status: 404 });

@@ -1,9 +1,11 @@
 import type { NextRequest } from "next/server";
 import { getClaim } from "@/lib/claims/store";
 import { CLAIM_ID, fail, json } from "@/lib/http/respond";
+import { clientIp, rateLimit } from "@/lib/http/rateLimit";
 
 /** Off-chain NFT metadata for an Owed claim (the on-chain Attributes plugin is the source of truth). */
-export async function GET(_req: NextRequest, ctx: RouteContext<"/api/claims/[id]/metadata">) {
+export async function GET(req: NextRequest, ctx: RouteContext<"/api/claims/[id]/metadata">) {
+  if (!(await rateLimit(`meta:ip:${clientIp(req)}`, 240, 60_000))) return fail(429, "Too many requests. Try again in a minute.");
   const { id } = await ctx.params;
   if (!CLAIM_ID.test(id)) return fail(404, "Claim not found.");
   const c = await getClaim(id);
