@@ -62,3 +62,23 @@ tests** (CI added: type check, lint, 123 unit tests, secret scan on every push).
 
 **Business model.** 0% for sellers, 2% buyer fee inside the atomic buy tx (verified before the escrow co-signs, e2e on
 devnet), spread on pool purchases. See `docs/BUSINESS_MODEL.md`.
+
+## Third pass (Dec 13): strict AI-judge scorecard
+
+Scored against the 5 published criteria plus the track lens ("are the numbers right, and is the risk handled?").
+Before → after this pass. "After" assumes the live site is configured and the video is recorded (both pending).
+
+| Criterion | Before | After | What changed / what still caps it |
+|---|---|---|---|
+| Usefulness | 6 | 7.5 | Board is now a screener vs the live market; a live incident (Hylo, Dec 11) with victim registration. Capped by: devnet (no legal claim transfer yet), niche buyer base, no real-user quotes yet |
+| CoinGecko data at work | 8 | 9 | +`top_holders` (concentration) and pool `trades` (24h flow); 11 endpoints incl. Analyst-only wallet + holder data; historical price at the hack minute |
+| Execution | 4 | 9 | Live deploy existed without env vars/storage (pages loaded, flows would fail). After keys + Upstash + migration + live e2e: works from the README |
+| Solana integration | 9 | 9 | Metaplex Core claim NFTs, two-signer atomic sale, escrow + Blinks, SPL Memo anchors, wallet-signed actions (now incl. loss registration). Escrow is a server key, not a program (stated) |
+| Design & demo | 5 | 8.5 | Trader-first 3-min script (find → size → execute → manage); share cards per incident. Needs: the video, fresh screenshots |
+| Track lens | 7 | 9 | Every listing vs live market; overpriced asks shown in red; concentration + flow risk; model value always labelled Estimate next to the market |
+
+Found and fixed in this pass: demo listings priced 65–131% above market with no market comparison on the board;
+CoinGecko client functions (`topHolders`, `poolTrades`) defined but unused; "1 days ago"; share URLs without a base.
+Known, not fixed: Owed's model value (≈15¢ per $1 for Drift) is ~10× the DFX market. It's labelled an estimate and shown
+with low/high scenarios, and the bid is capped by the market, but it rests on the stated assumption about stolen funds
+still visible in attacker wallets. Victims can't list a claim when Owed's own bid rounds to $0 (tiny losses).

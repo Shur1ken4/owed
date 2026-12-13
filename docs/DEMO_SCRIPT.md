@@ -1,19 +1,19 @@
-# Owed: 3-minute demo video script
+# Owed: 3-minute demo video script (trader-first, for the Trading track)
 
-Record on the **live site** at 1280×800, browser zoom 110%, wallet = "Devnet test wallet". Speak slowly. Total ≈ 2:50.
-Every number in the video must come from the live page. Never put invented numbers in an overlay.
+Record on the **live site** at 1280×800, browser zoom 110%, wallet = "Devnet test wallet". Speak slowly. Total ≈ 2:55.
+Every number in the video must come from the live page: read it off the screen. Never put invented numbers in an overlay.
+The story follows the track brief word for word: **find → size → execute → manage**, then where the supply comes from.
 
 | Time | Screen | Say (roughly) |
 |---|---|---|
-| 0:00–0:15 | Landing hero: the ticket floats and the PAID stamp lands | "When a protocol gets hacked, victims are left with a claim: maybe some money back, maybe in years. Drift victims could redeem about a cent on the dollar at launch. Owed lets you sell that claim today." |
-| 0:15–0:35 | Scroll: receipt-tape ticker → incident cards → open **Drift** | "Owed works for any hack, drain or exploit. Every figure here links to its source. Here's Drift: $295M lost." |
-| 0:35–1:05 | Recovery Outlook: progress bar, **attacker wallets valued live**, DFX pools, protocol health | "This is the Recovery Outlook. CoinGecko's wallet endpoints value the attacker's wallets live. GeckoTerminal shows the recovery token's pools. So you see what your claim is actually worth, not a guess." |
-| 1:05–1:35 | *Get paid for your claim* → connect → real victim's public loss → **Claim Passport** | "Connect, and Owed rebuilds the loss from the chain and prices every asset at the exact minute of the hack with CoinGecko historical prices. That's the Claim Passport." |
-| 1:35–2:00 | **Offer screen: Owed bid vs DEX exit** side by side | "Here's the key number. Selling this much DFX on thin DEX pools would lose X to slippage. Owed bids Y, and every input of the model is on screen. Not financial advice." (read X and Y off the screen) |
-| 2:00–2:20 | Accept → one transaction → **PAID** stamp → explorer link | "One Solana transaction: the claim NFT goes to Owed, test USDC comes to me. Both happen, or neither does. Sixty seconds." |
-| 2:20–2:35 | Claim page → **List instead** → copy Blink → (dial.to or board) buy with a second wallet | "Prefer to set your own price? List it and share a Blink on X. Anyone can buy it straight from the post." |
-| 2:35–2:50 | /verify → valid → **Try to tamper** → invalid | "Claims can take years to pay out, so the passport is post-quantum signed with Falcon-512 and anchored on Solana. Change one number and verification fails, right in the browser. Owed: get paid for what you're owed." |
+| 0:00–0:20 | Home: the **Live incident** strip (Hylo), then the headline "Hack claims, priced and traded." | "Two days ago Hylo, a Solana protocol, lost about ten million dollars in twelve seconds. Right now, CoinGecko shows [X] still sitting in the attacker's wallets. Every hack leaves its victims holding a claim, and claims are a distressed asset that traditional finance already trades. Owed is the market for them on Solana." |
+| 0:20–0:45 | **Find:** Buy claims, the screener sorted "Best value vs market" | "This is the board. Each claim shows its price per dollar of verified loss, the live market price from CoinGecko, and how far above or below market it is. The best value is on top. This one is [X]% below market; that one is [Y]% above, and it's in red." |
+| 0:45–1:25 | **Size:** open the top claim → *Size this position* | "Before I buy, I size it. My all-in cost and the recovery I need to break even. The live market value. Owed's model value, labelled as an estimate, and the recovery scenarios. Exit today on the DEX: [X]% price impact. And two risks you rarely see: the top ten wallets hold [X]% of this recovery token, and in the last 24 hours, [Y] more was sold than bought. Numbers right, risk visible." |
+| 1:25–1:50 | **Execute:** faucet → **Buy** → one transaction → explorer link | "Buying is one Solana transaction: test USDC to the seller, a 2% fee to Owed, and the claim NFT to me. Either all of it happens or none of it. The same purchase works from a Blink on X." (show the Blink card for 2 s) |
+| 1:50–2:10 | **Manage:** Positions → My positions, then *Owed pool's book* | "Positions marks my book to the live market and to the model, with P&L both ways. Treasuries get the same view: this is the book of every claim Owed's pool bought." |
+| 2:10–2:35 | **Supply:** Sell a claim → Drift → demo victim → offer screen (Owed bid vs DEX exit) | "Where do claims come from? Victims. Owed rebuilds the loss from the chain, priced at the exact minute of the hack with CoinGecko historical prices. Then it's honest: for a small claim, selling on the DEX pays more, and Owed says so. For big claims, thin pools eat the seller, and Owed's instant bid wins." |
+| 2:35–2:55 | Hylo page: live stolen funds, countdown, **Register your loss** → /verify (valid → tamper → invalid) | "For live incidents like Hylo, victims register now and get first in line for an offer. Every claim comes with a passport that's post-quantum signed and anchored on Solana, so it can still be verified years from now. Owed: hack claims, priced and traded." |
 
-**Cut list if over time:** shorten beat 2 to 10 s; skip the second wallet in beat 7 (just show the Blink card).
-**Captions:** add "Data provided by CoinGecko" as a lower third during beats 3–5.
-**Real users (if we have them):** replace beat 2 with a 10-second victim quote.
+**Cut list if over time:** drop the Blink card in beat 4; shorten beat 6 to the offer screen only.
+**Captions:** "Data provided by CoinGecko" as a lower third during beats 1–3; "Devnet · test USDC · not financial advice" throughout.
+**Real users (if we have them):** replace the first 8 seconds of beat 6 with a short victim quote.

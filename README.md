@@ -6,17 +6,24 @@ When a crypto protocol is hacked, victims are left holding a **claim**: a right 
 are distressed assets. Traditional finance trades them (FTX claims went from ~13¢ to over 100¢ per $1), but on-chain
 there's no place to **find, size, buy and manage** them. **Owed is that market, on Solana.**
 
-- **For traders and treasuries:** browse verified hack claims, see each one's **risk on screen** (live market value,
-  Owed's model value, recovery scenarios, break-even, DEX exit depth), buy it in **one atomic Solana transaction** (or
-  from a **Blink**), and track your book on **Positions**, marked to the live market.
+- **For traders and treasuries:** screen verified hack claims **against the live market** (best value first), see each
+  one's **risk on screen** (live market value, Owed's model value, recovery scenarios, break-even, DEX exit depth,
+  holder concentration, 24h sell pressure), buy it in **one atomic Solana transaction** (or from a **Blink**), and
+  track your book on **Positions**, marked to the live market.
 - **For the supply side (victims):** prove the loss, priced **at the minute of the hack with CoinGecko data**, then sell
   instantly to Owed's pool or list at your own price. Every Claim Passport is **post-quantum signed** and recorded on Solana.
 
 > **Devnet demo.** Payouts are in Owed's own *test USDC* (worthless). Not financial advice. Not a legal transfer of claims.
 
-- **Live app:** _LIVE_URL_ (Solana devnet)
+- **Live app:** https://owed-ivory.vercel.app (Solana devnet)
 - **Demo video (3 min):** _VIDEO_URL_
 - **Track:** Long Tail — Trading & Financial Markets (CoinGecko API × Solana)
+
+> **Live right now: the Hylo hack (Solana, Dec 11 2026, $9.86M).** Two days after the attack, Owed tracks the
+> **~$5.7M still sitting in the attacker's two Ethereum wallets**, valued live with CoinGecko's wallet endpoints, next to
+> hyUSD's depeg and a countdown to Hylo's bounty deadline. Hylo depositors can **register their loss** (wallet-signed)
+> and are first in line for an offer once the list of affected deposits is confirmed. See it at
+> [owed-ivory.vercel.app/hack/hylo](https://owed-ivory.vercel.app/hack/hylo); every fact is sourced in [`hylo.json`](lib/hacks/data/hylo.json).
 
 | Recovery Outlook | Sell or list a claim | Verify a passport |
 |---|---|---|
@@ -50,9 +57,11 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 ## Try it in 3 minutes (no wallet needed)
 
 **As a trader (the buy side):**
-1. Open the live app → **Buy claims**. Each listing shows its price in ¢ per $1 of verified loss.
+1. Open the live app → **Buy claims**. The board is a screener: each listing shows ¢ per $1, the live market price,
+   how far above/below market it is, your all-in cost, P&L at market and break-even, sorted **best value first**.
 2. Open a claim → **Size this position**: your cost (ask + 2% fee), break-even recovery, live market value (recovery
-   token on DEX, CoinGecko/GeckoTerminal), Owed's model value, recovery scenarios and DEX exit depth.
+   token on DEX, CoinGecko/GeckoTerminal), Owed's model value, recovery scenarios, DEX exit depth, **holder
+   concentration** (top 10 wallets hold ~70% of DFX) and **last-24h buy/sell flow** on the deepest pool.
 3. Connect → **Devnet test wallet (this browser)** (or Phantom on devnet) → *Get 1,000 test USDC (free)* → **Buy**:
    one transaction moves the USDC to the seller, the 2% fee to Owed and the claim NFT to you.
 4. Open **Positions** → your book marked to market and model, with P&L. *Owed pool's book* is the treasury view of every
@@ -69,10 +78,11 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 | Criterion | Where in Owed |
 |---|---|
 | Usefulness | A market for a real, proven asset class (distressed claims) that has no on-chain venue: traders get priced, risk-scored claims; victims get cash now |
-| Track: find · size · execute · manage | **Find:** claims board. **Size:** risk panel on every claim. **Execute:** atomic buy / instant sale / Blink. **Manage:** Positions (yours and Owed pool's treasury book) |
+| Track: find · size · execute · manage | **Find:** claims board screened vs the live market. **Size:** risk panel on every claim. **Execute:** atomic buy / instant sale / Blink. **Manage:** Positions (yours and Owed pool's treasury book) |
+| Track example ideas | *"Fees and slippage next to every result"* → Owed bid vs DEX exit with price impact on every offer ([the finding](#the-finding-when-does-a-fast-sale-beat-the-dex)). *"Risk dashboards"* → risk panel + Positions. *"Execution-quality"* → the board shows how far each ask is from the live market before you buy |
 | Track lens: numbers right, risk visible | Every number carries its CoinGecko source and timestamp; estimates and assumptions are labelled; the offer screen says when the DEX pays more than Owed; [the finding](#the-finding-when-does-a-fast-sale-beat-the-dex) is reproducible |
 | CoinGecko data at work | Loss priced at the exact hack minute; stolen funds valued live in attacker wallets; recovery-token DEX liquidity and slippage drive the bid ([table below](#how-the-coingecko-api-is-used)) |
-| Execution | Runs end to end on devnet; 130+ unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
+| Execution | Runs end to end on devnet; 136 unit tests (CI on every push); scripted attack suites (`scripts/http-*.ts`); [SECURITY.md](SECURITY.md) |
 | Solana integration | Claim NFTs (Metaplex Core), atomic two-signer sale, escrowed P2P purchase, SPL Memo anchors, Solana Actions/Blinks |
 | Design & demo | IOU-ticket UI with a PAID stamp, a receipt-tape ticker of real incidents and subtle motion (off under "reduce motion"); every number shows its source; mobile-friendly. Self-review: [docs/JUDGE_REVIEW.md](docs/JUDGE_REVIEW.md) |
 
@@ -92,6 +102,8 @@ Every USD number in Owed comes from CoinGecko (Analyst plan; the keyless public 
 | `/onchain/networks/{network}/wallets/{address}/transfers` | Recent token movements out of attacker wallets (30-day window) | Stolen-funds tracker |
 | `/onchain/networks/solana/tokens/{address}/pools` | Recovery-token (e.g. DFX) pools: liquidity, volume, price → market-implied recovery rate and DEX exit value | Recovery Outlook, instant bid, "Owed vs DEX" |
 | `/onchain/networks/solana/tokens/{address}/info` | Token metadata and GT Score for the recovery token; long-tail token info in wallet-drain losses | Recovery Outlook, loss check |
+| `/onchain/networks/solana/tokens/{address}/top_holders` | Holder concentration of the recovery token (top-10 share, largest wallet) → exit-risk rating | Recovery Outlook, risk panel |
+| `/onchain/networks/solana/pools/{pool}/trades` | Last-24h buys vs sells on the deepest active pool (direction from token addresses, anomalous trades excluded) | Recovery Outlook, risk panel |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | Price of long-tail Solana tokens (no CoinGecko coin id) at the hack minute | Loss check (wallet drains) |
 
 All calls go through one server-side client (`lib/coingecko.ts`): input validation, exponential backoff on 429,
@@ -159,7 +171,9 @@ Checks: `npm test` (unit tests) · `npm run test:market` (devnet end-to-end: lis
 
 - Devnet only; payouts in Owed's test USDC. A mainnet version would need legal claim assignment, KYC and a program-owned escrow.
 - The bid model's recovery probabilities are Owed's stated assumptions, shown on screen.
-- Incidents: Drift (protocol snapshot proof via DFX), Slope wallet drain (on-chain tracing), Cetus (Recovery Outlook only — no automatic proof on Sui yet).
+- Incidents: Drift (protocol snapshot proof via DFX), Slope wallet drain (on-chain tracing), **Hylo** (Dec 11 2026: live
+  stolen-funds tracking and wallet-signed loss registration while Hylo confirms affected deposits), Cetus (Recovery
+  Outlook; Sui wallets coming soon). Adding an incident is one sourced JSON file in `lib/hacks/data/`.
 - Demo claims use the losses of real, public victim wallets and are labelled DEMO.
 - Without a CoinGecko key, historical prices older than 365 days are unavailable and shown as such (never invented).
 
