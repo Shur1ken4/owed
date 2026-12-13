@@ -24,6 +24,7 @@ import { ago, explorerAddress, usd, utcDate, utcTime } from "@/lib/format";
 import { claimsSupported, getHack, HACKS } from "@/lib/hacks";
 import type { Hack } from "@/lib/hacks/schema";
 import { getOutlook, quote, type Outlook } from "@/lib/pricing/outlook";
+import { impliedRecovery } from "@/lib/pricing/position";
 import { LIMITS } from "@/lib/solana/config";
 import { RegisterLoss } from "./RegisterLoss";
 
@@ -230,6 +231,20 @@ function RecoveryTokenCard({ o, h }: { o: Outlook; h: Hack }) {
           <p className="mt-1 text-xs text-text-faint">{big.model}</p>
         </div>
       )}
+      {(() => {
+        const b = impliedRecovery({ marketRate: rt.marketRate, totalLossUsd: o.hack.totalLossUsd, recoveredUsd: o.recovery.recoveredUsd, pledgedUsd: o.recovery.pledgedUsd, frozenUsd: o.recovery.frozenUsd, stolenNowUsd: o.stolenFunds.totalUsd ?? 0 });
+        if (!b || b.marketShare === null) return null;
+        const p = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
+        return (
+          <p className="mt-5 rounded-xl border border-line p-4 text-sm text-text-muted">
+            <StatusPill kind="assumption">Market vs model</StatusPill>{" "}
+            <span className="ml-1">
+              Of the <strong className="text-text tabular-nums">{usd(b.outstandingUsd, { compact: true })}</strong> not paid back yet (pledged, frozen, still in attacker wallets), the {rt.symbol} price implies{" "}
+              <strong className="text-amber tabular-nums">{p(b.marketShare)}</strong> comes back. Owed&apos;s model assumes <strong className="text-text tabular-nums">{p(b.modelShare)}</strong>. That gap is the trade.
+            </span>
+          </p>
+        );
+      })()}
       <MarketRiskBlock rt={rt} />
       <div className="mt-5 overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[560px] text-left text-sm tabular-nums">

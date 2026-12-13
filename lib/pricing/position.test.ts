@@ -49,3 +49,19 @@ describe("claim risk (buyer side)", () => {
     expect(r.breakEvenRate).toBeNull();
   });
 });
+
+describe("market vs model belief", () => {
+  it("solves what share of the outstanding money the market price implies, vs the model's assumption (Drift shape)", async () => {
+    const { impliedRecovery } = await import("./position");
+    const b = impliedRecovery({ marketRate: 0.0154, totalLossUsd: 295_400_000, recoveredUsd: 3_100_000, pledgedUsd: 147_500_000, frozenUsd: 12_560_000, stolenNowUsd: 157_000_000 })!;
+    expect(b.outstandingUsd).toBe(317_060_000);
+    expect(b.marketShare).toBeCloseTo((0.0154 * 295_400_000 - 3_100_000) / 317_060_000, 6); // ≈ 0.46%
+    expect(b.modelShare).toBeCloseTo((0.5 * 147_500_000 + 0.5 * 12_560_000 + 0.05 * 157_000_000) / 317_060_000, 6); // ≈ 27.7%
+  });
+  it("clamps to 0 when the market prices below what's already paid back, and returns null with nothing outstanding", async () => {
+    const { impliedRecovery } = await import("./position");
+    expect(impliedRecovery({ marketRate: 0.005, totalLossUsd: 100, recoveredUsd: 1, pledgedUsd: 50, frozenUsd: 0, stolenNowUsd: 0 })!.marketShare).toBe(0);
+    expect(impliedRecovery({ marketRate: null, totalLossUsd: 100, recoveredUsd: 1, pledgedUsd: 50, frozenUsd: 0, stolenNowUsd: 0 })!.marketShare).toBeNull();
+    expect(impliedRecovery({ marketRate: 0.1, totalLossUsd: 100, recoveredUsd: 1, pledgedUsd: 0, frozenUsd: 0, stolenNowUsd: 0 })).toBeNull();
+  });
+});

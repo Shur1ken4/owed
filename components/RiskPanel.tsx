@@ -10,6 +10,7 @@ import { concentrationText, flowText } from "./MarketRisk";
 import { CoinGeckoAttribution, GeckoTerminalAttribution, StatusPill } from "./ui";
 
 const c = (rate: number | null) => (rate === null ? "—" : `${(rate * 100).toFixed(rate < 0.1 ? 1 : 0)}¢`);
+const pctOf = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
 const signed = (n: number | null) => (n === null ? "—" : `${n >= 0 ? "+" : "−"}${usd(Math.abs(n))}`);
 
 const TONE = { mint: "text-mint", coral: "text-coral", amber: "text-amber" } as const;
@@ -53,6 +54,14 @@ export function RiskRows({ r, owned, extra }: { r: ClaimRisk; owned?: boolean; e
         note={r.dexExitUsd === null ? "Only the claims board or Owed's pool can take this claim." : `${(r.priceImpactPct ?? 0).toFixed(1)}% price impact selling the claim's recovery tokens; active pool liquidity ${usd(r.liquidityUsd ?? 0)}.${r.exitDepth === "thin" ? " Thin: large positions can't exit at the screen price." : ""}`}
         tone={r.exitDepth === "thin" ? "amber" : undefined}
       />
+      {r.belief && r.belief.marketShare !== null && (
+        <Row
+          label={<span className="inline-flex items-center gap-2">Market vs model <StatusPill kind="assumption" /></span>}
+          value={`${pctOf(r.belief.marketShare)} vs ${pctOf(r.belief.modelShare)}`}
+          note={`Of the ${usd(r.belief.outstandingUsd, { compact: true })} not paid back yet (pledged, frozen, still in attacker wallets), today's market price implies ${pctOf(r.belief.marketShare)} comes back; Owed's model assumes ${pctOf(r.belief.modelShare)}. That gap is the trade: if you think more will be paid than the market does, the claim is cheap. If not, the market is right.`}
+          tone="amber"
+        />
+      )}
       {extra}
       <p className="mt-3 text-sm text-text">{r.verdict}</p>
     </div>

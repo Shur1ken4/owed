@@ -2,7 +2,22 @@
  * Buyer-side numbers for one claim: what the market marks it at, what Owed's model says, how deep the exit is,
  * and (if you own it) your P&L. Pure maths + one adapter from the live Outlook (CoinGecko/GeckoTerminal data).
  */
+import { DEFAULT_ASSUMPTIONS } from "./bid";
 import { quote, type Outlook } from "./outlook";
+
+/**
+ * What the market believes vs what Owed's model assumes, about the money NOT yet paid back
+ * (pledged + frozen + still in attacker wallets). Solves  market_rate · total = recovered + x · outstanding  for x.
+ * If the market prices at or below what's already been paid back, x = 0 (it expects nothing more, or a long delay).
+ */
+export function impliedRecovery(i: { marketRate: number | null; totalLossUsd: number; recoveredUsd: number; pledgedUsd: number; frozenUsd: number; stolenNowUsd: number }) {
+  const outstandingUsd = i.pledgedUsd + i.frozenUsd + i.stolenNowUsd;
+  if (outstandingUsd <= 0 || !(i.totalLossUsd > 0)) return null;
+  const a = DEFAULT_ASSUMPTIONS;
+  const modelShare = (a.pPledges * i.pledgedUsd + a.pFrozen * i.frozenUsd + a.pFunds * i.stolenNowUsd) / outstandingUsd;
+  const marketShare = i.marketRate === null ? null : Math.min(1, Math.max(0, (i.marketRate * i.totalLossUsd - i.recoveredUsd) / outstandingUsd));
+  return { outstandingUsd, marketShare, modelShare };
+}
 
 export interface RiskInputs {
   claimUsd: number;
@@ -15,6 +30,8 @@ export interface RiskInputs {
   dexExitUsd: number | null; // what selling the claim's recovery tokens on DEX would return now
   priceImpactPct: number | null;
   liquidityUsd: number | null; // active pool liquidity of the recovery token
+  /** Share of the outstanding money (pledged + frozen + stolen) the market vs Owed's model expects back. */
+  belief?: ReturnType<typeof impliedRecovery>;
 }
 
 export interface ClaimRisk extends RiskInputs {
@@ -75,5 +92,13 @@ export function riskFromOutlook(o: Outlook, claimUsd: number, costUsd: number | 
     dexExitUsd: q.dex?.proceedsUsd ?? null,
     priceImpactPct: q.dex?.priceImpactPct ?? null,
     liquidityUsd: o.recoveryToken?.liquidityUsd ?? null,
+    belief: impliedRecovery({
+      marketRate: q.owed.marketRate,
+      totalLossUsd: o.hack.totalLossUsd,
+      recoveredUsd: o.recovery.recoveredUsd,
+      pledgedUsd: o.recovery.pledgedUsd,
+      frozenUsd: o.recovery.frozenUsd,
+      stolenNowUsd: o.stolenFunds.totalUsd ?? 0,
+    }),
   });
 }
