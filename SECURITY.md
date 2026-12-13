@@ -225,6 +225,9 @@ Scripted end-to-end on devnet (`scripts/http-market.ts`, fresh wallets) — all 
 | Passing off another tx as an instant sale (Dec 9 audit) | `/confirm` now also requires the claimant's test-USDC balance to have risen by exactly the stored bid in that tx (`tokenDelta`, tested; e2e `scripts/sale-e2e.ts`) |
 | Marketplace fee tampering (Dec 9) | Buy tx must contain exactly one USDC transfer of the ask to the seller and exactly one of the 2% fee to Owed's account; anything else is refused before the escrow co-signs (`verifyBuyMessage` tests) |
 | Seller sold the recovery tokens behind the claim after listing | Re-checked at buy time → 409 |
+| "Register your loss" for someone else's wallet (Dec 13) | 401 — wallet must sign `Owed: register hack:<id>`, bound to that incident, single-use, 2-min expiry (tested; forged signature → 401 on the live route) |
+| Inflating the "registered" count / reported total (Dec 13) | One entry per wallet per incident (re-registering updates, never duplicates); loss above the incident's total → 400; 5 posts/min/IP; shown publicly only as a count and a "Self-reported" total, never as verified loss |
+| Script/HTML or contact-scraping via the register form (Dec 13) | Handle must match `@?[A-Za-z0-9_]{2,32}` (else 400); strict body (extra fields → 400); contacts are never returned by any endpoint |
 
 Also fixed while testing: the JSON store treated a stored `0` as "missing" (crashed the faucet counter; regression test
 added); a wallet could only ever get ONE demo claim per incident, so choosing the second demo victim silently returned

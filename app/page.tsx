@@ -102,7 +102,12 @@ function IncidentCard({ h }: { h: Hack }) {
         <Link href={`/hack/${h.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
           Recovery outlook <Arrow />
         </Link>
-        {!claimsSupported(h) && <p className="w-full text-xs text-amber">Outlook only for now</p>}
+        {!claimsSupported(h) && h.chain === "Solana" && (
+          <ButtonLink href={`/hack/${h.id}#register`}>
+            Register my loss <Arrow />
+          </ButtonLink>
+        )}
+        {!claimsSupported(h) && <p className="w-full text-xs text-amber">Offers coming soon</p>}
       </div>
     </Card>
   );

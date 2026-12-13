@@ -1,0 +1,81 @@
+{
+  "id": "hylo",
+  "name": "Hylo",
+  "kind": "protocol_exploit",
+  "summary": "A flash-loan attack on Solana protocol Hylo wiped out 9.86M hyUSD from its Earn Pool in 12 seconds. Depositors lost about 78%; the attacker bridged the money to Ethereum.",
+  "chain": "Solana",
+  "date_utc": {
+    "value": "2026-12-11T22:16:00Z",
+    "sources": [
+      "https://x.com/hylo_so/status/2131576253475946896",
+      "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033"
+    ],
+    "verified": true,
+    "note": "Hylo's incident report: attack started 22:16 UTC (5:16 p.m. ET), 11 flash-loan transactions from one wallet over 12 seconds."
+  },
+  "hack_window_end_utc": {
+    "value": "2026-12-11T22:29:00Z",
+    "sources": [
+      "https://x.com/hylo_so/status/2131576253475946896",
+      "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033"
+    ],
+    "verified": true,
+    "note": "Protocol paused 13 minutes after the attack started."
+  },
+  "total_loss_usd": {
+    "value": 9863670,
+    "sources": [
+      "https://x.com/hylo_so/status/2131576257728991546",
+      "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033",
+      "https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits"
+    ],
+    "verified": true,
+    "note": "Hylo: 9,863,670 hyUSD burned from the Earn Pool, valued at hyUSD's ~$1.00 pre-attack price (CoinDesk: $9.9M). Hylo's preliminary split: attacker net ~$5.19M, protocol fees $2.68M, $1.61M to hyloSOL holders, $0.38M costs."
+  },
+  "loss_mode": "not_supported",
+  "snapshot": null,
+  "protocol_token": {
+    "coingecko_id": "hylo-usd",
+    "symbol": "HYUSD",
+    "sources": ["https://www.coingecko.com/en/coins/hylo-usd"]
+  },
+  "recovery_token": null,
+  "recovery_progress": {
+    "recovered_so_far_usd": null,
+    "pledged_not_paid_usd": null,
+    "items": [
+      {
+        "kind": "other",
+        "label": "Hylo offered the attacker a 10% bounty to return 90% within 48 hours; no repayment plan for depositors announced yet",
+        "amount_usd": null,
+        "date": "2026-12-12",
+        "source_url": "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033"
+      }
+    ]
+  },
+  "attacker_wallets": [
+    {
+      "address": "0x076e8513e62c7779f0d6a97b59e6ae10d418b4a3",
+      "network": "eth",
+      "role": "received all 36 bridge transfers from Solana (Hylo)",
+      "source_url": "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033",
+      "verified": true
+    },
+    {
+      "address": "0x22280A2c4E20d3C70b934Dc37f38E5359cB2e138",
+      "network": "eth",
+      "role": "received 1,428 ETH from the first wallet, swapped to USDS",
+      "source_url": "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033",
+      "verified": true
+    }
+  ],
+  "sources": [
+    "https://x.com/hylo_so/status/2131576253475946896",
+    "https://x.com/hylo_so/status/2131576259733868987",
+    "https://x.com/hylo_so/status/2131594786154881122",
+    "https://www.theblock.co/news/defi/2026-12-12-gg-no-re-hacker-nets-5-2-million-from-solana-protocol-hylo-in-12-seconds-455033",
+    "https://www.coindesk.com/business/2026/12/12/defi-protocol-collected-usd2-68-million-in-fees-as-a-hack-wiped-out-usd9-9-million-in-its-deposits",
+    "https://blockchainreporter.net/hylo-exploit-986m-hyusd-earn-pool/"
+  ],
+  "last_reviewed": "2026-12-13"
+}

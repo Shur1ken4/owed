@@ -27,7 +27,7 @@ export async function verifyWalletProof(
   p: { action: ProofAction; claimId: string; wallet: string; message: string; signature: string },
   now = Date.now(),
 ): Promise<void> {
-  const m = /^Owed: (sell|list|delist|create-claim) (OWED-\d{4,}|new)\nWallet: ([1-9A-HJ-NP-Za-km-z]{32,44})\nTime: (\d{13})\nDevnet only\.$/.exec(p.message);
+  const m = /^Owed: (sell|list|delist|create-claim|register) (OWED-\d{4,}|new|hack:[a-z0-9-]{1,40})\nWallet: ([1-9A-HJ-NP-Za-km-z]{32,44})\nTime: (\d{13})\nDevnet only\.$/.exec(p.message);
   if (!m) throw new ProofError("bad message format");
   const [, action, claimId, wallet, t] = m;
   if (action !== p.action || claimId !== p.claimId || wallet !== p.wallet) throw new ProofError("message is for a different action, claim or wallet");

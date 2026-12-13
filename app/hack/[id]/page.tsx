@@ -23,6 +23,7 @@ import { claimsSupported, getHack, HACKS } from "@/lib/hacks";
 import type { Hack } from "@/lib/hacks/schema";
 import { getOutlook, quote, type Outlook } from "@/lib/pricing/outlook";
 import { LIMITS } from "@/lib/solana/config";
+import { RegisterLoss } from "./RegisterLoss";
 
 export function generateStaticParams() {
   return HACKS.map((h) => ({ id: h.id }));
@@ -276,9 +277,21 @@ function ClaimCta({ h, o }: { h: Hack; o?: Outlook }) {
           <p className="mt-2 text-xs text-text-faint">No hacked wallet? The claim page has a labelled demo using a real victim&apos;s public loss. Not financial advice.</p>
         </>
       ) : (
-        <p className="mt-2 text-sm text-text-muted">
-          Automatic loss proof for {h.chain} isn&apos;t built yet, so Owed doesn&apos;t make offers on this incident. The outlook on this page is live.
-        </p>
+        <>
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-text-muted">
+            <StatusPill kind="estimate">Offers coming soon</StatusPill>
+          </p>
+          {h.chain === "Solana" ? (
+            <>
+              <p className="mt-3 text-sm text-text-muted">
+                Instant offers for {h.name} open once the full list of affected deposits is confirmed. Register your loss now and you&apos;re first in line for an offer.
+              </p>
+              <RegisterLoss hackId={h.id} hackName={h.name} />
+            </>
+          ) : (
+            <p className="mt-3 text-sm text-text-muted">Offers for {h.chain} wallets are coming soon. The recovery outlook on this page is live.</p>
+          )}
+        </>
       )}
     </Card>
   );

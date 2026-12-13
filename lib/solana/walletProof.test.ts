@@ -32,3 +32,13 @@ describe("wallet proof", () => {
     it(`rejects: ${name}`, () => expect(verifyWalletProof(mk(), at ?? now + 1000)).rejects.toThrow(ProofError));
   }
 });
+
+describe("wallet proof: register your loss", () => {
+  const now = 1_800_000_100_000;
+  it("accepts a signed registration for one incident and rejects it for another", async () => {
+    const msg = proofMessage("register", "hack:hylo", W, now);
+    const signature = sign(owner, msg);
+    await expect(verifyWalletProof({ action: "register", claimId: "hack:drift", wallet: W, message: msg, signature }, now + 1000)).rejects.toThrow(ProofError);
+    await expect(verifyWalletProof({ action: "register", claimId: "hack:hylo", wallet: W, message: msg, signature }, now + 1000)).resolves.toBeUndefined();
+  });
+});
