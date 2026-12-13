@@ -28,7 +28,7 @@ describe("claim risk (buyer side)", () => {
     expect(r.pnlAtModelUsd).toBe(1200);
     expect(r.pnlRangeUsd).toEqual({ low: -200, high: 3700 });
     expect(r.breakEvenRate).toBeCloseTo(0.03);
-    expect(r.verdict).toMatch(/3\.0¢/);
+    expect(r.verdict).toMatch(/3\.00¢/);
   });
   it("no recovery token: no mark, no DEX exit", () => {
     const r = claimRisk({ ...base, marketRate: null, dexExitUsd: null, priceImpactPct: null, liquidityUsd: null });

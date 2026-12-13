@@ -1,6 +1,7 @@
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { passports } from "@/lib/passport/store";
+import { getHack } from "@/lib/hacks";
 import { owedKeyInfo } from "@/lib/passport/publicKeyInfo";
 import { VerifyPassport } from "./VerifyPassport";
 import { VoidTicket } from "@/components/VoidTicket";
@@ -29,7 +30,7 @@ async function Body({ params }: { params: Promise<{ id: string }> }) {
       <p className="font-mono text-sm text-text-muted">{rec.id}</p>
       <h1 className="mt-1 t-h1">Verify this Claim Passport</h1>
       <p className="mt-2 mb-8 max-w-2xl text-text-muted">Every check below runs in your browser, against Owed&apos;s published key and the Solana devnet ledger.</p>
-      <VerifyPassport record={rec} keyInfo={keyInfo} />
+      <VerifyPassport record={rec} keyInfo={keyInfo} hackName={getHack(rec.body.hack_id)?.name ?? null} />
     </>
   );
 }

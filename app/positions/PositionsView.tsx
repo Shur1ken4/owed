@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { CoinGeckoAttribution, GeckoTerminalAttribution, StatusPill } from "@/components/ui";
 import { WalletButton } from "@/components/WalletButton";
 import type { Book } from "@/lib/claims/positions";
-import { usd } from "@/lib/format";
+import { cents as fmtCents, usd } from "@/lib/format";
 
 const signed = (n: number | null) => (n === null ? "—" : `${n >= 0 ? "+" : "−"}${usd(Math.abs(n))}`);
 const tone = (n: number | null) => (n === null ? "" : n >= 0 ? "text-mint" : "text-coral");
-const cents = (r: number | null) => (r === null ? "—" : `${(r * 100).toFixed(r < 0.1 ? 1 : 0)}¢`);
+const cents = (r: number | null) => (r === null ? "—" : fmtCents(r));
 
 function Stat({ label, value, sub, cls }: { label: string; value: string; sub?: string; cls?: string }) {
   return (

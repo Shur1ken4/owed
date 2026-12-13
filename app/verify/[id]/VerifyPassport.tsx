@@ -39,7 +39,7 @@ async function readAnchor(sig: string, signer: string, memoProgram: string): Pro
   }
 }
 
-export function VerifyPassport({ record, keyInfo }: { record: PassportRecord; keyInfo: OwedKeyInfo }) {
+export function VerifyPassport({ record, keyInfo, hackName }: { record: PassportRecord; keyInfo: OwedKeyInfo; hackName: string | null }) {
   const [body, setBody] = useState<PassportBody>(record.body);
   const tampered = body !== record.body;
   const [checks, setChecks] = useState<CheckRow[] | null>(null);
@@ -172,7 +172,7 @@ export function VerifyPassport({ record, keyInfo }: { record: PassportRecord; ke
         <Card>
           <CardTitle aside={tampered ? <StatusPill kind="loss">Edited</StatusPill> : <StatusPill kind="verified">As signed</StatusPill>}>What the passport says</CardTitle>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-            <dt className="text-text-muted">Incident</dt><dd className="font-mono">{body.hack_id}</dd>
+            <dt className="text-text-muted">Incident</dt><dd>{hackName ?? body.hack_id} <span className="font-mono text-xs text-text-muted">({body.hack_id})</span></dd>
             <dt className="text-text-muted">Wallet</dt><dd className="font-mono break-all">{body.claimant_wallet}</dd>
             <dt className="text-text-muted">Evidence</dt><dd>{body.evidence_tier === "protocol_verified" ? "Protocol-verified (recovery token issued)" : "Traced on-chain"}</dd>
             <dt className="text-text-muted">Verified loss</dt><dd className={`t-h3 ${tampered ? "text-coral" : "text-text"}`}>{usd(Number(body.total_usd))}</dd>
@@ -192,7 +192,20 @@ export function VerifyPassport({ record, keyInfo }: { record: PassportRecord; ke
               ))}
             </tbody>
           </table></div>
-          <p className="mt-3 text-xs text-text-muted">{body.source_txs.length} source transaction{body.source_txs.length === 1 ? "" : "s"} on {body.source_txs[0]?.network ?? "chain"}. Prices at the hack time:</p>
+          <p className="mt-3 text-xs text-text-muted">
+            Prices at the hack minute. Loss evidence: {body.source_txs.length} source transaction{body.source_txs.length === 1 ? "" : "s"}
+            {body.source_txs.slice(0, 3).map((t) => (
+              <span key={t.signature}>
+                {" · "}
+                {t.network === "solana" ? (
+                  <ExtLink href={`https://explorer.solana.com/tx/${t.signature}`}>{`${t.signature.slice(0, 6)}…${t.signature.slice(-4)}`}</ExtLink>
+                ) : (
+                  <span className="font-mono">{`${t.network}:${t.signature.slice(0, 8)}…`}</span>
+                )}
+              </span>
+            ))}
+            {body.source_txs.length > 3 && ` and ${body.source_txs.length - 3} more`}.
+          </p>
           <CoinGeckoAttribution className="mt-1" />
         </Card>
         <details className="rounded-2xl border border-line bg-surface p-6">

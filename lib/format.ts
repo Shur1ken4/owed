@@ -57,3 +57,8 @@ export function explorerAddress(network: string, address: string): string | null
   if (network === "sui") return `https://suiscan.xyz/mainnet/account/${address}`;
   return null;
 }
+
+/** Cents per $1 of claim, the same on every screen: two decimals under 10¢ (1.48¢ vs 1.54¢ is the trade), whole cents above. */
+export function cents(rate: number): string {
+  return `${(rate * 100).toFixed(rate < 0.1 ? 2 : 0)}¢`;
+}

@@ -42,5 +42,5 @@ Owed's devnet treasury: [`HXecB8D7kwYnvuH42kc11aAqR1erqGexrLqWrF7qbNHk`](https:/
 - **Fresh clone, no keys at all:** `npm install` (8 s) → `npm run dev` → every page returns 200 with live CoinGecko data
   from the free public API (`/`, `/hack/drift`, `/hack/hylo`, `/board`, `/positions`, `/claim/new`, `/verify`, APIs).
   Selling and buying additionally need `npm run setup:devnet` and `npm run setup:pq` (README → Quick start).
-- **Tests:** `npm test` → 140 unit tests pass; the same run on every push in [CI](../.github/workflows/ci.yml).
+- **Tests:** `npm test` → 141 unit tests pass; the same run on every push in [CI](../.github/workflows/ci.yml).
 - **Production build:** `npm run build` passes (Next.js 16, Partial Prerendering).

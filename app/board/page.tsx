@@ -5,7 +5,7 @@ import { Ticket } from "@/components/Ticket";
 import { CoinGeckoAttribution, StatusPill } from "@/components/ui";
 import { publicClaim, type PublicClaim } from "@/lib/claims/public";
 import { listClaims } from "@/lib/claims/store";
-import { usd, utcDate } from "@/lib/format";
+import { cents, usd, utcDate } from "@/lib/format";
 import { HACKS } from "@/lib/hacks";
 import { MARKET_FEE_PCT, buyerTotalUsd } from "@/lib/pricing/fee";
 import { getOutlook } from "@/lib/pricing/outlook";
@@ -16,7 +16,6 @@ export const metadata = { title: "Claims board · Owed" };
 
 type SP = Promise<{ hack?: string | string[]; pq?: string | string[]; sort?: string | string[] }>;
 
-const cents = (r: number) => `${(r * 100).toFixed(r < 0.1 ? 2 : 1)}¢`;
 
 async function Listings({ searchParams }: { searchParams: SP }) {
   await io();

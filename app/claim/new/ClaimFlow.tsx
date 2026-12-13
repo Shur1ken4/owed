@@ -15,7 +15,7 @@ import { Ticket } from "@/components/Ticket";
 import { Button, CoinGeckoAttribution, ExtLink, GeckoTerminalAttribution, StatusPill } from "@/components/ui";
 import { WalletButton } from "@/components/WalletButton";
 import type { DemoVictim } from "@/lib/claims/demo";
-import { pct, tokenPrice, usd, utcDate, utcTime } from "@/lib/format";
+import { cents as fmtCents, pct, tokenPrice, usd, utcDate, utcTime } from "@/lib/format";
 import { proofMessage, type ProofAction } from "@/lib/solana/proofMessage";
 
 export interface FlowHack {
@@ -275,7 +275,7 @@ export function ClaimFlow({ hack, demos }: { hack: FlowHack; demos: DemoVictim[]
 
   // Offer framing (step 3): price per $1 next to the market, and lead with listing when selling the token pays more.
   const q3 = offer?.quote ?? null;
-  const cents = (rate: number) => `${(rate * 100).toFixed(rate < 0.1 ? 1 : 0)}¢`;
+  const cents = fmtCents;
   const tokenSym = hack.recoveryToken?.symbol ?? "recovery token";
   const dexBetter = Boolean(q3?.dex && q3.dex.proceedsUsd > q3.owed.bidUsd);
   const lowMarket = q3?.owed.marketRate != null && q3.owed.marketRate < 0.1;

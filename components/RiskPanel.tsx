@@ -3,13 +3,13 @@
  * Server component: live Outlook (CoinGecko prices, GeckoTerminal pools) → mark, model, scenarios, exit depth, break-even.
  */
 import type { ReactNode } from "react";
-import { usd } from "@/lib/format";
+import { cents, usd } from "@/lib/format";
 import { getOutlook } from "@/lib/pricing/outlook";
 import { riskFromOutlook, type ClaimRisk } from "@/lib/pricing/position";
 import { concentrationText, flowText } from "./MarketRisk";
 import { CoinGeckoAttribution, GeckoTerminalAttribution, StatusPill } from "./ui";
 
-const c = (rate: number | null) => (rate === null ? "—" : `${(rate * 100).toFixed(rate < 0.1 ? 1 : 0)}¢`);
+const c = (rate: number | null) => (rate === null ? "—" : cents(rate));
 const pctOf = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
 const signed = (n: number | null) => (n === null ? "—" : `${n >= 0 ? "+" : "−"}${usd(Math.abs(n))}`);
 

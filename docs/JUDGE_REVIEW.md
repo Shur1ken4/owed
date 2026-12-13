@@ -103,3 +103,23 @@ market, why now, traction, business model, GTM, moat, team); Colosseum guidance 
 | Traction / demand | 3 | Mechanism live (wallet-signed loss registration), no real users yet | 3–5 real Hylo/Drift victims registering, or quotes |
 | Business model / GTM | 7 | 2% buyer fee, pool spread; GTM doc | — |
 | Team | 6 | Solo founder, crypto investor, Superteam Ireland | Founder's own "why" in one line (from the founder) |
+
+## Fifth pass (Dec 13): what separates winners, applied to Owed
+
+Sources: AI-judge write-ups (Devfolio "The Discerning Machine": the judge walks the repo and checks every README claim
+against code with file:line citations; Cognizant multi-agent judging: repo tree, docs and a 3-minute video transcript,
+code not executed; a DogFood 2026 post-mortem: committed proof and honest gaps raise trust), Colosseum's Breakout and
+Cypherpunk winner lists (DeFi winners name one concrete mechanism), and CoinGecko's own 2025 hackathon (Most Useful,
+Most Innovative, Community Love by X engagement; "working prototypes or demos").
+
+| Winner signal | Before today | Done today | Still open |
+|---|---|---|---|
+| Every claim backed by code an AI can find | Claims in README, no file pointers; 2 claims too broad ("every USD number", "every route rate-limited") | `docs/EVIDENCE.md`: claim → file → check; README wording matches code; last 4 read routes rate-limited | — |
+| Committed, checkable proof | Tests + CI | 5 devnet transactions confirmed on-chain and listed (two-signer sale, P2P buy with exactly 2% fee, mint, escrow, memo) | — |
+| Runs from a clean clone | Not checked | Fresh clone, no keys: all pages 200 with live CoinGecko data; README fast path | — |
+| Works live | Live app slow (CoinGecko retries could hang a page for minutes) | 12 s call budget + last-good-value fallback with original timestamp | **Vercel env vars + storage (founder)** |
+| No hidden errors | Hydration error on /hack/hylo (nested form) | Fixed; all 8 main pages clean in dev | — |
+| Numbers right, risk visible | Verdict said "exit near cost" while DEX exit < cost; claim page leaned on model value | Verdict follows the DEX exit; claim record shows mint facts only; finding re-run on today's market | — |
+| Current screenshots | Dec 6 (old board) | Refreshed from a production build | — |
+| One concrete mechanism | Yes: atomic two-signer claim sale priced market-vs-model | — | Say it in the first 10 s of the video |
+| Real users / community | Register-your-loss live for Hylo | — | Founder: X posts, 2–3 real victims, video ≤3 min, fill `_VIDEO_URL_` |
