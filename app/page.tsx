@@ -254,13 +254,13 @@ export default function Home() {
             <br />
             <em className="block text-balance text-mint">Your claim has a market.</em>
           </h1>
-          <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Sell it for cash today. Or buy claims below their recovery value, with the risk on screen.</p>
+          <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Don&apos;t wait years for a refund. Turn your hack loss into cash today: sell your claim to a buyer who takes the wait.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/board">
-              Browse markets <Arrow />
+            <ButtonLink href="/claim/new">
+              Get cash for my claim <Arrow />
             </ButtonLink>
-            <ButtonLink href="/claim/new" variant="ghost">
-              I was hacked: sell my claim
+            <ButtonLink href="/board" variant="ghost">
+              Buying claims? See the markets
             </ButtonLink>
           </div>
           <p className="relative mt-6 text-xs text-text-faint">Prices from CoinGecko · one Solana transaction per trade · devnet demo, test USDC · not financial advice</p>
