@@ -39,7 +39,8 @@
     "symbol": "HYUSD",
     "sources": [
       "https://www.coingecko.com/en/coins/hylo-usd"
-    ]
+    ],
+    "role": "Hylo's stablecoin (pegged to $1)"
   },
   "recovery_token": null,
   "recovery_progress": {

@@ -47,7 +47,7 @@ export const Hack = z.object({
     .object({ positions_at_utc: z.string().datetime(), oracle_prices_at_utc: z.string().datetime(), sources: z.array(url).min(1) })
     .nullable(),
   protocol_token: z
-    .object({ coingecko_id: z.string(), symbol: z.string(), sources: z.array(url).min(1) })
+    .object({ coingecko_id: z.string(), symbol: z.string(), sources: z.array(url).min(1), role: z.string().optional() })
     .nullable(),
   recovery_token: z
     .object({

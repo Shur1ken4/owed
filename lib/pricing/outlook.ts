@@ -33,6 +33,7 @@ export interface Outlook {
   };
   protocolToken: null | {
     symbol: string;
+    role: string; // e.g. "Protocol token", "Hylo's stablecoin"
     coingeckoId: string;
     priceUsd: number | null;
     marketCapUsd: number | null;
@@ -75,7 +76,7 @@ export async function buildOutlook(hack: Hack): Promise<Outlook> {
     (async (): Promise<Outlook["protocolToken"]> => {
       const pt = hack.protocol_token;
       if (!pt) return null;
-      const out: NonNullable<Outlook["protocolToken"]> = { symbol: pt.symbol, coingeckoId: pt.coingecko_id, priceUsd: null, marketCapUsd: null, priceAtHackUsd: null, changeSinceHackPct: null, sparkline7d: [], image: null };
+      const out: NonNullable<Outlook["protocolToken"]> = { symbol: pt.symbol, role: pt.role ?? "Protocol token", coingeckoId: pt.coingecko_id, priceUsd: null, marketCapUsd: null, priceAtHackUsd: null, changeSinceHackPct: null, sparkline7d: [], image: null };
       try {
         const m = await coinMarkets([pt.coingecko_id]);
         const row = m.data[0] ?? {};

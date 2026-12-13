@@ -175,7 +175,7 @@ function ProtocolTokenCard({ o }: { o: Outlook }) {
           {t.image && <img src={t.image} alt="" width={36} height={36} className="rounded-full" />}
           <div>
             <div className="t-h3">{t.symbol}</div>
-            <div className="text-sm text-text-muted">Protocol token</div>
+            <div className="text-sm text-text-muted">{t.role}</div>
           </div>
         </div>
         <BigNumber label="Price now" value={usd(t.priceUsd)} size="md" />
