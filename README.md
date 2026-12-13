@@ -7,7 +7,7 @@ are distressed assets. Traditional finance trades them (FTX claims went from ~13
 [The Block](https://www.theblock.co/news/business/2024-05-08-ftx-creditors-could-recover-118-of-their-money-in-bankruptcy-plan-293188)), but on-chain
 there's no place to **find, size, buy and manage** them. **Owed is that market, on Solana.**
 
-- **For traders and treasuries:** screen verified hack claims **against the live market** (best value first), see each
+- **For traders and treasuries:** compare verified hack claims **against the live market** (best value first), see each
   one's **risk on screen** (live market value, Owed's model value, recovery scenarios, break-even, DEX exit depth,
   holder concentration, 24h sell pressure), buy it in **one atomic Solana transaction** (or from a **Blink**), and
   track your book on **Positions**, marked to the live market.
@@ -77,7 +77,7 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 ## Try it in 3 minutes (no wallet needed)
 
 **As a trader (the buy side):**
-1. Open the live app → **Buy claims**. The board is a screener: each listing shows ¢ per $1, the live market price,
+1. Open the live app → **Buy claims**. Each listing on the board shows ¢ per $1, the live market price,
    how far above/below market it is, your all-in cost, P&L at market and break-even, sorted **best value first**.
 2. Open a claim → **Size this position**: your cost (ask + 2% fee), break-even recovery, live market value (recovery
    token on DEX, CoinGecko/GeckoTerminal), Owed's model value, recovery scenarios, DEX exit depth, **holder
@@ -98,7 +98,7 @@ fee inside the same atomic transaction; Owed's pool earns the spread on claims i
 | Criterion | Where in Owed |
 |---|---|
 | Usefulness | A market for a real, proven asset class (distressed claims) that has no on-chain venue: traders get priced, risk-scored claims; victims get cash now |
-| Track: find · size · execute · manage | **Find:** claims board screened vs the live market. **Size:** risk panel on every claim. **Execute:** atomic buy / instant sale / Blink. **Manage:** Positions (yours and Owed pool's treasury book) |
+| Track: find · size · execute · manage | **Find:** claims board ranked against the live market. **Size:** risk panel on every claim. **Execute:** atomic buy / instant sale / Blink. **Manage:** Positions (yours and Owed pool's treasury book) |
 | Track example ideas | *"Fees and slippage next to every result"* → Owed bid vs DEX exit with price impact on every offer ([the finding](#the-finding-when-does-a-fast-sale-beat-the-dex)). *"Risk dashboards"* → risk panel + Positions. *"Execution-quality"* → the board shows how far each ask is from the live market before you buy |
 | Track lens: numbers right, risk visible | Every number carries its CoinGecko source and timestamp; estimates and assumptions are labelled; the offer screen says when the DEX pays more than Owed; [the finding](#the-finding-when-does-a-fast-sale-beat-the-dex) is reproducible |
 | CoinGecko data at work | Loss priced at the exact hack minute; stolen funds valued live in attacker wallets; recovery-token DEX liquidity and slippage drive the bid ([table below](#how-the-coingecko-api-is-used)) |

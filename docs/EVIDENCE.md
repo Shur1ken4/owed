@@ -26,7 +26,7 @@ Owed's devnet treasury: [`HXecB8D7kwYnvuH42kc11aAqR1erqGexrLqWrF7qbNHk`](https:/
 | DEX exit value from live pool depth (price impact) | `lib/pricing/dexExit.ts` | `npx tsx scripts/finding.ts` (README table) |
 | Risk panel: mark-to-market, model value, scenarios, break-even, exit depth, market-vs-model | `lib/pricing/position.ts`, `components/RiskPanel.tsx` | `lib/pricing/position.test.ts`; any claim page → "Size this position" |
 | Holder concentration and 24h buy/sell flow | `lib/pricing/marketRisk.ts`, `components/MarketRisk.tsx` | `lib/pricing/marketRisk.test.ts` |
-| Claims board screens listings against the live market | `app/board/page.tsx` | `/board` (sort "Best value vs market") |
+| Claims board ranks listings against the live market | `app/board/page.tsx` | `/board` (sort "Best value vs market") |
 | Positions: your book and Owed pool's book, marked to market | `app/positions/`, `app/api/positions/route.ts` | `/positions` |
 | Atomic sale: exact instruction allow-list, simulate before the treasury signs | `lib/solana/verifySaleTx.ts`, `lib/solana/atomicSale.ts` | `verifySaleTx.test.ts`, `atomicSale.test.ts`; transaction above |
 | Escrowed P2P purchase + Solana Actions/Blinks | `lib/solana/market.ts`, `app/api/actions/claim/[id]/route.ts`, `public/actions.json` | `verifyBuyTx.test.ts`; `npm run test:market` (devnet end-to-end) |

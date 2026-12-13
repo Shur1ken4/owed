@@ -40,6 +40,7 @@ export function Footer() {
       <div className="mx-auto grid w-full max-w-[1200px] gap-4 px-4 py-10 text-sm text-text-muted sm:px-6 md:grid-cols-[1fr_auto]">
         <div className="space-y-2">
           <p className="text-text">Devnet demo — test USDC only. Not financial advice. Not a legal transfer of claims.</p>
+          <p>Owed never DMs you and never asks for a seed phrase. Hack victims are targeted by fake recovery services: only trust links on this site.</p>
           <p>
             <a href="https://www.coingecko.com/en/api/" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
               Powered by CoinGecko API

@@ -19,16 +19,16 @@
 Kit recipes are a tokenized-stock/RWA **screener**. Owed must not look like a screener. Borrow only the pattern: a **"Show the API" toggle** that reveals which CoinGecko endpoint + timestamp powers each number. Kit-highlighted endpoints we can add: `/onchain/wallets/{address}/pnl` (attacker wallet PnL), token info (GT Score, authorities, holders).
 
 ## Insights → where they land in the build
-| # | Insight | Day |
-|---|---|---|
-| 1 | Four-way comparison: **Owed pays now · DEX exit · Redeem now (if any) · Hold (scenario range)** | 4–5 |
-| 2 | Fair value = probability-weighted, every component editable + sourced (AR.ca-style) | 4 |
-| 3 | Passport shows USD **at hack** and **today**; evidence-quality tier | 3 |
-| 4 | "Where the stolen money is": held / bridged / mixed / frozen, valued live by CoinGecko | 4 |
-| 5 | "Show the API" toggle + attribution chip on every number (CoinGecko at the centre) | 5 |
-| 6 | "Selling forfeits future recoveries" + Bitfinex precedent card | 5 |
-| 7 | Public quote/fill history on the board | 7 |
-| 8 | Anti-phishing: canonical Blink domain, "we never DM you / ask for seed phrases" | 5, 7 |
+| # | Insight | Planned | Status (Dec 13) |
+|---|---|---|---|
+| 1 | Four-way comparison: **Owed pays now · DEX exit · Redeem now (if any) · Hold (scenario range)** | Day 4–5 | Built: the offer screen shows Owed now, DEX exit, redeeming today and the hold range |
+| 2 | Fair value = probability-weighted, every component editable + sourced (AR.ca-style) | Day 4 | Built: every component sourced and shown as a labelled assumption; editing them in the UI is next |
+| 3 | Passport shows USD **at hack** and **today**; evidence-quality tier | Day 3 | Evidence tier built (verify page); "value today" on the passport is next |
+| 4 | "Where the stolen money is": held / bridged / mixed / frozen, valued live by CoinGecko | Day 4 | Built: held now (live), frozen (Recovery progress), bridge route per wallet; capped at the reported attacker take |
+| 5 | "Show the API" toggle + attribution chip on every number (CoinGecko at the centre) | Day 5 | Built: attribution next to every number; endpoint + timestamp listed under Sources on each incident page |
+| 6 | "Selling forfeits future recoveries" + Bitfinex precedent card | Day 5 | "You give up any future recovery" on the offer; Bitfinex precedent card is next |
+| 7 | Public quote/fill history on the board | Day 7 | Built: "Recently bought" on the board |
+| 8 | Anti-phishing: canonical Blink domain, "we never DM you / ask for seed phrases" | Day 5, 7 | Built (Dec 13): footer warning, "Owed never DMs you or asks for a seed phrase" |
 
 ## Legal framing (put in UI footer + README)
 Devnet demo, test USDC only. Not an offer to buy or sell securities. The claim NFT is **not** a legal transfer of claim rights (recovery programs/courts may not recognise transfers). Not financial advice; all fair values are estimates. Owed never sends to or receives from attacker or sanctioned wallets (read-only tracking).

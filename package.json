@@ -2,6 +2,12 @@
   "name": "owed",
   "version": "0.1.0",
   "private": true,
+  "description": "Owed: hack claims, priced with CoinGecko data and traded on Solana (devnet). Long Tail hackathon, Trading & Financial Markets track.",
+  "homepage": "https://owed-ivory.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Shur1ken4/owed.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
