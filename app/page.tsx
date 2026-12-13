@@ -243,58 +243,6 @@ function PastLosses() {
   );
 }
 
-/** Small live cards floating around the hero (desktop only). Every value is live (CoinGecko) or from the sourced registry. */
-async function HeroArtifacts() {
-  await io();
-  // Across every incident in the registry (Drift is one example, not the product). Missing data → card hidden.
-  const outlooks = (await Promise.allSettled(HACKS.map((h) => getOutlook(h.id)))).flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
-  if (outlooks.length === 0) return null; // never show placeholder numbers
-  const stolenKnown = outlooks.filter((o) => o.stolenFunds.totalUsd !== null);
-  const stolen = stolenKnown.reduce((a, o) => a + (o.stolenFunds.totalUsd ?? 0), 0);
-  const withToken = outlooks.find((o) => o.recoveryToken?.marketRate != null);
-  const card = "owed-artifact absolute hidden w-60 rounded-2xl border border-line bg-surface/90 p-4 text-left shadow-[0_20px_50px_-24px_rgba(22,21,26,0.35)] backdrop-blur lg:block";
-  return (
-    <div aria-hidden className="pointer-events-none">
-      <div className={`${card} left-0 top-20`}>
-        <div className="t-eyebrow">Recovered so far</div>
-        <ul className="mt-3 space-y-2">
-          {outlooks.map((o) => {
-            const pct = (o.recovery.recoveredUsd / o.hack.totalLossUsd) * 100;
-            return (
-              <li key={o.hack.id}>
-                <div className="flex justify-between text-xs"><span className="text-text">{o.hack.name}</span><span className="text-text-muted">{pct.toFixed(1)}%</span></div>
-                <div className="mt-1 h-1 rounded-full bg-surface-2"><div className="owed-bar-fill h-1 rounded-full bg-mint" style={{ width: `${Math.max(2, pct)}%` }} /></div>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-      {stolenKnown.length > 0 && (
-        <div className={`${card} right-0 top-16`}>
-          <div className="t-eyebrow">Still in attacker wallets</div>
-          <div className="mt-2 t-figure text-coral">{usd(stolen, { compact: true })}</div>
-          <div className="mt-2 text-xs text-text-faint">{stolenKnown.length} incident{stolenKnown.length > 1 ? "s" : ""} · valued live by CoinGecko</div>
-        </div>
-      )}
-      {withToken && (
-        <div className={`${card} left-6 top-[400px]`}>
-          <div className="t-eyebrow">Recovery-token market</div>
-          <div className="mt-2 t-figure">{usd(withToken.recoveryToken!.marketRate! * 100)}</div>
-          <div className="mt-2 text-xs text-text-faint">per $100 of {withToken.hack.name} claim ({withToken.recoveryToken!.symbol}) · GeckoTerminal</div>
-        </div>
-      )}
-      <div className={`${card} right-8 top-[380px]`}>
-        <div className="t-eyebrow">Claim Passport</div>
-        <div className="mt-2 flex items-center gap-2 text-sm font-medium text-violet">
-          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.75}><path d="M10 2l6 2.5v5c0 4-2.7 6.9-6 8.5-3.3-1.6-6-4.5-6-8.5v-5L10 2z" /><path d="M7.5 10l2 2 3-3.5" /></svg>
-          Falcon-512 signed
-        </div>
-        <div className="mt-2 text-xs text-text-faint">Post-quantum · anchored on Solana</div>
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
   const totalTracked = HACKS.reduce((a, h) => a + h.total_loss_usd.value, 0);
   return (
@@ -304,29 +252,23 @@ export default function Home() {
         <div className="relative mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1200px] flex-col items-center justify-center px-4 pt-16 pb-10 text-center sm:px-6">
           <div className="owed-wash pointer-events-none absolute inset-x-[-10%] top-0 h-[620px]" aria-hidden />
           <Suspense fallback={null}>
-            <HeroArtifacts />
-          </Suspense>
-          <Suspense fallback={null}>
             <LiveIncidentStrip />
           </Suspense>
-          <span className="relative inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-xs font-medium text-text-muted backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-coral" aria-hidden /> {usd(totalTracked, { compact: true })} of hack claims we price live
-          </span>
-          <h1 className="relative mx-auto mt-8 max-w-3xl t-display">
+          <h1 className="relative mx-auto max-w-3xl t-display">
             Hack claims,
             <br />
             <em className="text-mint">priced and traded.</em>
           </h1>
-          <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Buy distressed crypto claims below their recovery value, with the risk on screen. Victims sell for cash today. Every price from CoinGecko, every trade one Solana transaction.</p>
+          <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Buy distressed crypto claims below their recovery value, with the risk on screen. Victims sell for cash today.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/board">
-              Browse claims <Arrow />
+              Browse markets <Arrow />
             </ButtonLink>
             <ButtonLink href="/claim/new" variant="ghost">
               I was hacked: sell my claim
             </ButtonLink>
           </div>
-          <p className="relative mt-6 text-xs text-text-faint">Devnet demo · test USDC · not financial advice</p>
+          <p className="relative mt-6 text-xs text-text-faint">Prices from CoinGecko · one Solana transaction per trade · devnet demo, test USDC · not financial advice</p>
           <a href="#dawn" className="relative mt-14 inline-flex flex-col items-center gap-2 text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-violet">
             See the way out
             <svg viewBox="0 0 20 20" className="owed-nudge h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden><path d="M5 8l5 5 5-5" /></svg>
@@ -390,7 +332,7 @@ export default function Home() {
             </ol>
             <p className="mt-6 text-sm text-text-faint">If the protocol repays more than you paid, that&apos;s your return. If not, it&apos;s your loss.</p>
             <div className="mt-auto pt-8">
-              <ButtonLink href="/board" variant="secondary">Browse claims <Arrow /></ButtonLink>
+              <ButtonLink href="/board" variant="secondary">Browse markets <Arrow /></ButtonLink>
             </div>
           </div>
         </div>
