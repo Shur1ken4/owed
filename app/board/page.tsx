@@ -60,7 +60,7 @@ function MarketsTable({ hacks, outlooks, listed, current }: { hacks: Hack[]; out
                   {o?.recoveryToken?.marketRate != null ? (
                     <>{cents(o.recoveryToken.marketRate)} <span className="block text-xs text-text-muted">{o.recoveryToken.symbol} on DEX</span></>
                   ) : (
-                    <span className="text-text-faint">No claim token</span>
+                    <span className="text-text-faint">No DEX market yet</span>
                   )}
                 </td>
                 <td className="px-4 py-3 text-right tabular-nums">
@@ -205,7 +205,8 @@ async function Board({ searchParams }: { searchParams: SP }) {
   return (
     <>
       <MarketsTable hacks={HACKS} outlooks={outlooks} listed={listed} current={hack?.id ?? ""} />
-      <CoinGeckoAttribution time={generatedAt} className="mt-2" />
+      <p className="mt-2 text-sm text-text-muted">Prices are cents per $1 of loss. <strong className="font-medium text-text">Ask</strong>: the cheapest price a victim is selling at. <strong className="font-medium text-text">Bid</strong>: what Owed&apos;s pool pays right now.</p>
+      <CoinGeckoAttribution time={generatedAt} className="mt-1" />
 
       {hack && <MarketPanel hack={hack} o={outlooks.get(hack.id) ?? null} listed={listed} all={all} />}
 

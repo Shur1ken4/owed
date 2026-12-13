@@ -105,7 +105,7 @@ function IncidentCard({ h }: { h: Hack }) {
           </ButtonLink>
         )}
         <Link href={`/hack/${h.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
-          Recovery outlook <Arrow />
+          What happened <Arrow />
         </Link>
         <Link href={`/board?hack=${h.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-violet hover:underline focus-visible:outline-2 focus-visible:outline-violet">
           Claim market <Arrow />
@@ -175,11 +175,6 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-const STEPS = [
-  { icon: ICONS.wallet, t: "Prove your loss", d: "Connect your wallet. We price it at the hack minute." },
-  { icon: ICONS.chart, t: "See what it's worth", d: "Recovery odds and market value, every number sourced." },
-  { icon: ICONS.cash, t: "Get paid", d: "Accept. USDC lands in one Solana transaction." },
-];
 const TRUST = [
   { icon: ICONS.tag, t: "Priced by CoinGecko", d: "Historical, live and on-chain prices." },
   { icon: ICONS.chain, t: "Settled on Solana", d: "Every step has an explorer link." },
@@ -195,7 +190,7 @@ function PastLosses() {
   const month = (ym: string) => new Date(`${ym}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
   return (
     <section aria-labelledby="past" className="py-16 md:py-24">
-      <p className="t-eyebrow">05 — Track record</p>
+      <p className="t-eyebrow">04 — Track record</p>
         <h2 id="past" className="mt-4 t-h1">
         Hacks happen.<br />
         <span className="text-text-muted">Claims stay.</span>
@@ -254,12 +249,12 @@ export default function Home() {
           <Suspense fallback={null}>
             <LiveIncidentStrip />
           </Suspense>
-          <h1 className="relative mx-auto max-w-3xl t-display">
-            Hack claims,
+          <h1 className="relative mx-auto max-w-5xl text-balance t-display">
+            Hacked?
             <br />
-            <em className="text-mint">priced and traded.</em>
+            <em className="block text-balance text-mint">Your claim has a market.</em>
           </h1>
-          <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Buy distressed crypto claims below their recovery value, with the risk on screen. Victims sell for cash today.</p>
+          <p className="relative mx-auto mt-6 max-w-lg text-lg text-text-muted">Sell it for cash today. Or buy claims below their recovery value, with the risk on screen.</p>
           <div className="relative mt-8 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/board">
               Browse markets <Arrow />
@@ -300,7 +295,7 @@ export default function Home() {
       <section id="market" aria-labelledby="market-h" className="scroll-mt-24 py-16 md:py-24">
         <p className="t-eyebrow">01 — One market, two sides</p>
         <h2 id="market-h" className="mt-4 t-h2">Cash now, or the upside later.</h2>
-        <p className="mt-3 max-w-xl text-text-muted">Victims sell the claim they hold. Buyers take the recovery risk. Owed prices it with CoinGecko and settles it in one Solana transaction.</p>
+        <p className="mt-3 max-w-xl text-text-muted">When a protocol is hacked, each victim is owed whatever gets recovered, often years later and often a few cents per dollar. That right is a claim. Victims sell it for cash now; buyers take the recovery risk. Owed prices it with CoinGecko and settles it in one Solana transaction.</p>
         <div className="mt-10 grid items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr]">
           <div className="flex flex-col rounded-3xl border border-line bg-surface p-8">
             <p className="t-eyebrow !text-coral">If you were hacked</p>
@@ -344,7 +339,7 @@ export default function Home() {
         {[
           [usd(totalTracked, { compact: true }), "losses tracked"],
           ["~60s", "claim to cash"],
-          ["1 tx", "atomic on Solana"],
+          ["1 tx", "all or nothing, on Solana"],
         ].map(([v, l]) => (
           <div key={l}>
             <div className="t-figure-lg">{v}</div>
@@ -353,31 +348,9 @@ export default function Home() {
         ))}
       </section>
 
-      {/* How it works */}
-      <section id="how" className="scroll-mt-24 py-16 md:py-24">
-        <p className="t-eyebrow">02 — How selling works</p>
-        <h2 className="mt-4 t-h2">Three steps. One minute.</h2>
-        <ol className="mt-12 grid gap-4 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <li key={s.t}>
-              <Reveal delay={i * 120} className="h-full">
-                <Card className="h-full">
-                  <div className="flex items-center justify-between">
-                    <Icon d={s.icon} />
-                    <span className="font-display text-5xl font-bold text-line" aria-hidden>{i + 1}</span>
-                  </div>
-                  <h3 className="mt-5 t-h3">{s.t}</h3>
-                  <p className="mt-1 text-text-muted">{s.d}</p>
-                </Card>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      </section>
-
       {/* Incidents */}
       <section id="incidents" className="scroll-mt-24 py-16 md:py-24">
-        <p className="t-eyebrow">03 — Incidents</p>
+        <p className="t-eyebrow">02 — Incidents</p>
         <h2 className="mt-4 t-h2">Pick your incident</h2>
         <p className="mt-4 text-text-muted">Every figure links to its source.</p>
         <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -391,7 +364,7 @@ export default function Home() {
 
       {/* Trust */}
       <section id="trust" className="scroll-mt-24 py-16 md:py-24">
-        <p className="t-eyebrow">04 — Trust</p>
+        <p className="t-eyebrow">03 — Trust</p>
         <h2 className="mt-4 t-h2">Numbers you can check</h2>
         <div className="mt-12 grid gap-4 md:grid-cols-3">
           {TRUST.map((s, i) => (
