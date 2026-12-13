@@ -9,7 +9,8 @@
  *     onchain      -> https://api.geckoterminal.com/api/v2 (same paths without "/onchain")
  *   Analyst-only endpoints (wallets, top holders, holders chart) need the key.
  * - Cache: in-memory + file (.cache/coingecko). Historical windows are cached forever.
- * - Retries with exponential backoff on 429 / 5xx. Counts every network call.
+ * - Retries with exponential backoff on 429 / 5xx, within a 12 s budget per call; on failure serves the last good
+ *   value (with its original timestamp) for up to 24 h. Counts every network call.
  */
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -56,7 +57,7 @@ interface CacheEntry {
   data: unknown;
 }
 
-export const stats = { network: 0, memoryHits: 0, fileHits: 0, retries: 0 };
+export const stats = { network: 0, memoryHits: 0, fileHits: 0, retries: 0, staleServed: 0 };
 
 // ---------------------------------------------------------------------------
 // Input validation. Every caller-supplied id/address goes into a URL path, so it is
@@ -97,7 +98,11 @@ function remember(key: string, e: CacheEntry) {
   memory.set(key, e);
   while (memory.size > MEMORY_CACHE_MAX) memory.delete(memory.keys().next().value as string);
 }
-const FETCH_TIMEOUT_MS = 15_000;
+const FETCH_TIMEOUT_MS = 8_000;
+/** A page must never hang on a rate-limited API: one call (all retries) gets at most this long. */
+const CALL_BUDGET_MS = 12_000;
+/** When CoinGecko is unreachable or rate-limited, the last good answer (with its own timestamp) is served for up to a day. */
+const STALE_MAX_MS = 24 * 60 * 60 * 1000;
 
 function apiKey(): string | undefined {
   const k = process.env.COINGECKO_API_KEY?.trim();
@@ -148,6 +153,7 @@ export async function cgGet<T = unknown>(
 
   const cacheKey = `${key ? "pro" : "public"}:${endpoint}`;
   const mem = memory.get(cacheKey);
+  let stale: CacheEntry | undefined = mem; // kept even if expired: served (with its old timestamp) if the API fails
   if (mem && isFresh(mem)) {
     stats.memoryHits++;
     return { data: mem.data as T, source, endpoint, fetchedAt: new Date(mem.fetchedAt).toISOString(), cached: true };
@@ -160,6 +166,7 @@ export async function cgGet<T = unknown>(
       stats.fileHits++;
       return { data: disk.data as T, source, endpoint, fetchedAt: new Date(disk.fetchedAt).toISOString(), cached: true };
     }
+    if (!stale || disk.fetchedAt > stale.fetchedAt) stale = disk;
   } catch {
     /* no file cache yet */
   }
@@ -175,10 +182,25 @@ export async function cgGet<T = unknown>(
     url = PUBLIC_BASE + endpoint;
   }
 
+  // Last resort on failure: the previous answer, honestly timestamped (every number on screen shows its time).
+  const staleOr = (err: Error): Sourced<T> => {
+    if (stale && Date.now() - stale.fetchedAt < STALE_MAX_MS) {
+      stats.staleServed++;
+      return { data: stale.data as T, source, endpoint, fetchedAt: new Date(stale.fetchedAt).toISOString(), cached: true };
+    }
+    throw err;
+  };
+
+  const started = Date.now();
   const maxAttempts = 5;
   for (let attempt = 1; ; attempt++) {
     stats.network++;
-    const res = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    let res: Response;
+    try {
+      res = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+    } catch (e) {
+      return staleOr(e instanceof Error ? e : new Error(String(e)));
+    }
     if (res.ok) {
       const data = (await res.json()) as T;
       const entry: CacheEntry = { fetchedAt: Date.now(), ttl, source, data };
@@ -194,11 +216,15 @@ export async function cgGet<T = unknown>(
     const retryable = res.status === 429 || res.status >= 500;
     if (!retryable || attempt >= maxAttempts) {
       const body = (await res.text()).slice(0, 300);
-      throw new CoinGeckoError(`CoinGecko ${res.status} on ${endpoint}: ${body}`, res.status, p);
+      return staleOr(new CoinGeckoError(`CoinGecko ${res.status} on ${endpoint}: ${body}`, res.status, p));
+    }
+    const retryAfter = Number(res.headers.get("retry-after"));
+    const wait = retryAfter > 0 ? retryAfter * 1000 : 1000 * 2 ** (attempt - 1) + Math.random() * 250;
+    if (Date.now() - started + wait > CALL_BUDGET_MS) {
+      // Waiting longer would hang the page: give up now and let the UI say "unavailable" (or serve the last good value).
+      return staleOr(new CoinGeckoError(`CoinGecko ${res.status} on ${endpoint}: still rate-limited after ${attempt} tries`, res.status, p));
     }
     stats.retries++;
-    const retryAfter = Number(res.headers.get("retry-after"));
-    const wait = retryAfter > 0 ? retryAfter * 1000 : Math.min(30_000, 1000 * 2 ** (attempt - 1)) + Math.random() * 250;
     await sleep(wait);
   }
 }
