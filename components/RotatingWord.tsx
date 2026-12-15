@@ -1,12 +1,13 @@
 "use client";
 /**
- * Hero headline word that cycles (Hacked? → Drained? → Rugged? → Exploited?). All words sit stacked in one grid cell,
- * so the cell is as wide as the longest word and the headline never jumps. The first word is what the server renders,
- * screen readers get one stable sentence, and reduced motion keeps the first word still.
+ * Hero headline word that softly cycles (Hacked? → Drained? → Rugged? → Exploited?): a slow crossfade with a light
+ * blur, no sliding. All words sit stacked in one grid cell, so the cell is as wide as the longest word and the
+ * headline never jumps. The first word is what the server renders, screen readers get one stable sentence, and
+ * reduced motion keeps the first word still.
  */
 import { useEffect, useState } from "react";
 
-export function RotatingWord({ words, label, intervalMs = 2200 }: { words: string[]; label: string; intervalMs?: number }) {
+export function RotatingWord({ words, label, intervalMs = 3200 }: { words: string[]; label: string; intervalMs?: number }) {
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -18,21 +19,19 @@ export function RotatingWord({ words, label, intervalMs = 2200 }: { words: strin
   }, [words.length, intervalMs]);
 
   return (
-    <span className="relative -my-[0.12em] inline-grid overflow-hidden py-[0.12em] align-bottom">
+    <span className="relative inline-grid">
       <span className="sr-only">{label}</span>
-      {words.map((w, k) => {
-        const prev = (i - 1 + words.length) % words.length;
-        const state = k === i ? "translate-y-0 opacity-100 delay-150" : k === prev ? "-translate-y-[0.6em] opacity-0" : "translate-y-[0.6em] opacity-0";
-        return (
-          <span
-            key={w}
-            aria-hidden
-            className={`[grid-area:1/1] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${state}`}
-          >
-            {w}
-          </span>
-        );
-      })}
+      {words.map((w, k) => (
+        <span
+          key={w}
+          aria-hidden
+          className={`[grid-area:1/1] transition-[opacity,filter] duration-1000 ease-in-out motion-reduce:transition-none ${
+            k === i ? "opacity-100 blur-0" : "opacity-0 blur-[6px]"
+          }`}
+        >
+          {w}
+        </span>
+      ))}
     </span>
   );
 }
