@@ -13,6 +13,7 @@ import { usd, utcDate } from "@/lib/format";
 import { getOutlook, quote } from "@/lib/pricing/outlook";
 import { IncidentLogo } from "@/components/IncidentLogo";
 import { ClaimCalculator, type CalcHack } from "@/components/ClaimCalculator";
+import { RotatingWord } from "@/components/RotatingWord";
 import { LIMITS } from "@/lib/solana/config";
 
 const KIND: Record<Hack["kind"], string> = {
@@ -293,7 +294,7 @@ export default function Home() {
             <LiveIncidentStrip />
           </Suspense>
           <h1 className="relative mx-auto max-w-5xl text-balance t-display">
-            Hacked?
+            <RotatingWord words={["Hacked?", "Drained?", "Rugged?", "Exploited?"]} label="Hacked, drained, rugged or exploited?" />
             <br />
             <em className="block text-balance not-italic text-mint">Your claim has a market.</em>
           </h1>
