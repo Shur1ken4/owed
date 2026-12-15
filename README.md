@@ -17,7 +17,7 @@ there's no place to **find, size, buy and manage** them. **Owed is that market, 
 > **Devnet demo.** Payouts are in Owed's own *test USDC* (worthless). Not financial advice. Not a legal transfer of claims.
 
 - **Live app:** https://owed-ivory.vercel.app (Solana devnet)
-- **Demo video (3 min):** _VIDEO_URL_
+- **Demo video (3 min):** https://youtu.be/oIlvqayGM-Q
 - **Track:** Long Tail — Trading & Financial Markets (CoinGecko API × Solana)
 
 > **Live right now: the Hylo hack (Solana, Dec 11 2026, $9.86M).** Two days after the attack, Owed tracks the
